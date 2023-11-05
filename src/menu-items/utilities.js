@@ -4,24 +4,23 @@ import {
   BgColorsOutlined,
   PayCircleOutlined,
   LoadingOutlined,
-   DollarOutlined,
-   AppstoreAddOutlined,
+  DollarOutlined,
+  AppstoreAddOutlined
 } from '@ant-design/icons';
 
 // icons
 const icons = {
-   DollarOutlined,
+  DollarOutlined,
   PayCircleOutlined,
   BgColorsOutlined,
   AntDesignOutlined,
   LoadingOutlined,
-  AppstoreAddOutlined,
+  AppstoreAddOutlined
 };
-
 
 const utilities = {
   id: 'utilities',
-  title: 'Transactions',
+  title: 'Tools',
   type: 'group',
   children: [
     {
@@ -29,7 +28,7 @@ const utilities = {
       title: 'Transactions',
       type: 'item',
       url: '/transactions',
-      icon: icons.   DollarOutlined,
+      icon: icons.DollarOutlined
     },
 
     {
@@ -37,7 +36,7 @@ const utilities = {
       title: 'Items',
       type: 'item',
       url: '/items',
-      icon: icons.  AppstoreAddOutlined,
+      icon: icons.AppstoreAddOutlined
     },
 
     {
@@ -68,13 +67,7 @@ const utilities = {
       type: 'item',
       url: '/maintenance',
       icon: icons.PayCircleOutlined
-    },
-    
-
-    
-
-
-  
+    }
   ]
 };
 
