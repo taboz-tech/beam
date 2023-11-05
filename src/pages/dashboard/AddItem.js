@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { CFormLabel } from '@coreui/react';
 import { Button, Input, Row, Col } from 'antd';
-import axios from "axios";
-import swal from "sweetalert";
+import axios from 'axios';
+import swal from 'sweetalert';
 
 function AddItem() {
-
   const buttonStyle3 = {
     backgroundColor: '#69A3DE',
     border: '1px solid #69A3DE',
@@ -23,8 +22,8 @@ function AddItem() {
     name: '',
     availableQuantity: '',
     priceUSD: '',
-    description:"",
-    cost:""
+    description: '',
+    cost: ''
   });
 
   const handleChange = (event) => {
@@ -35,45 +34,41 @@ function AddItem() {
     }));
   };
 
-
   const sessionSuccess = () => {
     swal({
-      title: "Successful!",
-      text: "Item Added!",
-      icon: "success",
+      title: 'Successful!',
+      text: 'Item Added!',
+      icon: 'success'
     });
   };
 
   const sessionError = () => {
     swal({
-      title: "Error!",
-      text: "Opps something went wrong!",
-      icon: "error",
+      title: 'Error!',
+      text: 'Opps something went wrong!',
+      icon: 'error'
     });
   };
 
   function handleSubmit() {
     const data = {
-    
-        code: transaction.code,
-        name: transaction.name,
-        availableQuantity: Number(transaction?.availableQuantity),
-        priceUSD: Number(transaction.priceUSD),
-        description: transaction.description,
-        cost:transaction.cost,
-    };    
+      code: transaction.code,
+      name: transaction.name,
+      availableQuantity: Number(transaction?.availableQuantity),
+      priceUSD: Number(transaction.priceUSD),
+      description: transaction.description,
+      cost: transaction.cost
+    };
     axios
-    .post(`http://45.151.122.41:3061/mongo/items/create`, data)
-    .then((response) => {
-      console.log(response);
-      sessionSuccess();
-    })
-    .catch((error) => {
-      console.log(error);
-      sessionError();
-    });
-
-
+      .post(process.env.REACT_APP_API_BASE_URL + `/items/create`, data)
+      .then((response) => {
+        console.log(response);
+        sessionSuccess();
+      })
+      .catch((error) => {
+        console.log(error);
+        sessionError();
+      });
   }
 
   const containerStyle = {
@@ -88,13 +83,11 @@ function AddItem() {
           <div style={{ backgroundColor: 'white' }}>
             <div style={{ marginLeft: '10px' }}>
               <h6> Add Item</h6>
-           
-
 
               <div style={{ marginBottom: '30px' }}>
                 <Row gutter={[16, 16]}>
                   <Col span={12}>
-                    <CFormLabel >Item Code</CFormLabel>
+                    <CFormLabel>Item Code</CFormLabel>
 
                     <Input
                       type="text"
@@ -151,7 +144,6 @@ function AddItem() {
                   </Col>
                 </Row>
               </div>
-
 
               <div style={{ marginBottom: '30px' }}>
                 <Row gutter={[16, 16]}>
