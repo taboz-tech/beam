@@ -3,6 +3,7 @@ import { CFormLabel } from '@coreui/react';
 import { Button, Input, Row, Col } from 'antd';
 import axios from 'axios';
 import swal from 'sweetalert';
+import PropTypes from 'prop-types';
 
 function DeleteItem({ itemDetails }) {
   const buttonStyle3 = {
@@ -17,9 +18,13 @@ function DeleteItem({ itemDetails }) {
     cursor: 'pointer'
   };
 
+  DeleteItem.propTypes = {
+    itemDetails: PropTypes.any
+  };
+
   const [transaction, setTranscaction] = useState({
     reason: '',
-    password:""
+    password: ''
   });
 
   const handleChange = (event) => {
@@ -45,33 +50,30 @@ function DeleteItem({ itemDetails }) {
       icon: 'error'
     });
   };
-const code = itemDetails?.code
-function handleSubmit() {
-  const password = transaction.password;
-  if (password === 'admin@gmail.com') {
-    axios
-      .delete("http://45.151.122.41:3061/mongo/items/deleteItem", {
-        data: { code: code },
-        headers: {
-          "Content-Type": "application/json",
-        },
-      })
-      .then((response) => {
-        console.log(response);
-        sessionSuccess();
-      })
-      .catch((error) => {
-        console.log(error);
-        sessionError();
-      });
-  } else {
-    // Password doesn't match, show an error message or take appropriate action
-    sessionError();
+  const code = itemDetails?.code;
+  function handleSubmit() {
+    const password = transaction.password;
+    if (password === 'admin@gmail.com') {
+      axios
+        .delete(process.env.REACT_APP_API_BASE_URL + '/items/deleteItem', {
+          data: { code: code },
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+        .then((response) => {
+          console.log(response);
+          sessionSuccess();
+        })
+        .catch((error) => {
+          console.log(error);
+          sessionError();
+        });
+    } else {
+      // Password doesn't match, show an error message or take appropriate action
+      sessionError();
+    }
   }
-}
-
-
-
 
   const containerStyle = {
     border: '0.5px solid lightgrey',
@@ -104,8 +106,8 @@ function handleSubmit() {
                 </Row>
               </div>
 
-                  {/* Password Input */}
-                  <div style={{ marginBottom: '30px' }}>
+              {/* Password Input */}
+              <div style={{ marginBottom: '30px' }}>
                 <Row gutter={[16, 16]}>
                   <Col span={24}>
                     <CFormLabel>Password</CFormLabel>
