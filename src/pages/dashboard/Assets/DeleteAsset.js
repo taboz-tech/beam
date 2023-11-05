@@ -3,6 +3,7 @@ import { CFormLabel } from '@coreui/react';
 import { Button, Input, Row, Col } from 'antd';
 import axios from 'axios';
 import swal from 'sweetalert';
+import PropTypes from 'prop-types';
 
 function DeleteAsset({ itemDetails }) {
   const buttonStyle3 = {
@@ -19,7 +20,7 @@ function DeleteAsset({ itemDetails }) {
 
   const [transaction, setTranscaction] = useState({
     reason: '',
-    password:""
+    password: ''
   });
 
   const handleChange = (event) => {
@@ -28,6 +29,9 @@ function DeleteAsset({ itemDetails }) {
       ...prevRequest,
       [name]: value
     }));
+  };
+  DeleteAsset.propTypes = {
+    itemDetails: PropTypes.any
   };
 
   const sessionSuccess = () => {
@@ -45,31 +49,28 @@ function DeleteAsset({ itemDetails }) {
       icon: 'error'
     });
   };
-const code = itemDetails?._id
-function handleSubmit() {
-  const password = transaction.password;
-  if (password === 'admin@gmail.com') {
-    axios
-      .delete(`http://localhost:3061/mongo/assets/${code}`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      })
-      .then((response) => {
-        console.log(response);
-        sessionSuccess();
-      })
-      .catch((error) => {
-        console.log(error);
-        sessionError();
-      });
-  } else {
-    sessionError();
+  const code = itemDetails?._id;
+  function handleSubmit() {
+    const password = transaction.password;
+    if (password === process.env.REACT_APP_ADMIN_PASSWORD) {
+      axios
+        .delete(process.env.REACT_APP_API_BASE_URL + `/assets/${code}`, {
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+        .then((response) => {
+          console.log(response);
+          sessionSuccess();
+        })
+        .catch((error) => {
+          console.log(error);
+          sessionError();
+        });
+    } else {
+      sessionError();
+    }
   }
-}
-
-
-
 
   const containerStyle = {
     border: '0.5px solid lightgrey',
@@ -102,8 +103,8 @@ function handleSubmit() {
                 </Row>
               </div>
 
-                  {/* Password Input */}
-                  <div style={{ marginBottom: '30px' }}>
+              {/* Password Input */}
+              <div style={{ marginBottom: '30px' }}>
                 <Row gutter={[16, 16]}>
                   <Col span={24}>
                     <CFormLabel>Password</CFormLabel>
