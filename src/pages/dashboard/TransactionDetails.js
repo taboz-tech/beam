@@ -5,6 +5,7 @@ import { CTableFoot } from '@coreui/react';
 import { cilPrint } from '@coreui/icons';
 import CIcon from '@coreui/icons-react';
 import { Table } from 'antd';
+import PropTypes from 'prop-types';
 
 function TranscationDetails({ transaction }) {
   const transactions = [transaction];
@@ -46,7 +47,6 @@ function TranscationDetails({ transaction }) {
       render: (createdAt) => createdAt?.slice(0, 10)
     }
   ];
-
   return (
     <>
       <div style={{ marginTop: '20px' }}>
@@ -69,13 +69,19 @@ function TranscationDetails({ transaction }) {
                         </Row>
                       </div>
                       <div>
-                        <CIcon onClick={() => window.print()} icon={cilPrint} height={20} width={20} style={{ cursor: 'pointer', marginRight: '5px' }} />
+                        <CIcon
+                          onClick={() => window.print()}
+                          icon={cilPrint}
+                          height={20}
+                          width={20}
+                          style={{ cursor: 'pointer', marginRight: '5px' }}
+                        />
                       </div>
                       <div>
                         <h4>Transaction</h4>
                         <p style={{ fontWeight: 'bold', color: 'black' }}>Gas SPecailists</p>
                         <p>Reg: K2018252309</p>
-                        <p>Bulaway0 12 KUmalo</p>
+                        <p>Bulaway0 12 Kumalo</p>
                       </div>
                     </div>
                     <hr style={{ margin: '20px 0' }} /> {/* Faint horizontal line */}
@@ -88,7 +94,7 @@ function TranscationDetails({ transaction }) {
                           <span style={{ color: 'black' }}> Phone Number</span>: {transaction?.['customerPhone']}
                         </p>
                         <p>
-                          <span style={{ color: 'black' }}> EMail</span>: {transaction?.['customerEmail']}
+                          <span style={{ color: 'black' }}> Email</span>: {transaction?.['customerEmail']}
                         </p>
                       </div>
                       <div>
@@ -156,5 +162,8 @@ function TranscationDetails({ transaction }) {
     </>
   );
 }
+TranscationDetails.propTypes = {
+  transaction: PropTypes.any // You can specify a more specific type if needed
+};
 
 export default TranscationDetails;
