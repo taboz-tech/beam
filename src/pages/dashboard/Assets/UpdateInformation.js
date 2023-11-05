@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { CFormLabel } from '@coreui/react';
 import { Button, Input, Row, Col } from 'antd';
-import axios from "axios";
-import swal from "sweetalert";
+import axios from 'axios';
+import swal from 'sweetalert';
+import PropTypes from 'prop-types';
 
-function UpdateInformation({itemDetails}) {
-
+function UpdateInformation({ itemDetails }) {
   const buttonStyle3 = {
     backgroundColor: '#69A3DE',
     border: '1px solid #69A3DE',
@@ -22,11 +22,14 @@ function UpdateInformation({itemDetails}) {
     Name: '',
     Category: '',
     Value: '',
-    PurchaseDate:"",
-    SerialNumber:"",
-    Description:""
+    PurchaseDate: '',
+    SerialNumber: '',
+    Description: ''
   });
 
+  UpdateInformation.propTypes = {
+    itemDetails: PropTypes.any
+  };
   const handleChange = (event) => {
     const { name, value } = event.target;
     setAsset((prevRequest) => ({
@@ -35,46 +38,42 @@ function UpdateInformation({itemDetails}) {
     }));
   };
 
-
   const sessionSuccess = () => {
     swal({
-      title: "Successful!",
-      text: "Asset Updated!",
-      icon: "success",
+      title: 'Successful!',
+      text: 'Asset Updated!',
+      icon: 'success'
     });
   };
 
   const sessionError = () => {
     swal({
-      title: "Error!",
-      text: "Opps something went wrong!",
-      icon: "error",
+      title: 'Error!',
+      text: 'Opps something went wrong!',
+      icon: 'error'
     });
   };
 
   function handleSubmit() {
-    const code = itemDetails?._id
+    const code = itemDetails?._id;
     const data = {
-    
-        Name: assetT.Name,
-        Category: assetT.Category,
-        Value: Number(assetT?.Value),
-        PurchaseDate: assetT.PurchaseDate,
-        SerialNumber: assetT.SerialNumber,
-        Description:assetT.Description,
-    };    
+      Name: assetT.Name,
+      Category: assetT.Category,
+      Value: Number(assetT?.Value),
+      PurchaseDate: assetT.PurchaseDate,
+      SerialNumber: assetT.SerialNumber,
+      Description: assetT.Description
+    };
     axios
-    .put(`http://localhost:3061/mongo/assets${code}`, data)
-    .then((response) => {
-      console.log(response);
-      sessionSuccess();
-    })
-    .catch((error) => {
-      console.log(error);
-      sessionError();
-    });
-
-
+      .put(process.env.REACT_APP_API_BASE_URL + `/assets${code}`, data)
+      .then((response) => {
+        console.log(response);
+        sessionSuccess();
+      })
+      .catch((error) => {
+        console.log(error);
+        sessionError();
+      });
   }
 
   const containerStyle = {
@@ -89,13 +88,11 @@ function UpdateInformation({itemDetails}) {
           <div style={{ backgroundColor: 'white' }}>
             <div style={{ marginLeft: '10px' }}>
               <h3> Add Item</h3>
-           
-
 
               <div style={{ marginBottom: '30px' }}>
                 <Row gutter={[16, 16]}>
                   <Col span={12}>
-                    <CFormLabel >Asset Name</CFormLabel>
+                    <CFormLabel>Asset Name</CFormLabel>
 
                     <Input
                       type="text"
@@ -152,7 +149,6 @@ function UpdateInformation({itemDetails}) {
                   </Col>
                 </Row>
               </div>
-
 
               <div style={{ marginBottom: '30px' }}>
                 <Row gutter={[16, 16]}>
