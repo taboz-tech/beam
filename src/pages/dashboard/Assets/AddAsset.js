@@ -17,11 +17,10 @@ function AddAsset() {
     cursor: 'pointer'
   };
 
-
   const [items, setItems] = useState([]);
   useEffect(() => {
     axios
-      .get('http://localhost:3061/mongo/assetCategories')
+      .get(process.env.REACT_APP_API_BASE_URL + '/assetCategories')
       .then((response) => {
         setItems(response.data);
       })
@@ -74,7 +73,7 @@ function AddAsset() {
       Description: assetT.Description
     };
     axios
-      .post(`http://localhost:3061/mongo/assets`, data)
+      .post(process.env.REACT_APP_API_BASE_URL + `/assets`, data)
       .then((response) => {
         console.log(response);
         sessionSuccess();
@@ -89,7 +88,6 @@ function AddAsset() {
     border: '0.5px solid lightgrey',
     padding: '10px'
   };
-
 
   return (
     <>
@@ -127,8 +125,8 @@ function AddAsset() {
                         width: '100%'
                       }}
                       options={items?.map((item) => ({
-                        value: item?.CategoryName ,
-                        label: item?.CategoryName ,
+                        value: item?.CategoryName,
+                        label: item?.CategoryName
                       }))}
                     />
                   </Col>
