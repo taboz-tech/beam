@@ -1,11 +1,11 @@
-import { useState,useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { CFormLabel } from '@coreui/react';
 import { CTableHeaderCell, CTableDataCell, CTableRow } from '@coreui/react';
 import { CTableFoot } from '@coreui/react';
 import { BsTrashFill } from 'react-icons/bs';
-import { Button, Input, Row, Col, Select, Table, Space,Watermark } from 'antd';
-import axios from "axios";
-import swal from "sweetalert";
+import { Button, Input, Row, Col, Select, Table, Space, Watermark } from 'antd';
+import axios from 'axios';
+import swal from 'sweetalert';
 
 function AddTransaction() {
   const [product, setProduct] = useState('');
@@ -28,7 +28,7 @@ function AddTransaction() {
   const [products, setProducts] = useState([]);
   useEffect(() => {
     axios
-      .get('http://45.151.122.41:3061/mongo/items/get')
+      .get(process.env.REACT_APP_API_BASE_URL + '/items/get')
       .then((response) => {
         setProducts(response.data);
       })
@@ -53,7 +53,7 @@ function AddTransaction() {
     const productInCart = {
       name: product,
       price,
-      quantity,
+      quantity
     };
     setProductsInCart([...productsInCart, productInCart]);
   };
@@ -120,72 +120,69 @@ function AddTransaction() {
     }));
   };
 
-
   const sessionSuccess = () => {
     swal({
-      title: "Successful!",
-      text: "Transcation Completed!",
-      icon: "success",
+      title: 'Successful!',
+      text: 'Transcation Completed!',
+      icon: 'success'
     });
   };
 
   const sessionError = () => {
     swal({
-      title: "Error!",
-      text: "Opps something went wrong!",
-      icon: "error",
+      title: 'Error!',
+      text: 'Opps something went wrong!',
+      icon: 'error'
     });
   };
 
   function handleSubmit() {
     const { subtotal, total } = computeTotalAndSubtotal();
     const data = {
-        products: productsInCart,
-        price: selectedProduct.price,
-        subtotal: subtotal,
-        total: total,
-        currency: currency,
-        customerEmail: transaction.customerEmail,
-        customerName: transaction.customerName,
-        customerPhone: transaction.customerPhone,
-        amountTendered: transaction.amountTendered,
-        availableQuantity: selectedProduct?.availableQuantity,
-        paymentMode: mode,
-        change: '',
-        cumulativeAmount: subtotal,
-        casenumber:'CSE' + Math.floor(Math.random() * 9999999),
-        transactionid:'T' + Math.floor(Math.random() * 9999999),
-    };    axios
-    .post(`http://45.151.122.41:3061/mongo/transactions/create`, data)
-    .then((response) => {
-      console.log(response);
-      sessionSuccess();
-    })
-    .catch((error) => {
-      console.log(error);
-      sessionError();
-    });
-
-
+      products: productsInCart,
+      price: selectedProduct.price,
+      subtotal: subtotal,
+      total: total,
+      currency: currency,
+      customerEmail: transaction.customerEmail,
+      ustomerName: transaction.customerName,
+      customerPhone: transaction.customerPhone,
+      amountTendered: transaction.amountTendered,
+      availableQuantity: selectedProduct?.availableQuantity,
+      paymentMode: mode,
+      change: '',
+      cumulativeAmount: subtotal,
+      casenumber: 'CSE' + Math.floor(Math.random() * 9999999),
+      transactionid: 'T' + Math.floor(Math.random() * 9999999)
+    };
+    axios
+      .post(process.env.REACT_APP_API_BASE_URL + `/transactions/create`, data)
+      .then((response) => {
+        console.log(response);
+        sessionSuccess();
+      })
+      .catch((error) => {
+        console.log(error);
+        sessionError();
+      });
   }
 
   function handleSubmit1() {
     const quantity = -1 * Number(productsInCart?.['0']?.quantity);
 
-    const code = products?.['0']?.code
+    const code = products?.['0']?.code;
 
-  
     axios
       .put(
-        "http://45.151.122.41:3061/mongo/items/updateItemQuantity",
+        process.env.REACT_APP_API_BASE_URL + '/items/updateItemQuantity',
         {
           code: code, // Assuming 'code' is defined elsewhere
-          quantity: quantity,
+          quantity: quantity
         },
         {
           headers: {
-            "Content-Type": "application/json",
-          },
+            'Content-Type': 'application/json'
+          }
         }
       )
       .then((response) => {
@@ -195,11 +192,11 @@ function AddTransaction() {
         console.log(error);
       });
   }
-  
-  const handleButtonClick =()=>{
-    handleSubmit()
-    handleSubmit1()
-  }
+
+  const handleButtonClick = () => {
+    handleSubmit();
+    handleSubmit1();
+  };
 
   const containerStyle = {
     border: '0.5px solid lightgrey',
@@ -248,13 +245,7 @@ function AddTransaction() {
       quantity: product.quantity
     }));
 
-    return (
-      <Table
-        columns={columns}
-        dataSource={dataSource}
-        pagination={false} 
-      />
-    );
+    return <Table columns={columns} dataSource={dataSource} pagination={false} />;
   };
 
   const items = [{ text: 'Item', value: '' }]?.concat(
@@ -288,231 +279,223 @@ function AddTransaction() {
 
   return (
     <>
-     
+      <Watermark content={['MEGA GAS', 'MEGA FIRE']} style={{ color: 'green' }}>
+        <div style={containerStyle}>
+          <>
+            <div style={{ backgroundColor: 'white' }}>
+              <div style={{ marginLeft: '10px' }}>
+                <h5> Add Transaction</h5>
+                <div style={{ marginBottom: '30px' }}>
+                  <Row gutter={[16, 16]}>
+                    <Col span={8}>
+                      <CFormLabel>Item</CFormLabel>
 
-      <Watermark content={['MEGA GAS', 'MEGA FIRE']}   style={{ color: 'green' }} >
-      <div style={containerStyle}>
-        <>
-          <div style={{ backgroundColor: 'white' }}>
-            <div style={{ marginLeft: '10px' }}>
-              <h5> Add Transaction</h5>
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={8}>
-                    <CFormLabel>Item</CFormLabel>
-
-                    <Select
-                      defaultValue=""
-                      style={{
-                        width: '100%'
-                      }}
-                      onChange={handleChangeProduct}
-                    >
-                      {items.map((type, index) => (
-                        <option key={index} value={type.value}>
-                          {' '}
-                          {type.text}{' '}
-                        </option>
-                      ))}
-                    </Select>
-                  </Col>
-                  <Col span={8}>
-                    <CFormLabel>Available Quantity</CFormLabel>
-
-                    <Input  type="number" min={0} value={selectedProduct?.availableQuantity} />
-                  </Col>
-                  <Col span={8}>
-                    <CFormLabel>Unity Price</CFormLabel>
-                    <Input type="number" min={0} value={selectedProduct?.priceUSD} />
-                  </Col>
-                </Row>
-              </div>
-
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={8}>
-                    <CFormLabel>Quantity</CFormLabel>
-
-                    <Input type="number" min={0} value={quantity} onChange={handleChangeQuantity} />
-                  </Col>
-                  <Col span={8}>
-                    <CFormLabel>Currency</CFormLabel>
-                    <Select
-                      defaultValue=""
-                      style={{
-                        width: '100%'
-                      }}
-                      onChange={handleChangeCurrency}
-                    >
-                      {currencyOptions1.map((type, index) => (
-                        <option key={index} value={type.value}>
-                          {' '}
-                          {type.text}{' '}
-                        </option>
-                      ))}
-                    </Select>
-                  </Col>
-                  <Col span={8}>
-                    <CFormLabel>Mode of Payment</CFormLabel>
-                    <Select
-                      defaultValue=""
-                      style={{
-                        width: '100%'
-                      }}
-                      onChange={handleModeOfPayment}
-                    >
-                      {modeOfPayments.map((type, index) => (
-                        <option key={index} value={type.value}>
-                          {' '}
-                          {type.text}{' '}
-                        </option>
-                      ))}
-                    </Select>
-                  </Col>
-                </Row>
-              </div>
-
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={8}>
-                    <CFormLabel className="label-txt">Amount Tendered</CFormLabel>
-
-                    <Input
-                      type="text"
-                      size="sm"
-                      valid={transaction.amountTendered !== ''}
-                      name="amountTendered"
-                      placeholder="Amount Tendered"
-                      value={transaction.amountTendered}
-                      onChange={handleChange}
-                    />
-                  </Col>
-
-                  <Col span={8}>
-                    <CFormLabel className="label-txt">Customer Name</CFormLabel>
-
-                    <Input
-                      type="text"
-                      size="sm"
-                      valid={transaction.customerName !== ''}
-                      name="customerName"
-                      placeholder="Customer Name"
-                      value={transaction.customerName}
-                      onChange={handleChange}
-                    />
-                  </Col>
-                </Row>
-              </div>
-
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={8}>
-                    <CFormLabel className="label-txt">Customer Phone</CFormLabel>
-                    <Input
-                      type="text"
-                      size="sm"
-                      valid={transaction.customerPhone !== ''}
-                      name="customerPhone"
-                      placeholder="Customer Phone"
-                      value={transaction.customerPhone}
-                      onChange={handleChange}
-                    />
-                  </Col>
-                  <Col span={8}>
-                    <CFormLabel className="label-txt">Customer Email</CFormLabel>
-                    <Input
-                      type="text"
-                      size="sm"
-                      valid={transaction.customerEmail !== ''}
-                      name="customerEmail"
-                      placeholder="Customer Email"
-                      value={transaction.customerEmail}
-                      onChange={handleChange}
-                    />
-                  </Col>
-                  <Col span={8}>
-                    <div style={{ display: 'flex', justifyContent: 'start', gap: '10px', marginTop: '20px' }}>
-                      <Button
-                        style={{ color: '#fff', border: 'none', backgroundColor: '#69a3de' }}
-                        size="sm"
-                        onClick={handleGenerateQuotation}
+                      <Select
+                        defaultValue=""
+                        style={{
+                          width: '100%'
+                        }}
+                        onChange={handleChangeProduct}
                       >
-                        Add Order
-                      </Button>
-                    </div>
-                  </Col>
-                </Row>
-              </div>
+                        {items.map((type, index) => (
+                          <option key={index} value={type.value}>
+                            {' '}
+                            {type.text}{' '}
+                          </option>
+                        ))}
+                      </Select>
+                    </Col>
+                    <Col span={8}>
+                      <CFormLabel>Available Quantity</CFormLabel>
 
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={16}>
-                    <CartTable />
-                    <hr />
+                      <Input type="number" min={0} value={selectedProduct?.availableQuantity} />
+                    </Col>
+                    <Col span={8}>
+                      <CFormLabel>Unity Price</CFormLabel>
+                      <Input type="number" min={0} value={selectedProduct?.priceUSD} />
+                    </Col>
+                  </Row>
+                </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'end', gap: '10px', marginTop: '0px' }}>
-                      <CTableFoot>
-                        <CTableRow>
-                          <CTableHeaderCell colSpan="3" className="text-end">
-                            Cumulative Ammount:
-                          </CTableHeaderCell>
-                          <CTableDataCell>
-                            <span style={{ color: '#69a3de' }}>${computeTotalAndSubtotal()?.subtotal?.toLocaleString()}</span>
-                          </CTableDataCell>
-                        </CTableRow>
-                        <CTableRow>
-                          <CTableHeaderCell colSpan="3" className="text-end">
-                            Amount Tendered:
-                          </CTableHeaderCell>
-                          <CTableDataCell>
-                            {getCurrencySymbol()}
-                            <span style={{ color: '#69a3de' }}>{transaction?.amountTendered}</span>
-                          </CTableDataCell>
-                        </CTableRow>
-                        <CTableRow>
-                          <CTableHeaderCell colSpan="3" className="text-end">
-                            Total Price:
-                          </CTableHeaderCell>
-                          <CTableDataCell>
-                            <span style={{ color: '#69a3de' }}>
+                <div style={{ marginBottom: '30px' }}>
+                  <Row gutter={[16, 16]}>
+                    <Col span={8}>
+                      <CFormLabel>Quantity</CFormLabel>
+                      <Input type="number" min={0} value={quantity} onChange={handleChangeQuantity} />
+                    </Col>
+                    <Col span={8}>
+                      <CFormLabel>Currency</CFormLabel>
+                      <Select
+                        defaultValue=""
+                        style={{
+                          width: '100%'
+                        }}
+                        onChange={handleChangeCurrency}
+                      >
+                        {currencyOptions1.map((type, index) => (
+                          <option key={index} value={type.value}>
+                            {' '}
+                            {type.text}{' '}
+                          </option>
+                        ))}
+                      </Select>
+                    </Col>
+                    <Col span={8}>
+                      <CFormLabel>Mode of Payment</CFormLabel>
+                      <Select
+                        defaultValue=""
+                        style={{
+                          width: '100%'
+                        }}
+                        onChange={handleModeOfPayment}
+                      >
+                        {modeOfPayments.map((type, index) => (
+                          <option key={index} value={type.value}>
+                            {' '}
+                            {type.text}{' '}
+                          </option>
+                        ))}
+                      </Select>
+                    </Col>
+                  </Row>
+                </div>
+
+                <div style={{ marginBottom: '30px' }}>
+                  <Row gutter={[16, 16]}>
+                    <Col span={8}>
+                      <CFormLabel className="label-txt">Amount Tendered</CFormLabel>
+
+                      <Input
+                        type="text"
+                        size="sm"
+                        valid={transaction.amountTendered !== ''}
+                        name="amountTendered"
+                        placeholder="Amount Tendered"
+                        value={transaction.amountTendered}
+                        onChange={handleChange}
+                      />
+                    </Col>
+
+                    <Col span={8}>
+                      <CFormLabel className="label-txt">Customer Name</CFormLabel>
+
+                      <Input
+                        type="text"
+                        size="sm"
+                        valid={transaction.customerName !== ''}
+                        name="customerName"
+                        placeholder="Customer Name"
+                        value={transaction.customerName}
+                        onChange={handleChange}
+                      />
+                    </Col>
+                  </Row>
+                </div>
+
+                <div style={{ marginBottom: '30px' }}>
+                  <Row gutter={[16, 16]}>
+                    <Col span={8}>
+                      <CFormLabel className="label-txt">Customer Phone</CFormLabel>
+                      <Input
+                        type="text"
+                        size="sm"
+                        valid={transaction.customerPhone !== ''}
+                        name="customerPhone"
+                        placeholder="Customer Phone"
+                        value={transaction.customerPhone}
+                        onChange={handleChange}
+                      />
+                    </Col>
+                    <Col span={8}>
+                      <CFormLabel className="label-txt">Customer Email</CFormLabel>
+                      <Input
+                        type="text"
+                        size="sm"
+                        valid={transaction.customerEmail !== ''}
+                        name="customerEmail"
+                        placeholder="Customer Email"
+                        value={transaction.customerEmail}
+                        onChange={handleChange}
+                      />
+                    </Col>
+                    <Col span={8}>
+                      <div style={{ display: 'flex', justifyContent: 'start', gap: '10px', marginTop: '20px' }}>
+                        <Button
+                          style={{ color: '#fff', border: 'none', backgroundColor: '#69a3de' }}
+                          size="sm"
+                          onClick={handleGenerateQuotation}
+                        >
+                          Add Order
+                        </Button>
+                      </div>
+                    </Col>
+                  </Row>
+                </div>
+
+                <div style={{ marginBottom: '30px' }}>
+                  <Row gutter={[16, 16]}>
+                    <Col span={16}>
+                      <CartTable />
+                      <hr />
+
+                      <div style={{ display: 'flex', justifyContent: 'end', gap: '10px', marginTop: '0px' }}>
+                        <CTableFoot>
+                          <CTableRow>
+                            <CTableHeaderCell colSpan="3" className="text-end">
+                              Cumulative Ammount:
+                            </CTableHeaderCell>
+                            <CTableDataCell>
+                              <span style={{ color: '#69a3de' }}>${computeTotalAndSubtotal()?.subtotal?.toLocaleString()}</span>
+                            </CTableDataCell>
+                          </CTableRow>
+                          <CTableRow>
+                            <CTableHeaderCell colSpan="3" className="text-end">
+                              Amount Tendered:
+                            </CTableHeaderCell>
+                            <CTableDataCell>
                               {getCurrencySymbol()}
-                              {computeTotalAndSubtotal()?.subtotal?.toLocaleString()}
-                            </span>
-                          </CTableDataCell>
-                        </CTableRow>
+                              <span style={{ color: '#69a3de' }}>{transaction?.amountTendered}</span>
+                            </CTableDataCell>
+                          </CTableRow>
+                          <CTableRow>
+                            <CTableHeaderCell colSpan="3" className="text-end">
+                              Total Price:
+                            </CTableHeaderCell>
+                            <CTableDataCell>
+                              <span style={{ color: '#69a3de' }}>
+                                {getCurrencySymbol()}
+                                {computeTotalAndSubtotal()?.subtotal?.toLocaleString()}
+                              </span>
+                            </CTableDataCell>
+                          </CTableRow>
 
-                        <CTableRow>
-                          <CTableHeaderCell colSpan="3" className="text-end">
-                            Change:
-                          </CTableHeaderCell>
-                          <CTableDataCell>
-                            <span style={{ color: '#69a3de' }}>
-                              {getCurrencySymbol()}
-                              {calculateChange()?.toLocaleString()}
-                            </span>
-                          </CTableDataCell>
-                        </CTableRow>
-                      </CTableFoot>
-                    </div>
-                    <hr />
-                    <div style={{ display: 'flex', justifyContent: 'end' }}>
-                      <Button className="sb-3" size="sm" style={buttonStyle3} onClick={handleButtonClick}>
-                        Confirm Order
-                      </Button>{' '}
-                    </div>
-                  </Col>
-                </Row>
+                          <CTableRow>
+                            <CTableHeaderCell colSpan="3" className="text-end">
+                              Change:
+                            </CTableHeaderCell>
+                            <CTableDataCell>
+                              <span style={{ color: '#69a3de' }}>
+                                {getCurrencySymbol()}
+                                {calculateChange()?.toLocaleString()}
+                              </span>
+                            </CTableDataCell>
+                          </CTableRow>
+                        </CTableFoot>
+                      </div>
+                      <hr />
+                      <div style={{ display: 'flex', justifyContent: 'end' }}>
+                        <Button className="sb-3" size="sm" style={buttonStyle3} onClick={handleButtonClick}>
+                          Confirm Order
+                        </Button>{' '}
+                      </div>
+                    </Col>
+                  </Row>
+                </div>
               </div>
             </div>
-          </div>
-        </>
-      </div>
-
-  </Watermark>
-
-
-
-
+          </>
+        </div>
+      </Watermark>
     </>
   );
 }
