@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import MainCard from 'components/MainCard';
 import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
-import { Table, Button,Spin } from 'antd';
+import { Table, Button, Spin } from 'antd';
 import swal from 'sweetalert';
 
 // avatar style
@@ -13,7 +13,7 @@ const Reporting = () => {
   const [reports, setReports] = useState(null);
   useEffect(() => {
     axios
-      .get('http://45.151.122.41:3061/mongo/dashboard/stats')
+      .get(process.env.REACT_APP_API_BASE_URL + '/dashboard/stats')
       .then((response) => {
         setReports(response.data);
       })
@@ -94,20 +94,20 @@ const Reporting = () => {
 
     axios
       .post(
-        'https://api.emailjs.com/api/v1.0/email/send',
+        process.env.REACT_APP_EMAIL_URL + '/send',
         {
-          service_id: 'service_ewj5j0w',
-          template_id: 'template_r3v2fcq',
-          user_id: 'WsucVQ7GN3KYAL2Ey',
+          service_id: process.env.REACT_APP_EMAIL_SERVICE_ID,
+          template_id: process.env.REACT_APP_EMAIL_TEMPLATE_ID,
+          user_id: process.env.REACT_APP_EMAIL_USER_ID,
           template_params: {
-            recipient_name: "MEGA GAS DIRECTOR", 
-            email_subject: "Hello from EmailJS", 
-            message_content: "This is the email content.", 
-            dailySales:dailySales,
-            itemsInstock:items,
+            recipient_name: 'MEGA GAS DIRECTOR',
+            email_subject: 'Hello from EmailJS',
+            message_content: 'This is the email content.',
+            dailySales: dailySales,
+            itemsInstock: items,
             quantiityInStock: quantiityInStock,
-            weeklySales:weeklySales,
-          },
+            weeklySales: weeklySales
+          }
         },
         {
           headers: {
@@ -119,12 +119,12 @@ const Reporting = () => {
       .then((response) => {
         console.log(response);
         sessionSuccess();
-        setIsLoading(false); 
+        setIsLoading(false);
       })
       .catch((error) => {
         console.log(error);
         sessionError();
-        setIsLoading(false); 
+        setIsLoading(false);
       });
   }
 
@@ -140,7 +140,7 @@ const Reporting = () => {
           </Button>
 
           {isLoading ? (
-            <div style ={{marginRight:"60px"}}>
+            <div style={{ marginRight: '60px' }}>
               {' '}
               <Spin tip="Email Sending" size="large">
                 <div className="content" />
