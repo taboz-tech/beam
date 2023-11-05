@@ -3,6 +3,7 @@ import { CFormLabel } from '@coreui/react';
 import { Button, Input, Row, Col } from 'antd';
 import axios from 'axios';
 import swal from 'sweetalert';
+import PropTypes from 'prop-types';
 
 function UpdateStock({ itemDetails }) {
   const buttonStyle3 = {
@@ -18,8 +19,8 @@ function UpdateStock({ itemDetails }) {
   };
 
   const [transaction, setTransaction] = useState({
-    stock: null,//Add new stock
-    password: '', // Add a password field
+    stock: null, //Add new stock
+    password: '' // Add a password field
   });
 
   const handleChange = (event) => {
@@ -53,18 +54,18 @@ function UpdateStock({ itemDetails }) {
     const password = transaction.password;
 
     // Check if the entered password matches "admin@gmail.com"
-    if (password === 'admin@gmail.com') {
+    if (password === process.env.REACT_APP_ADMIN_PASSWORD) {
       axios
         .put(
-          'http://45.151.122.41:3061/mongo/items/updateItemQuantity',
+          process.env.REACT_APP_API_BASE_URL + '/items/updateItemQuantity',
           {
             code: code, // Assuming 'code' is defined elsewhere
-            quantity: quantity,
+            quantity: quantity
           },
           {
             headers: {
-              'Content-Type': 'application/json',
-            },
+              'Content-Type': 'application/json'
+            }
           }
         )
         .then((response) => {
@@ -80,6 +81,9 @@ function UpdateStock({ itemDetails }) {
       sessionError();
     }
   }
+  UpdateStock.propTypes = {
+    itemDetails: PropTypes.any
+  };
 
   const containerStyle = {
     border: '0.5px solid light grey',
@@ -136,12 +140,7 @@ function UpdateStock({ itemDetails }) {
                   <Col span={24}>
                     <hr />
                     <div style={{ display: 'flex', justifyContent: 'end' }}>
-                      <Button
-                        className="sb-3"
-                        size="sm"
-                        style={buttonStyle3}
-                        onClick={handleSubmit}
-                      >
+                      <Button className="sb-3" size="sm" style={buttonStyle3} onClick={handleSubmit}>
                         Confirm
                       </Button>{' '}
                     </div>
