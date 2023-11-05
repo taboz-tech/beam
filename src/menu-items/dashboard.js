@@ -6,11 +6,9 @@ const icons = {
   DashboardOutlined
 };
 
-
-
 const dashboard = {
   id: 'group-dashboard',
-  title: 'Inventory',
+  title: 'Dashboard',
   type: 'group',
   children: [
     {
