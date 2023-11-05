@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { CFormLabel } from '@coreui/react';
 import { Button, Input, Row, Col } from 'antd';
-import axios from "axios";
-import swal from "sweetalert";
+import axios from 'axios';
+import swal from 'sweetalert';
 
 function AddCategory() {
-
   const buttonStyle3 = {
     backgroundColor: '#69A3DE',
     border: '1px solid #69A3DE',
@@ -20,8 +19,7 @@ function AddCategory() {
 
   const [assetT, setAsset] = useState({
     CategoryName: '',
-    Description: '',
-  
+    Description: ''
   });
 
   const handleChange = (event) => {
@@ -32,41 +30,37 @@ function AddCategory() {
     }));
   };
 
-
   const sessionSuccess = () => {
     swal({
-      title: "Successful!",
-      text: "Category Added!",
-      icon: "success",
+      title: 'Successful!',
+      text: 'Category Added!',
+      icon: 'success'
     });
   };
 
   const sessionError = () => {
     swal({
-      title: "Error!",
-      text: "Opps something went wrong!",
-      icon: "error",
+      title: 'Error!',
+      text: 'Opps something went wrong!',
+      icon: 'error'
     });
   };
 
   function handleSubmit() {
     const data = {
-    
-        CategoryName: assetT.CategoryName,
-        Description: assetT.Description,
-    };    
+      CategoryName: assetT.CategoryName,
+      Description: assetT.Description
+    };
     axios
-    .post(`http://localhost:3061/mongo/assetCategories`, data)
-    .then((response) => {
-      console.log(response);
-      sessionSuccess();
-    })
-    .catch((error) => {
-      console.log(error);
-      sessionError();
-    });
-
-
+      .post(process.env.REACT_APP_API_BASE_URL + `/assetCategories`, data)
+      .then((response) => {
+        console.log(response);
+        sessionSuccess();
+      })
+      .catch((error) => {
+        console.log(error);
+        sessionError();
+      });
   }
 
   const containerStyle = {
@@ -81,13 +75,11 @@ function AddCategory() {
           <div style={{ backgroundColor: 'white' }}>
             <div style={{ marginLeft: '10px' }}>
               <h3> Add Category</h3>
-           
-
 
               <div style={{ marginBottom: '30px' }}>
                 <Row gutter={[16, 16]}>
                   <Col span={12}>
-                    <CFormLabel > Category Name</CFormLabel>
+                    <CFormLabel> Category Name</CFormLabel>
 
                     <Input
                       type="text"
