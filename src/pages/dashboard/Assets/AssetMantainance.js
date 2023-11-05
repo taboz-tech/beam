@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { CFormLabel } from '@coreui/react';
 import { Button, Input, Row, Col } from 'antd';
-import axios from "axios";
-import swal from "sweetalert";
+import axios from 'axios';
+import swal from 'sweetalert';
+import PropTypes from 'prop-types';
 
-function AssetMantainance({itemDetails}) {
-
+function AssetMantainance({ itemDetails }) {
   const buttonStyle3 = {
     backgroundColor: '#69A3DE',
     border: '1px solid #69A3DE',
@@ -18,13 +18,13 @@ function AssetMantainance({itemDetails}) {
     cursor: 'pointer'
   };
 
-  const [assetT, setAsset] = useState({
+  const [Asset, setAsset] = useState({
     Name: '',
     Category: '',
     Value: '',
-    PurchaseDate:"",
-    SerialNumber:"",
-    Description:""
+    PurchaseDate: '',
+    SerialNumber: '',
+    Description: ''
   });
 
   const handleChange = (event) => {
@@ -35,41 +35,41 @@ function AssetMantainance({itemDetails}) {
     }));
   };
 
-
   const sessionSuccess = () => {
     swal({
-      title: "Successful!",
-      text: "Mantaince Updated!",
-      icon: "success",
+      title: 'Successful!',
+      text: 'Mantaince Updated!',
+      icon: 'success'
     });
   };
 
   const sessionError = () => {
     swal({
-      title: "Error!",
-      text: "Opps something went wrong!",
-      icon: "error",
+      title: 'Error!',
+      text: 'Opps something went wrong!',
+      icon: 'error'
     });
+  };
+
+  AssetMantainance.propTypes = {
+    itemDetails: PropTypes.any
   };
 
   function handleSubmit() {
     const data = {
-    
-        AssetID: itemDetails?._id,
-        Description:assetT.Description,
-    };    
+      AssetID: itemDetails?._id,
+      Description: Asset.Description
+    };
     axios
-    .post(`http://localhost:3061/mongo/assetMaintenance`, data)
-    .then((response) => {
-      console.log(response);
-      sessionSuccess();
-    })
-    .catch((error) => {
-      console.log(error);
-      sessionError();
-    });
-
-
+      .post(process.env.REACT_APP_API_BASE_URL + `/assetMaintenance`, data)
+      .then((response) => {
+        console.log(response);
+        sessionSuccess();
+      })
+      .catch((error) => {
+        console.log(error);
+        sessionError();
+      });
   }
 
   const containerStyle = {
@@ -84,11 +84,6 @@ function AssetMantainance({itemDetails}) {
           <div style={{ backgroundColor: 'white' }}>
             <div style={{ marginLeft: '10px' }}>
               <h3> Maintain Asset</h3>
-           
-
-
-          
-
 
               <div style={{ marginBottom: '30px' }}>
                 <Row gutter={[16, 16]}>
@@ -97,10 +92,10 @@ function AssetMantainance({itemDetails}) {
                     <Input
                       type="text"
                       size="sm"
-                      valid={assetT.Description !== ''}
+                      valid={Asset.Description !== ''}
                       name="Description"
                       placeholder="Description"
-                      value={assetT.Description}
+                      value={Asset.Description}
                       onChange={handleChange}
                     />
                   </Col>
