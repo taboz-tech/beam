@@ -12,7 +12,7 @@ export default function OrderTable() {
   const [transactions, setTranscactions] = useState([]);
   useEffect(() => {
     axios
-      .get('http://45.151.122.41:3061/mongo/transactions/get')
+      .get(process.env.REACT_APP_API_BASE_URL + '/mongo/transactions/get')
       .then((response) => {
         setTranscactions(response.data);
       })
@@ -37,7 +37,7 @@ export default function OrderTable() {
       key: '##',
       render: (record) => (
         <div style={{ display: 'flex', gap: '10px' }}>
-          <HeatMapOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showDrawer(record)}/>
+          <HeatMapOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showDrawer(record)} />
         </div>
       )
     },
@@ -119,7 +119,7 @@ export default function OrderTable() {
           </Space>
         }
       >
-       <TranscationDetails transaction ={transactionDetails}/>
+        <TranscationDetails transaction={transactionDetails} />
       </Drawer>
 
       <TableContainer
