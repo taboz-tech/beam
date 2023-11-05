@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { CFormLabel } from '@coreui/react';
 import { Button, Input, Row, Col } from 'antd';
-import axios from "axios";
-import swal from "sweetalert";
+import axios from 'axios';
+import swal from 'sweetalert';
+import PropTypes from 'prop-types';
 
-function UpdateCategory({itemDetails}) {
-
+function UpdateCategory({ itemDetails }) {
   const buttonStyle3 = {
     backgroundColor: '#69A3DE',
     border: '1px solid #69A3DE',
@@ -20,9 +20,12 @@ function UpdateCategory({itemDetails}) {
 
   const [assetT, setAsset] = useState({
     CategoryName: '',
-    Description: '',
-  
+    Description: ''
   });
+
+  UpdateCategory.propTypes = {
+    itemDetails: PropTypes.any
+  };
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -32,42 +35,38 @@ function UpdateCategory({itemDetails}) {
     }));
   };
 
-
   const sessionSuccess = () => {
     swal({
-      title: "Successful!",
-      text: "Category Updated!",
-      icon: "success",
+      title: 'Successful!',
+      text: 'Category Updated!',
+      icon: 'success'
     });
   };
 
   const sessionError = () => {
     swal({
-      title: "Error!",
-      text: "Opps something went wrong!",
-      icon: "error",
+      title: 'Error!',
+      text: 'Opps something went wrong!',
+      icon: 'error'
     });
   };
 
   function handleSubmit() {
-    const code = itemDetails?._id
+    const code = itemDetails?._id;
     const data = {
-    
-        CategoryName: assetT.CategoryName,
-        Description: assetT.Description,
-    };    
+      CategoryName: assetT.CategoryName,
+      Description: assetT.Description
+    };
     axios
-    .put(`http://localhost:3061/mongo/assetCategories/${code}`, data)
-    .then((response) => {
-      console.log(response);
-      sessionSuccess();
-    })
-    .catch((error) => {
-      console.log(error);
-      sessionError();
-    });
-
-
+      .put(process.env.REACT_APP_API_BASE_URL + `/assetCategories/${code}`, data)
+      .then((response) => {
+        console.log(response);
+        sessionSuccess();
+      })
+      .catch((error) => {
+        console.log(error);
+        sessionError();
+      });
   }
 
   const containerStyle = {
@@ -82,13 +81,11 @@ function UpdateCategory({itemDetails}) {
           <div style={{ backgroundColor: 'white' }}>
             <div style={{ marginLeft: '10px' }}>
               <h3> Add Category</h3>
-           
-
 
               <div style={{ marginBottom: '30px' }}>
                 <Row gutter={[16, 16]}>
                   <Col span={12}>
-                    <CFormLabel > Category Name</CFormLabel>
+                    <CFormLabel> Category Name</CFormLabel>
 
                     <Input
                       type="text"
