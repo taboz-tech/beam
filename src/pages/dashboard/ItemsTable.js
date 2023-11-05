@@ -2,7 +2,7 @@ import { Table } from 'antd';
 import { Box, TableContainer } from '@mui/material';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Button, Drawer, Space, Tooltip,Watermark } from 'antd';
+import { Button, Drawer, Space, Tooltip, Watermark } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import DeleteItem from './DeleteItem';
@@ -15,7 +15,7 @@ export default function OrderTable() {
   const [items, setItems] = useState([]);
   useEffect(() => {
     axios
-      .get('http://45.151.122.41:3061/mongo/items/get')
+      .get(process.env.REACT_APP_API_BASE_URL + '/items/get')
       .then((response) => {
         setItems(response.data);
       })
@@ -90,79 +90,69 @@ export default function OrderTable() {
   ];
 
   return (
+    <Box>
+      <Watermark>
+        <Drawer
+          title="Delete Item"
+          width={600}
+          onClose={onClose}
+          open={open}
+          extra={
+            <Space>
+              <Button>Cancel</Button>
+              <Button type="primary">OK</Button>
+            </Space>
+          }
+        >
+          <DeleteItem itemDetails={itemDetails} />
+        </Drawer>
 
-<Box>
+        <Drawer
+          title="Update Stock"
+          width={600}
+          onClose={onClose1}
+          open={open1}
+          extra={
+            <Space>
+              <Button>Cancel</Button>
+              <Button type="primary">OK</Button>
+            </Space>
+          }
+        >
+          <UpdateStock itemDetails={itemDetails1} />
+        </Drawer>
 
-    <Watermark >
-   
- 
-
-      <Drawer
-        title="Delete Item"
-        width={600}
-        onClose={onClose}
-        open={open}
-        extra={
-          <Space>
-            <Button>Cancel</Button>
-            <Button type="primary">OK</Button>
-          </Space>
-        }
-      >
-        <DeleteItem itemDetails={itemDetails} />
-      </Drawer>
-
-      <Drawer
-        title="Update Stock"
-        width={600}
-        onClose={onClose1}
-        open={open1}
-        extra={
-          <Space>
-            <Button>Cancel</Button>
-            <Button type="primary">OK</Button>
-          </Space>
-        }
-      >
-        <UpdateStock itemDetails={itemDetails1} />
-      </Drawer>
-
-      <TableContainer
-        sx={{
-          width: '100%',
-          overflowX: 'auto',
-          position: 'relative',
-          display: 'block',
-          maxWidth: '100%',
-          '& td, & th': { whiteSpace: 'nowrap' }
-        }}
-      >
-        <Table
-          columns={itemColumn}
-          dataSource={items}
-          size="small"
-          pagination={{
-            pageSize: 10
+        <TableContainer
+          sx={{
+            width: '100%',
+            overflowX: 'auto',
+            position: 'relative',
+            display: 'block',
+            maxWidth: '100%',
+            '& td, & th': { whiteSpace: 'nowrap' }
           }}
-        />
+        >
+          <Table
+            columns={itemColumn}
+            dataSource={items}
+            size="small"
+            pagination={{
+              pageSize: 10
+            }}
+          />
 
-<img
-      style={{
-        zIndex: 10,
-        maxWidth: 200,
-        display: 'block',
-        margin: '0 auto',
-      }}
-      src= {avatar1}
-
-   
-      alt="示例图片"
-    />
-
-      </TableContainer>
-
-  </Watermark>
-  </Box>
-   
+          <img
+            style={{
+              zIndex: 10,
+              maxWidth: 200,
+              display: 'block',
+              margin: '0 auto'
+            }}
+            src={avatar1}
+            alt="示例图片"
+          />
+        </TableContainer>
+      </Watermark>
+    </Box>
   );
 }
