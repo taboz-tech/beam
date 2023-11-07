@@ -12,7 +12,7 @@ export default function OrderTable() {
   const [transactions, setTranscactions] = useState([]);
   useEffect(() => {
     axios
-      .get(process.env.REACT_APP_API_BASE_URL + '/mongo/transactions/get')
+      .get(process.env.REACT_APP_API_BASE_URL + '/transactions/get')
       .then((response) => {
         setTranscactions(response.data);
       })

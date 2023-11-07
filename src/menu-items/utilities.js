@@ -67,6 +67,13 @@ const utilities = {
       type: 'item',
       url: '/maintenance',
       icon: icons.PayCircleOutlined
+    },
+    {
+      id: 'util-expense',
+      title: 'Expense',
+      type: 'item',
+      url: '/expense',
+      icon: icons.PayCircleOutlined
     }
   ]
 };

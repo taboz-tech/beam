@@ -6,7 +6,7 @@ import AddTransaction from 'pages/dashboard/AddTransaction';
 import ItemsPage from 'pages/dashboard/ItemsPage';
 import AssetPage from 'pages/dashboard/Assets/AssetPage';
 import MaintenancePage from 'pages/dashboard/Maintenance/MaintenancePage';
-
+import ExpensePage from 'pages/dashboard/Expenses/ExpensePage';
 const AuthLogin = Loadable(lazy(() => import('pages/authentication/Login')));
 import Reporting from 'pages/dashboard/Reporting';
 import CategoryPage from 'pages/dashboard/Assets/CategoryPage';
@@ -67,6 +67,10 @@ const MainRoutes = {
     {
       path: 'maintenance',
       element: <MaintenancePage />
+    },
+    {
+      path: 'expense',
+      element: <ExpensePage />
     }
   ]
 };
