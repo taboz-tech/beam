@@ -26,7 +26,11 @@ import ProfileTab from './ProfileTab';
 import SettingTab from './SettingTab';
 
 // assets
+<<<<<<< HEAD
 import avatar1 from 'assets/images/users/watermark.jpeg';
+=======
+import avatar1 from 'assets/images/users/logo3.jpg';
+>>>>>>> ec6452c (new commit)
 import { LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
 
 // tab panel wrapper
@@ -98,7 +102,11 @@ const Profile = () => {
       >
         <Stack direction="row" spacing={2} alignItems="center" sx={{ p: 0.5 }}>
           <Avatar alt="profile user" src={avatar1} sx={{ width: 32, height: 32 }} />
+<<<<<<< HEAD
           <Typography variant="subtitle1">MEGA GAS</Typography>
+=======
+          <Typography variant="subtitle1">Inventory Manager</Typography>
+>>>>>>> ec6452c (new commit)
         </Stack>
       </ButtonBase>
       <Popper

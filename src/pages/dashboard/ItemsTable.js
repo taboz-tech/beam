@@ -6,7 +6,11 @@ import { Button, Drawer, Space, Tooltip, Watermark } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import DeleteItem from './DeleteItem';
+<<<<<<< HEAD
 import avatar1 from 'assets/images/users/watermark.jpeg';
+=======
+import avatar1 from 'assets/images/users/logo3.jpg';
+>>>>>>> ec6452c (new commit)
 import UpdateStock from './UpdateStock';
 
 // third-party

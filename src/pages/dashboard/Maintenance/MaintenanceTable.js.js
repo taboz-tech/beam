@@ -5,7 +5,11 @@ import axios from 'axios';
 import { Button, Drawer, Space, Tooltip, Watermark } from 'antd';
 import { BsTrashFill } from 'react-icons/bs';
 import DeleteMaintenance from './DeleteMaintenance';
+<<<<<<< HEAD
 import avatar1 from 'assets/images/users/watermark.jpeg';
+=======
+import avatar1 from 'assets/images/users/logo3.jpg';
+>>>>>>> ec6452c (new commit)
 import UpdateInformation from './UpdateInformation';
 import { PlusOutlined } from '@ant-design/icons';
 

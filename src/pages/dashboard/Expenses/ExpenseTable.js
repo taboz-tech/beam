@@ -1,8 +1,17 @@
 import React, { useState, useEffect } from 'react';
+<<<<<<< HEAD
 import { Table, Button, Drawer, Space, Tooltip } from 'antd';
 import { BsTrashFill } from 'react-icons/bs';
 import DeleteExpense from './DeleteExpense';
 import UpdateExpense from './UpdateExpense';
+=======
+import { Table, Button, Drawer, Space, Tooltip, Watermark } from 'antd';
+import { BsTrashFill } from 'react-icons/bs';
+import DeleteExpense from './DeleteExpense';
+import UpdateExpense from './UpdateExpense';
+import avatar1 from 'assets/images/users/logo3.jpg';
+import { Box, TableContainer } from '@mui/material';
+>>>>>>> ec6452c (new commit)
 import axios from 'axios';
 
 export default function ExpenseTable() {
@@ -80,8 +89,19 @@ export default function ExpenseTable() {
   ];
 
   return (
+<<<<<<< HEAD
     <div>
       <Drawer
+=======
+
+ 
+
+
+
+<Box>
+<Watermark>
+<Drawer
+>>>>>>> ec6452c (new commit)
         title="Delete Expense"
         width={600}
         onClose={closeDeleteDrawer}
@@ -113,7 +133,35 @@ export default function ExpenseTable() {
         <UpdateExpense expenseDetails={expenseDetailsUpdate} />
       </Drawer>
 
+<<<<<<< HEAD
       <Table columns={columns} dataSource={expenses} />
     </div>
+=======
+  <TableContainer
+    sx={{
+      width: '100%',
+      overflowX: 'auto',
+      position: 'relative',
+      display: 'block',
+      maxWidth: '100%',
+      '& td, & th': { whiteSpace: 'nowrap' }
+    }}
+  >
+   <Table columns={columns} dataSource={expenses} />
+
+    <img
+      style={{
+        zIndex: 10,
+        maxWidth: 200,
+        display: 'block',
+        margin: '0 auto'
+      }}
+      src={avatar1}
+      alt="示例图片"
+    />
+  </TableContainer>
+</Watermark>
+</Box>
+>>>>>>> ec6452c (new commit)
   );
 }
