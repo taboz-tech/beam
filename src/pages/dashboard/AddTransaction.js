@@ -3,11 +3,7 @@ import { CFormLabel } from '@coreui/react';
 import { CTableHeaderCell, CTableDataCell, CTableRow } from '@coreui/react';
 import { CTableFoot } from '@coreui/react';
 import { BsTrashFill } from 'react-icons/bs';
-<<<<<<< HEAD
-import { Button, Input, Row, Col, Select, Table, Space, Watermark } from 'antd';
-=======
 import { Button, Input, Row, Col, Select, Table, Space } from 'antd';
->>>>>>> ec6452c (new commit)
 import axios from 'axios';
 import swal from 'sweetalert';
 
@@ -283,11 +279,7 @@ function AddTransaction() {
 
   return (
     <>
-<<<<<<< HEAD
-      <Watermark content={['MEGA GAS', 'MEGA FIRE']} style={{ color: 'green' }}>
-=======
    
->>>>>>> ec6452c (new commit)
         <div style={containerStyle}>
           <>
             <div style={{ backgroundColor: 'white' }}>
@@ -503,10 +495,6 @@ function AddTransaction() {
             </div>
           </>
         </div>
-<<<<<<< HEAD
-      </Watermark>
-=======
->>>>>>> ec6452c (new commit)
     </>
   );
 }
