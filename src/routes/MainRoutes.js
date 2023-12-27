@@ -1,5 +1,4 @@
 import { lazy } from 'react';
-// project import
 import Loadable from 'components/Loadable';
 import MainLayout from 'layout/MainLayout';
 import AddTransaction from 'pages/dashboard/AddTransaction';
@@ -7,11 +6,11 @@ import ItemsPage from 'pages/dashboard/ItemsPage';
 import AssetPage from 'pages/dashboard/Assets/AssetPage';
 import MaintenancePage from 'pages/dashboard/Maintenance/MaintenancePage';
 import ExpensePage from 'pages/dashboard/Expenses/ExpensePage';
-const AuthLogin = Loadable(lazy(() => import('pages/authentication/Login')));
+import ProtectedRoute from './ProtectedRoute';
 import Reporting from 'pages/dashboard/Reporting';
 import CategoryPage from 'pages/dashboard/Assets/CategoryPage';
+
 const DashboardDefault = Loadable(lazy(() => import('pages/dashboard')));
-const Typography = Loadable(lazy(() => import('pages/components-overview/Typography')));
 
 const MainRoutes = {
   path: '/',
@@ -19,7 +18,8 @@ const MainRoutes = {
   children: [
     {
       path: '/',
-      element: <DashboardDefault />
+      element: <ProtectedRoute />,
+      children: [{ element: <DashboardDefault />, path: '' }]
     },
 
     {
@@ -27,50 +27,48 @@ const MainRoutes = {
       children: [
         {
           path: 'default',
-          element: <DashboardDefault />
+          element: <ProtectedRoute />,
+          children: [{ element: <DashboardDefault />, path: '' }]
         }
       ]
     },
-
-    {
-      path: 'typography',
-      element: <Typography />
-    },
     {
       path: 'transactions',
-      element: <AddTransaction />
+      element: <ProtectedRoute />,
+      children: [{ element: <AddTransaction />, path: '' }]
     },
 
     {
       path: 'reporting',
-      element: <Reporting />
-    },
-
-    {
-      path: 'login1',
-      element: <AuthLogin />
+      element: <ProtectedRoute />,
+      children: [{ element: <Reporting />, path: '' }]
     },
 
     {
       path: 'items',
-      element: <ItemsPage />
+      element: <ProtectedRoute />,
+      children: [{ element: <ItemsPage />, path: '' }]
     },
 
     {
       path: 'assets',
-      element: <AssetPage />
+      element: <ProtectedRoute />,
+      children: [{ element: <AssetPage />, path: '' }]
     },
     {
       path: 'categories',
-      element: <CategoryPage />
+      element: <ProtectedRoute />,
+      children: [{ element: <CategoryPage />, path: '' }]
     },
     {
       path: 'maintenance',
-      element: <MaintenancePage />
+      element: <ProtectedRoute />,
+      children: [{ element: <MaintenancePage />, path: '' }]
     },
     {
-      path: 'expense',
-      element: <ExpensePage />
+      path: 'expenses',
+      element: <ProtectedRoute />,
+      children: [{ element: <ExpensePage />, path: '' }]
     }
   ]
 };
