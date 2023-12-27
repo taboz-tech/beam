@@ -72,7 +72,7 @@ const utilities = {
       id: 'util-expense',
       title: 'Expense',
       type: 'item',
-      url: '/expense',
+      url: '/expenses',
       icon: icons.PayCircleOutlined
     }
   ]
