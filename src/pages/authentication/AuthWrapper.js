@@ -19,7 +19,8 @@ const AuthWrapper = ({ children }) => (
     <Grid
       container
       direction="column"
-      justifyContent="flex-end"
+      justifyContent="center"
+      alignItems="center"
       sx={{
         minHeight: '100vh'
       }}
