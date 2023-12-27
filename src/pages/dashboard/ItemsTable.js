@@ -1,21 +1,21 @@
 import { Table } from 'antd';
 import { Box, TableContainer } from '@mui/material';
 import { useState, useEffect } from 'react';
-import axios from 'axios';
 import { Button, Drawer, Space, Tooltip, Watermark } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import DeleteItem from './DeleteItem';
 import avatar1 from 'assets/images/users/logo3.jpg';
 import UpdateStock from './UpdateStock';
+import axiosInstance from 'configs/axiosConfig';
 
 // third-party
 
 export default function OrderTable() {
   const [items, setItems] = useState([]);
   useEffect(() => {
-    axios
-      .get(process.env.REACT_APP_API_BASE_URL + '/items/get')
+    axiosInstance
+      .get('/items/get')
       .then((response) => {
         setItems(response.data);
       })
