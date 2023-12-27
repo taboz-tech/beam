@@ -31,9 +31,6 @@ const Login = () => {
   const dispatch = useDispatch();
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
 
-  console.log('taboz');
-  console.log(isAuthenticated);
-
   const [checked, setChecked] = useState(false);
 
   const [showPassword, setShowPassword] = useState(false);
