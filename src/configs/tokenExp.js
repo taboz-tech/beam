@@ -11,7 +11,7 @@ const isTokenExpired = (token) => {
     const decodedToken = jwtDecode(token);
 
     // Check if the current time is past the token's expiration time
-    const currentTime = Date.now() / 1000; // Convert to seconds
+    const currentTime = Math.floor(Date.now() / 1000);
     return decodedToken.exp < currentTime;
   } catch (error) {
     // Token decoding failed

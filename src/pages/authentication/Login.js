@@ -100,6 +100,7 @@ const Login = () => {
                       dispatch(
                         loginSuccess({
                           token: response.data.token,
+                          refreshToken: response.data.refreshToken,
                           userId: decodedToken.userId,
                           username: decodedToken.username,
                           gender: decodedToken.gender,

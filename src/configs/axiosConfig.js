@@ -7,34 +7,37 @@ const axiosInstance = axios.create({
   baseURL: process.env.REACT_APP_API_BASE_URL
 });
 
+let isRefreshing = false;
+
 axiosInstance.interceptors.request.use(
   async (config) => {
     const { auth } = store.getState();
-    console.log(auth);
     const { token, refreshToken } = auth;
 
-    // Check if the request is a login request
     const isLoginRequest = config.url.endsWith('/login') && config.method === 'post';
 
     if (token && !isLoginRequest) {
       config.headers.Authorization = token;
 
-      // Check if the token is expired (implement your own logic)
       const isTokenExpiredValue = isTokenExpired(token);
 
-      if (isTokenExpiredValue) {
+      if (isTokenExpiredValue && !isRefreshing) {
+        isRefreshing = true;
+
         try {
-          // Make a request to refresh the token using the refresh token
           const response = await axiosInstance.post('/refresh-token', { refreshToken });
+          console.log('the response from refresh token is', response);
 
-          // Update the access token in the Redux state
-          store.dispatch(updateAccessToken(response.data.accessToken));
+          store.dispatch(updateAccessToken(response.data.token));
 
-          // Update the request header with the new token
-          config.headers.Authorization = response.data.accessToken;
+          config.headers.Authorization = response.data.token;
+
+          return config;
         } catch (error) {
           // Handle any errors during the token refresh process (e.g., logout the user)
           store.dispatch(logout());
+        } finally {
+          isRefreshing = false;
         }
       }
     }
