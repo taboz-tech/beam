@@ -44,7 +44,6 @@ const actionSX = {
   transform: 'none'
 };
 
-
 const Notification = () => {
   const theme = useTheme();
   const matchesXs = useMediaQuery(theme.breakpoints.down('md'));
@@ -153,7 +152,7 @@ const Notification = () => {
                             <Typography component="span" variant="subtitle1">
                               ....&apos;s
                             </Typography>{' '}
-                          ......
+                            ......
                           </Typography>
                         }
                         secondary="2 min ago"
@@ -189,7 +188,7 @@ const Notification = () => {
                       />
                       <ListItemSecondaryAction>
                         <Typography variant="caption" noWrap>
-                        ............
+                          ............
                         </Typography>
                       </ListItemSecondaryAction>
                     </ListItemButton>
@@ -210,7 +209,7 @@ const Notification = () => {
                           <Typography variant="h6">
                             ............ &nbsp;
                             <Typography component="span" variant="subtitle1">
-                            ............
+                              ............
                             </Typography>{' '}
                           </Typography>
                         }
@@ -218,7 +217,7 @@ const Notification = () => {
                       />
                       <ListItemSecondaryAction>
                         <Typography variant="caption" noWrap>
-                        ............
+                          ............
                         </Typography>
                       </ListItemSecondaryAction>
                     </ListItemButton>
@@ -238,11 +237,11 @@ const Notification = () => {
                         primary={
                           <Typography variant="h6">
                             <Typography component="span" variant="subtitle1">
-                            ............
+                              ............
                             </Typography>{' '}
                             ............{' '}
                             <Typography component="span" variant="subtitle1">
-                            ............
+                              ............
                             </Typography>
                           </Typography>
                         }
@@ -250,7 +249,7 @@ const Notification = () => {
                       />
                       <ListItemSecondaryAction>
                         <Typography variant="caption" noWrap>
-                        ............
+                          ............
                         </Typography>
                       </ListItemSecondaryAction>
                     </ListItemButton>
@@ -259,7 +258,7 @@ const Notification = () => {
                       <ListItemText
                         primary={
                           <Typography variant="h6" color="primary">
-                          ............
+                            ............
                           </Typography>
                         }
                       />

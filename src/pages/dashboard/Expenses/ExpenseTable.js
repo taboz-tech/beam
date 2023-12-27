@@ -82,69 +82,64 @@ export default function ExpenseTable() {
   ];
 
   return (
+    <Box>
+      <Watermark>
+        <Drawer
+          title="Delete Expense"
+          width={600}
+          onClose={closeDeleteDrawer}
+          visible={openDeleteDrawer}
+          footer={
+            <div style={{ textAlign: 'right' }}>
+              <Button onClick={closeDeleteDrawer} style={{ marginRight: 8 }}>
+                Cancel
+              </Button>
+            </div>
+          }
+        >
+          <DeleteExpense expenseDetails={expenseDetails} />
+        </Drawer>
 
- 
+        <Drawer
+          title="Update Expense"
+          width={600}
+          onClose={closeUpdateDrawer}
+          visible={openUpdateDrawer}
+          footer={
+            <div style={{ textAlign: 'right' }}>
+              <Button onClick={closeUpdateDrawer} style={{ marginRight: 8 }}>
+                Cancel
+              </Button>
+            </div>
+          }
+        >
+          <UpdateExpense expenseDetails={expenseDetailsUpdate} />
+        </Drawer>
 
+        <TableContainer
+          sx={{
+            width: '100%',
+            overflowX: 'auto',
+            position: 'relative',
+            display: 'block',
+            maxWidth: '100%',
+            '& td, & th': { whiteSpace: 'nowrap' }
+          }}
+        >
+          <Table columns={columns} dataSource={expenses} />
 
-
-<Box>
-<Watermark>
-<Drawer
-        title="Delete Expense"
-        width={600}
-        onClose={closeDeleteDrawer}
-        visible={openDeleteDrawer}
-        footer={
-          <div style={{ textAlign: 'right' }}>
-            <Button onClick={closeDeleteDrawer} style={{ marginRight: 8 }}>
-              Cancel
-            </Button>
-          </div>
-        }
-      >
-        <DeleteExpense expenseDetails={expenseDetails} />
-      </Drawer>
-
-      <Drawer
-        title="Update Expense"
-        width={600}
-        onClose={closeUpdateDrawer}
-        visible={openUpdateDrawer}
-        footer={
-          <div style={{ textAlign: 'right' }}>
-            <Button onClick={closeUpdateDrawer} style={{ marginRight: 8 }}>
-              Cancel
-            </Button>
-          </div>
-        }
-      >
-        <UpdateExpense expenseDetails={expenseDetailsUpdate} />
-      </Drawer>
-
-  <TableContainer
-    sx={{
-      width: '100%',
-      overflowX: 'auto',
-      position: 'relative',
-      display: 'block',
-      maxWidth: '100%',
-      '& td, & th': { whiteSpace: 'nowrap' }
-    }}
-  >
-   <Table columns={columns} dataSource={expenses} />
-
-    <img
-      style={{
-        zIndex: 10,
-        maxWidth: 200,
-        display: 'block',
-        margin: '0 auto'
-      }}
-      src={avatar1}
-      alt="示例图片"
-    />
-  </TableContainer>
-</Watermark>
-</Box>
+          <img
+            style={{
+              zIndex: 10,
+              maxWidth: 200,
+              display: 'block',
+              margin: '0 auto'
+            }}
+            src={avatar1}
+            alt="示例图片"
+          />
+        </TableContainer>
+      </Watermark>
+    </Box>
   );
 }

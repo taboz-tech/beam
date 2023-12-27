@@ -2,8 +2,6 @@
 import Navigation from './Navigation';
 import SimpleBar from 'components/third-party/SimpleBar';
 
-
-
 const DrawerContent = () => (
   <SimpleBar
     sx={{

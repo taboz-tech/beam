@@ -31,21 +31,15 @@ const ExpensePage = () => {
         <AddExpense />
       </Drawer>
 
-   
+      <MainCard sx={{ mt: 2 }} content={false}>
+        <div style={{ margin: '10px' }}>
+          <Button type="primary" ghost onClick={showDrawer}>
+            New Expense
+          </Button>
+        </div>
 
-
-
-     
-          <MainCard sx={{ mt: 2 }} content={false}>
-            <div style={{ margin: '10px' }}>
-            <Button type="primary" ghost onClick={showDrawer}>
-                New Expense
-              </Button>
-            </div>
-      
-            <ExpenseTable />
-          </MainCard>
-    
+        <ExpenseTable />
+      </MainCard>
     </>
   );
 };

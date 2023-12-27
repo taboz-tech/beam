@@ -18,7 +18,7 @@ const NavGroup = ({ item }) => {
       case 'collapse':
         return (
           <Typography key={menuItem.id} variant="caption" color="error" sx={{ p: 2.5 }}>
-             ............
+            ............
           </Typography>
         );
       case 'item':
@@ -26,7 +26,7 @@ const NavGroup = ({ item }) => {
       default:
         return (
           <Typography key={menuItem.id} variant="h6" color="error" align="center">
-             ............
+            ............
           </Typography>
         );
     }
