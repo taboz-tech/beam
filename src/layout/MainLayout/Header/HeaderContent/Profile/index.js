@@ -18,16 +18,16 @@ import {
   Tabs,
   Typography
 } from '@mui/material';
-
-// project import
 import MainCard from 'components/MainCard';
 import Transitions from 'components/@extended/Transitions';
 import ProfileTab from './ProfileTab';
 import SettingTab from './SettingTab';
 
-// assets
 import avatar1 from 'assets/images/users/logo3.jpg';
 import { LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
+import { useDispatch } from 'react-redux';
+import { logout } from '../../../../../store/reducers/auth';
+import { useNavigate } from 'react-router-dom';
 
 // tab panel wrapper
 function TabPanel({ children, value, index, ...other }) {
@@ -55,9 +55,13 @@ function a11yProps(index) {
 
 const Profile = () => {
   const theme = useTheme();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const handleLogout = async () => {
-    // logout
+    dispatch(logout());
+    // Redirect to the login page or any other desired location
+    navigate('/login');
   };
 
   const anchorRef = useRef(null);
