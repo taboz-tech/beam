@@ -23,9 +23,11 @@ import Transitions from 'components/@extended/Transitions';
 import ProfileTab from './ProfileTab';
 import SettingTab from './SettingTab';
 
-import avatar1 from 'assets/images/users/logo3.jpg';
-import { LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
-import { useDispatch } from 'react-redux';
+import maleIcon from 'assets/images/users/male_user_icon.png';
+import femaleIcon from 'assets/images/users/female_user_icon.png';
+
+import { LogoutOutlined, UserOutlined } from '@ant-design/icons';
+import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../../../../store/reducers/auth';
 import { useNavigate } from 'react-router-dom';
 
@@ -57,6 +59,15 @@ const Profile = () => {
   const theme = useTheme();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const username = useSelector((state) => state.auth.username);
+  const role = useSelector((state) => state.auth.role);
+  const gender = useSelector((state) => state.auth.gender);
+
+  // Convert the gender to lowercase for case-insensitivity
+  const lowerCaseGender = gender.toLowerCase();
+
+  // Determine the appropriate avatar source based on the gender
+  const avatarSource = lowerCaseGender === 'male' ? maleIcon : femaleIcon;
 
   const handleLogout = async () => {
     dispatch(logout());
@@ -101,8 +112,8 @@ const Profile = () => {
         onClick={handleToggle}
       >
         <Stack direction="row" spacing={2} alignItems="center" sx={{ p: 0.5 }}>
-          <Avatar alt="profile user" src={avatar1} sx={{ width: 32, height: 32 }} />
-          <Typography variant="subtitle1">Inventory Manager</Typography>
+          <Avatar alt="profile user" src={avatarSource} sx={{ width: 32, height: 32 }} />
+          <Typography variant="subtitle1">{username}</Typography>
         </Stack>
       </ButtonBase>
       <Popper
@@ -143,11 +154,11 @@ const Profile = () => {
                       <Grid container justifyContent="space-between" alignItems="center">
                         <Grid item>
                           <Stack direction="row" spacing={1.25} alignItems="center">
-                            <Avatar alt="profile user" src={avatar1} sx={{ width: 32, height: 32 }} />
+                            <Avatar alt="profile user" src={avatarSource} sx={{ width: 32, height: 32 }} />
                             <Stack>
-                              <Typography variant="h6">Admin i</Typography>
+                              <Typography variant="h6">{username}</Typography>
                               <Typography variant="body2" color="textSecondary">
-                                Adminstrator
+                                {role}
                               </Typography>
                             </Stack>
                           </Stack>
@@ -174,18 +185,6 @@ const Profile = () => {
                               icon={<UserOutlined style={{ marginBottom: 0, marginRight: '10px' }} />}
                               label="Profile"
                               {...a11yProps(0)}
-                            />
-                            <Tab
-                              sx={{
-                                display: 'flex',
-                                flexDirection: 'row',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                textTransform: 'capitalize'
-                              }}
-                              icon={<SettingOutlined style={{ marginBottom: 0, marginRight: '10px' }} />}
-                              label="Setting"
-                              {...a11yProps(1)}
                             />
                           </Tabs>
                         </Box>
