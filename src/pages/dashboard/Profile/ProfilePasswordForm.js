@@ -1,6 +1,6 @@
 import React from 'react';
 import { Formik, Form, Field } from 'formik';
-import { TextField, Button, Grid, Typography } from '@mui/material';
+import { Button, Grid, InputLabel, OutlinedInput, Typography } from '@mui/material';
 import PropTypes from 'prop-types';
 
 const ProfilePasswordForm = ({ initialValues, onSubmit }) => {
@@ -9,18 +9,45 @@ const ProfilePasswordForm = ({ initialValues, onSubmit }) => {
       <Form>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
-            <Typography variant="h6">Change Password</Typography>
-            <Field as={TextField} name="oldPassword" label="Old Password" type="password" variant="outlined" fullWidth margin="normal" />
-            <Field as={TextField} name="newPassword" label="New Password" type="password" variant="outlined" fullWidth margin="normal" />
-            <Field
-              as={TextField}
-              name="confirmNewPassword"
-              label="Confirm New Password"
-              type="password"
-              variant="outlined"
-              fullWidth
-              margin="normal"
-            />
+            <Typography variant="h6" mb={2}>
+              Change Password
+            </Typography>
+            <div>
+              <InputLabel htmlFor="oldPassword">Old Password</InputLabel>
+              <Field
+                as={OutlinedInput}
+                name="oldPassword"
+                type="password"
+                label="Old Password"
+                id="oldPassword"
+                fullWidth
+                margin="normal"
+              />
+            </div>
+            <div>
+              <InputLabel htmlFor="newPassword">New Password</InputLabel>
+              <Field
+                as={OutlinedInput}
+                name="newPassword"
+                type="password"
+                label="New Password"
+                id="newPassword"
+                fullWidth
+                margin="normal"
+              />
+            </div>
+            <div>
+              <InputLabel htmlFor="confirmNewPassword">Confirm New Password</InputLabel>
+              <Field
+                as={OutlinedInput}
+                name="confirmNewPassword"
+                type="password"
+                label="Confirm New Password"
+                id="confirmNewPassword"
+                fullWidth
+                margin="normal"
+              />
+            </div>
           </Grid>
         </Grid>
         <Button type="submit" variant="contained" color="primary">
