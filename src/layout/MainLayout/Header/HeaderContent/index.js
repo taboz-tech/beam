@@ -1,6 +1,5 @@
 // material-ui
-import { Box, IconButton, Link, useMediaQuery } from '@mui/material';
-import { AppstoreAddOutlined } from '@ant-design/icons';
+import { Box, useMediaQuery } from '@mui/material';
 
 // project import
 import Search from './Search';
@@ -17,17 +16,6 @@ const HeaderContent = () => {
     <>
       {!matchesXs && <Search />}
       {matchesXs && <Box sx={{ width: '100%', ml: 1 }} />}
-
-      <IconButton
-        component={Link}
-        target="_blank"
-        disableRipple
-        color="secondary"
-        title="Hello Mega Gas"
-        sx={{ color: 'text.primary', bgcolor: 'grey.100' }}
-      >
-        <AppstoreAddOutlined />
-      </IconButton>
 
       <Notification />
       {!matchesXs && <Profile />}
