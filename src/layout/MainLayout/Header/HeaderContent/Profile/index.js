@@ -71,7 +71,6 @@ const Profile = () => {
 
   const handleLogout = async () => {
     dispatch(logout());
-    // Redirect to the login page or any other desired location
     navigate('/login');
   };
 
@@ -189,7 +188,7 @@ const Profile = () => {
                           </Tabs>
                         </Box>
                         <TabPanel value={value} index={0} dir={theme.direction}>
-                          <ProfileTab handleLogout={handleLogout} />
+                          <ProfileTab handleLogout={handleLogout} handleToggle={handleToggle} />
                         </TabPanel>
                         <TabPanel value={value} index={1} dir={theme.direction}>
                           <SettingTab />
