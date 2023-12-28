@@ -9,6 +9,7 @@ import ExpensePage from 'pages/dashboard/Expenses/ExpensePage';
 import ProtectedRoute from './ProtectedRoute';
 import Reporting from 'pages/dashboard/Reporting';
 import CategoryPage from 'pages/dashboard/Assets/CategoryPage';
+import ProfileSettingsPage from 'pages/dashboard/Profile/ProfileSettingsPage';
 
 const DashboardDefault = Loadable(lazy(() => import('pages/dashboard')));
 
@@ -69,6 +70,11 @@ const MainRoutes = {
       path: 'expenses',
       element: <ProtectedRoute />,
       children: [{ element: <ExpensePage />, path: '' }]
+    },
+    {
+      path: 'profile',
+      element: <ProtectedRoute />,
+      children: [{ element: <ProfileSettingsPage />, path: '' }]
     }
   ]
 };
