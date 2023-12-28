@@ -1,9 +1,30 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Formik, Form, Field } from 'formik';
-import { Button, Grid, InputLabel, OutlinedInput, Typography } from '@mui/material';
+import { Button, Grid, InputLabel, OutlinedInput, Typography, IconButton, InputAdornment } from '@mui/material';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
 import PropTypes from 'prop-types';
 
 const ProfilePasswordForm = ({ initialValues, onSubmit }) => {
+  const [showOldPassword, setShowOldPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+
+  const toggleShowPassword = (passwordType) => {
+    switch (passwordType) {
+      case 'oldPassword':
+        setShowOldPassword(!showOldPassword);
+        break;
+      case 'newPassword':
+        setShowNewPassword(!showNewPassword);
+        break;
+      case 'confirmNewPassword':
+        setShowConfirmNewPassword(!showConfirmNewPassword);
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <Formik initialValues={initialValues} onSubmit={onSubmit}>
       <Form>
@@ -17,11 +38,18 @@ const ProfilePasswordForm = ({ initialValues, onSubmit }) => {
               <Field
                 as={OutlinedInput}
                 name="oldPassword"
-                type="password"
+                type={showOldPassword ? 'text' : 'password'}
                 label="Old Password"
                 id="oldPassword"
                 fullWidth
                 margin="normal"
+                endAdornment={
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => toggleShowPassword('oldPassword')} edge="end">
+                      {showOldPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                }
               />
             </div>
             <div>
@@ -29,11 +57,18 @@ const ProfilePasswordForm = ({ initialValues, onSubmit }) => {
               <Field
                 as={OutlinedInput}
                 name="newPassword"
-                type="password"
+                type={showNewPassword ? 'text' : 'password'}
                 label="New Password"
                 id="newPassword"
                 fullWidth
                 margin="normal"
+                endAdornment={
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => toggleShowPassword('newPassword')} edge="end">
+                      {showNewPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                }
               />
             </div>
             <div>
@@ -41,11 +76,18 @@ const ProfilePasswordForm = ({ initialValues, onSubmit }) => {
               <Field
                 as={OutlinedInput}
                 name="confirmNewPassword"
-                type="password"
+                type={showConfirmNewPassword ? 'text' : 'password'}
                 label="Confirm New Password"
                 id="confirmNewPassword"
                 fullWidth
                 margin="normal"
+                endAdornment={
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => toggleShowPassword('confirmNewPassword')} edge="end">
+                      {showConfirmNewPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                }
               />
             </div>
           </Grid>
