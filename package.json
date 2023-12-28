@@ -52,6 +52,7 @@
     "simplebar": "^5.3.8",
     "simplebar-react": "^2.4.1",
     "sweetalert": "^2.1.2",
+    "sweetalert2": "^11.10.2",
     "typescript": "4.8.3",
     "web-vitals": "^3.0.2",
     "yup": "^0.32.11"
