@@ -1,13 +1,10 @@
-import { useRef, useState } from 'react';
-
-// material-ui
+import { useRef, useState, useEffect } from 'react';
 import { useTheme } from '@mui/material/styles';
 import {
   Avatar,
   Badge,
   Box,
   ClickAwayListener,
-  Divider,
   IconButton,
   List,
   ListItemButton,
@@ -19,13 +16,11 @@ import {
   Typography,
   useMediaQuery
 } from '@mui/material';
-
-// project import
 import MainCard from 'components/MainCard';
 import Transitions from 'components/@extended/Transitions';
-
-// assets
-import { BellOutlined, CloseOutlined, GiftOutlined, MessageOutlined, SettingOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined, CloseOutlined } from '@ant-design/icons';
+import { jwtDecode } from 'jwt-decode';
+import { useSelector } from 'react-redux';
 
 // sx styles
 const avatarSX = {
@@ -43,6 +38,8 @@ const actionSX = {
 
   transform: 'none'
 };
+
+// ... (previous imports)
 
 const Notification = () => {
   const theme = useTheme();
@@ -64,6 +61,40 @@ const Notification = () => {
   const iconBackColorOpen = 'grey.300';
   const iconBackColor = 'grey.100';
 
+  // Redux state to get the JWT token
+  const username = useSelector((state) => state.auth.refreshToken);
+
+  // Function to decode the JWT token and get expiration time
+  const getSessionExpiration = (token) => {
+    const decodedToken = jwtDecode(token);
+    // Assuming 'exp' field in the token contains expiration time in UTC seconds
+    const expirationTime = decodedToken.exp * 1000; // Convert to milliseconds
+    return new Date(expirationTime);
+  };
+
+  // Function to convert UTC time to Central African Time (CAT)
+  const convertToCAT = (utcTime) => {
+    const catOffset = 2; // CAT is UTC+2
+    const catTime = new Date(utcTime);
+    catTime.setHours(catTime.getHours() + catOffset);
+    return catTime;
+  };
+
+  // Function to format the date and time
+  const formatDateTime = (dateTime) => {
+    return dateTime.toLocaleString(); // Adjust the format as needed
+  };
+
+  useEffect(() => {
+    // You can add logic to check if the session is about to expire and trigger the notification
+  }, []);
+
+  // Get the expiration time from the token
+  const expirationTime = getSessionExpiration(username);
+
+  // Convert UTC time to CAT
+  const catTime = convertToCAT(expirationTime);
+
   return (
     <Box sx={{ flexShrink: 0, ml: 0.75 }}>
       <IconButton
@@ -77,7 +108,7 @@ const Notification = () => {
         onClick={handleToggle}
       >
         <Badge badgeContent={0} color="primary">
-          <BellOutlined />
+          <ClockCircleOutlined />
         </Badge>
       </IconButton>
       <Popper
@@ -113,7 +144,7 @@ const Notification = () => {
             >
               <ClickAwayListener onClickAway={handleClose}>
                 <MainCard
-                  title="Notification"
+                  title="Session Expiration"
                   elevation={0}
                   border={false}
                   content={false}
@@ -138,130 +169,25 @@ const Notification = () => {
                       <ListItemAvatar>
                         <Avatar
                           sx={{
-                            color: 'success.main',
-                            bgcolor: 'success.lighter'
+                            color: 'primary.main',
+                            bgcolor: 'primary.lighter'
                           }}
                         >
-                          <GiftOutlined />
+                          <ClockCircleOutlined />
                         </Avatar>
                       </ListItemAvatar>
                       <ListItemText
                         primary={
                           <Typography variant="h6">
-                            ...&apos;s{' '}
+                            Your session will expire on{' '}
                             <Typography component="span" variant="subtitle1">
-                              ....&apos;s
-                            </Typography>{' '}
-                            ......
+                              {formatDateTime(catTime)}
+                            </Typography>
                           </Typography>
                         }
                         secondary="2 min ago"
                       />
-                      <ListItemSecondaryAction>
-                        <Typography variant="caption" noWrap>
-                          ......
-                        </Typography>
-                      </ListItemSecondaryAction>
-                    </ListItemButton>
-                    <Divider />
-                    <ListItemButton>
-                      <ListItemAvatar>
-                        <Avatar
-                          sx={{
-                            color: 'primary.main',
-                            bgcolor: 'primary.lighter'
-                          }}
-                        >
-                          <MessageOutlined />
-                        </Avatar>
-                      </ListItemAvatar>
-                      <ListItemText
-                        primary={
-                          <Typography variant="h6">
-                            <Typography component="span" variant="subtitle1">
-                              ............
-                            </Typography>{' '}
-                            ............
-                          </Typography>
-                        }
-                        secondary="5 August"
-                      />
-                      <ListItemSecondaryAction>
-                        <Typography variant="caption" noWrap>
-                          ............
-                        </Typography>
-                      </ListItemSecondaryAction>
-                    </ListItemButton>
-                    <Divider />
-                    <ListItemButton>
-                      <ListItemAvatar>
-                        <Avatar
-                          sx={{
-                            color: 'error.main',
-                            bgcolor: 'error.lighter'
-                          }}
-                        >
-                          <SettingOutlined />
-                        </Avatar>
-                      </ListItemAvatar>
-                      <ListItemText
-                        primary={
-                          <Typography variant="h6">
-                            ............ &nbsp;
-                            <Typography component="span" variant="subtitle1">
-                              ............
-                            </Typography>{' '}
-                          </Typography>
-                        }
-                        secondary="7 hours ago"
-                      />
-                      <ListItemSecondaryAction>
-                        <Typography variant="caption" noWrap>
-                          ............
-                        </Typography>
-                      </ListItemSecondaryAction>
-                    </ListItemButton>
-                    <Divider />
-                    <ListItemButton>
-                      <ListItemAvatar>
-                        <Avatar
-                          sx={{
-                            color: 'primary.main',
-                            bgcolor: 'primary.lighter'
-                          }}
-                        >
-                          C
-                        </Avatar>
-                      </ListItemAvatar>
-                      <ListItemText
-                        primary={
-                          <Typography variant="h6">
-                            <Typography component="span" variant="subtitle1">
-                              ............
-                            </Typography>{' '}
-                            ............{' '}
-                            <Typography component="span" variant="subtitle1">
-                              ............
-                            </Typography>
-                          </Typography>
-                        }
-                        secondary="Daily scrum meeting time"
-                      />
-                      <ListItemSecondaryAction>
-                        <Typography variant="caption" noWrap>
-                          ............
-                        </Typography>
-                      </ListItemSecondaryAction>
-                    </ListItemButton>
-                    <Divider />
-                    <ListItemButton sx={{ textAlign: 'center', py: `${12}px !important` }}>
-                      <ListItemText
-                        primary={
-                          <Typography variant="h6" color="primary">
-                            ............
-                          </Typography>
-                        }
-                      />
+                      <ListItemSecondaryAction>{/* Add any additional actions if needed */}</ListItemSecondaryAction>
                     </ListItemButton>
                   </List>
                 </MainCard>
