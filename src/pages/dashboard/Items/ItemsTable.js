@@ -8,8 +8,9 @@ import DeleteItem from './DeleteItem';
 import avatar1 from 'assets/images/users/logo3.jpg';
 import UpdateStock from './UpdateStock';
 import axiosInstance from 'configs/axiosConfig';
+import PropTypes from 'prop-types';
 
-export default function OrderTable() {
+export default function OrderTable({ searchTerm }) {
   const [items, setItems] = useState([]);
   useEffect(() => {
     axiosInstance
@@ -23,6 +24,7 @@ export default function OrderTable() {
   }, []);
   const [itemDetails, setItemDetails] = useState(null);
   const [open, setOpen] = useState(false);
+  const TrashIcon = () => <BsTrashFill size={12} color="#69a3de" style={{ cursor: 'pointer' }} />;
   const showDrawer = (record) => {
     setOpen(true);
     setItemDetails(record);
@@ -69,7 +71,7 @@ export default function OrderTable() {
         <div style={{ display: 'flex', gap: '10px' }}>
           <Space size="middle">
             <Tooltip title="Delete Item" color="grey">
-              <BsTrashFill size={12} color="#69a3de" style={{ cursor: 'pointer' }} onClick={() => showDrawer(record)} />
+              <TrashIcon onClick={() => showDrawer(record)} />
             </Tooltip>
           </Space>
 
@@ -80,6 +82,11 @@ export default function OrderTable() {
       )
     }
   ];
+
+  // Filter items based on searchTerm
+  const filteredItems = items.filter(
+    (item) => item.code.toLowerCase().includes(searchTerm.toLowerCase()) || item.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <Box>
@@ -126,7 +133,7 @@ export default function OrderTable() {
         >
           <Table
             columns={itemColumn}
-            dataSource={items}
+            dataSource={filteredItems.map((item) => ({ ...item, key: item._id }))}
             size="small"
             pagination={{
               pageSize: 10
@@ -148,3 +155,7 @@ export default function OrderTable() {
     </Box>
   );
 }
+
+OrderTable.propTypes = {
+  searchTerm: PropTypes.string.isRequired
+};
