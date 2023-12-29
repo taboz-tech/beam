@@ -150,6 +150,18 @@ function AddItem() {
             helperText={errors.name}
           />
         </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Description"
+            variant="outlined"
+            fullWidth
+            name="description"
+            value={item.description}
+            onChange={handleChange}
+            error={Boolean(errors.description)}
+            helperText={errors.description}
+          />
+        </Grid>
         <Grid item xs={6}>
           <TextField
             label="Available Quantity"
@@ -187,18 +199,6 @@ function AddItem() {
             onChange={handleChange}
             error={Boolean(errors.cost)}
             helperText={errors.cost}
-          />
-        </Grid>
-        <Grid item xs={6}>
-          <TextField
-            label="Description"
-            variant="outlined"
-            fullWidth
-            name="description"
-            value={item.description}
-            onChange={handleChange}
-            error={Boolean(errors.description)}
-            helperText={errors.description}
           />
         </Grid>
         <Grid item xs={12}>
