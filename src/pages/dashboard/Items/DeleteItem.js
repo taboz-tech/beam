@@ -1,11 +1,13 @@
-import { useState } from 'react';
 import { CFormLabel } from '@coreui/react';
-import { Button, Input, Row, Col } from 'antd';
-import axios from 'axios';
-import swal from 'sweetalert2';
+import { Button, Row, Col } from 'antd';
+import Swal from 'sweetalert2';
 import PropTypes from 'prop-types';
+import axiosInstance from 'configs/axiosConfig';
+import { useSelector } from 'react-redux';
 
-function DeleteItem({ itemDetails }) {
+function DeleteItem({ itemDetails, onClose }) {
+  const userId = useSelector((state) => state.auth.userId);
+  const { name, code } = itemDetails;
   const buttonStyle3 = {
     backgroundColor: '#69A3DE',
     border: '1px solid #69A3DE',
@@ -19,124 +21,67 @@ function DeleteItem({ itemDetails }) {
   };
 
   DeleteItem.propTypes = {
-    itemDetails: PropTypes.any
+    itemDetails: PropTypes.any,
+    onClose: PropTypes.func.isRequired
   };
 
-  const [transaction, setTranscaction] = useState({
-    reason: '',
-    password: ''
-  });
-
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    setTranscaction((prevRequest) => ({
-      ...prevRequest,
-      [name]: value
-    }));
-  };
+  const itemId = itemDetails?._id;
 
   const sessionSuccess = () => {
-    swal({
+    Swal.fire({
       title: 'Successful!',
-      text: 'Item Successfully Deleted!',
+      text: `${name} was Successfully Deleted!`,
       icon: 'success'
     });
+    onClose();
   };
 
   const sessionError = () => {
-    swal({
+    Swal.fire({
       title: 'Error!',
-      text: 'Opps something went wrong!',
+      text: 'Oops, something went wrong!',
       icon: 'error'
     });
   };
-  const code = itemDetails?.code;
-  function handleSubmit() {
-    const password = transaction.password;
-    if (password === 'admin@gmail.com') {
-      axios
-        .delete(process.env.REACT_APP_API_BASE_URL + '/items/deleteItem', {
-          data: { code: code },
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        })
-        .then((response) => {
-          console.log(response);
-          sessionSuccess();
-        })
-        .catch((error) => {
-          console.log(error);
-          sessionError();
-        });
-    } else {
-      // Password doesn't match, show an error message or take appropriate action
+
+  async function handleSubmit() {
+    try {
+      await axiosInstance.delete(`/items/${itemId}`, { data: { userId: userId } });
+
+      sessionSuccess();
+    } catch (error) {
+      console.error(error);
       sessionError();
     }
   }
 
-  const containerStyle = {
-    border: '0.5px solid lightgrey',
-    padding: '10px'
-  };
-
   return (
     <>
-      <div style={containerStyle}>
+      <div style={{ border: '0.5px solid lightgrey', padding: '10px' }}>
         <>
-          <div style={{ backgroundColor: 'white' }}>
-            <div style={{ marginLeft: '10px' }}>
-              <h3> Delete Item</h3>
+          <div style={{ backgroundColor: 'white', marginLeft: '10px' }}>
+            <h3>Delete Item</h3>
+            <div style={{ marginBottom: '30px' }}>
+              <Row gutter={[16, 16]}>
+                <Col span={24}>
+                  <CFormLabel style={{ fontSize: 'large' }}>
+                    Are you sure you want to delete <strong>{name}</strong> with code: <strong>{code}</strong>?
+                  </CFormLabel>
+                </Col>
+              </Row>
+            </div>
 
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={24}>
-                    <CFormLabel>Reason for deleting</CFormLabel>
-
-                    <Input
-                      type="text"
-                      size="sm"
-                      valid={transaction.code !== ''}
-                      name="code"
-                      placeholder="Item Code"
-                      value={transaction.code}
-                      onChange={handleChange}
-                    />
-                  </Col>
-                </Row>
-              </div>
-
-              {/* Password Input */}
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={24}>
-                    <CFormLabel>Password</CFormLabel>
-
-                    <Input
-                      type="password"
-                      size="sm"
-                      valid={transaction.password !== ''}
-                      name="password"
-                      placeholder="Enter Password"
-                      value={transaction.password}
-                      onChange={handleChange}
-                    />
-                  </Col>
-                </Row>
-              </div>
-
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={24}>
-                    <hr />
-                    <div style={{ display: 'flex', justifyContent: 'end' }}>
-                      <Button className="sb-3" size="sm" style={buttonStyle3} onClick={handleSubmit}>
-                        Confirm
-                      </Button>{' '}
-                    </div>
-                  </Col>
-                </Row>
-              </div>
+            <div style={{ marginBottom: '30px' }}>
+              <Row gutter={[16, 16]}>
+                <Col span={24}>
+                  <hr />
+                  <div style={{ display: 'flex', justifyContent: 'end' }}>
+                    <Button className="sb-3" size="sm" style={buttonStyle3} onClick={handleSubmit}>
+                      Confirm
+                    </Button>{' '}
+                  </div>
+                </Col>
+              </Row>
             </div>
           </div>
         </>
@@ -144,4 +89,5 @@ function DeleteItem({ itemDetails }) {
     </>
   );
 }
+
 export default DeleteItem;

@@ -24,7 +24,6 @@ export default function OrderTable({ searchTerm }) {
   }, []);
   const [itemDetails, setItemDetails] = useState(null);
   const [open, setOpen] = useState(false);
-  const TrashIcon = () => <BsTrashFill size={12} color="#69a3de" style={{ cursor: 'pointer' }} />;
   const showDrawer = (record) => {
     setOpen(true);
     setItemDetails(record);
@@ -42,6 +41,12 @@ export default function OrderTable({ searchTerm }) {
     setOpen1(false);
   };
   const itemColumn = [
+    {
+      title: 'Item Count',
+      dataIndex: '',
+      key: 'itemCount',
+      render: (_, record, index) => <span>{index + 1}</span>
+    },
     {
       title: 'Code',
       dataIndex: 'code',
@@ -84,7 +89,7 @@ export default function OrderTable({ searchTerm }) {
         <div style={{ display: 'flex', gap: '10px' }}>
           <Space size="middle">
             <Tooltip title="Delete Item" color="grey">
-              <TrashIcon onClick={() => showDrawer(record)} />
+              <BsTrashFill size={12} color="#69a3de" style={{ cursor: 'pointer' }} onClick={() => showDrawer(record)} />
             </Tooltip>
           </Space>
 
@@ -116,7 +121,7 @@ export default function OrderTable({ searchTerm }) {
             </Space>
           }
         >
-          <DeleteItem itemDetails={itemDetails} />
+          <DeleteItem itemDetails={itemDetails} onClose={onClose} />
         </Drawer>
 
         <Drawer
