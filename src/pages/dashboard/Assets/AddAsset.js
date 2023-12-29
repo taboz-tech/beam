@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { CFormLabel } from '@coreui/react';
 import { Button, Input, Row, Col, Select } from 'antd';
 import axios from 'axios';
-import swal from 'sweetalert';
+import swal from 'sweetalert2';
 
 function AddAsset() {
   const buttonStyle3 = {

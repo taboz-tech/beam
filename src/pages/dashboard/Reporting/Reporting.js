@@ -5,7 +5,7 @@ import axios from 'axios';
 import MainCard from 'components/MainCard';
 import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
 import { Table, Button, Spin } from 'antd';
-import swal from 'sweetalert';
+import swal from 'sweetalert2';
 
 // avatar style
 

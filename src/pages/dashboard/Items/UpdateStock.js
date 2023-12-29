@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CFormLabel } from '@coreui/react';
 import { Button, Input, Row, Col } from 'antd';
 import axios from 'axios';
-import swal from 'sweetalert';
+import swal from 'sweetalert2';
 import PropTypes from 'prop-types';
 
 function UpdateStock({ itemDetails }) {

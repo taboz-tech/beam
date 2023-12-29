@@ -5,7 +5,7 @@ import { CTableFoot } from '@coreui/react';
 import { BsTrashFill } from 'react-icons/bs';
 import { Button, Input, Row, Col, Select, Table, Space } from 'antd';
 import axios from 'axios';
-import swal from 'sweetalert';
+import swal from 'sweetalert2';
 
 function AddTransaction() {
   const [product, setProduct] = useState('');

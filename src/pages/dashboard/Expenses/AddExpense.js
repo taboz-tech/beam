@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CFormLabel } from '@coreui/react';
 import { Button, Input, Row, Col } from 'antd';
 import axios from 'axios';
-import swal from 'sweetalert';
+import swal from 'sweetalert2';
 
 function AddExpense() {
   const buttonStyle3 = {
