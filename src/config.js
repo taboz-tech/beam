@@ -1,5 +1,5 @@
 const config = {
-  defaultPath: '/dashboard/login',
+  defaultPath: '/dashboard/default',
   fontFamily: `'Public Sans', sans-serif`,
   i18n: 'en',
   miniDrawer: false,
