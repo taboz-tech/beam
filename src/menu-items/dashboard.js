@@ -1,10 +1,4 @@
-// assets
 import { DashboardOutlined } from '@ant-design/icons';
-
-// icons
-const icons = {
-  DashboardOutlined
-};
 
 const dashboard = {
   id: 'group-dashboard',
@@ -16,7 +10,7 @@ const dashboard = {
       title: 'Dashboard',
       type: 'item',
       url: '/dashboard/default',
-      icon: icons.DashboardOutlined,
+      icon: DashboardOutlined,
       breadcrumbs: false
     }
   ]

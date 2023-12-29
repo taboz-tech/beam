@@ -1,22 +1,12 @@
-// assets
 import {
-  AntDesignOutlined,
-  BgColorsOutlined,
-  PayCircleOutlined,
-  LoadingOutlined,
   DollarOutlined,
-  AppstoreAddOutlined
+  AppstoreAddOutlined,
+  ShoppingOutlined,
+  DatabaseOutlined,
+  BarChartOutlined,
+  SettingOutlined,
+  CreditCardOutlined
 } from '@ant-design/icons';
-
-// icons
-const icons = {
-  DollarOutlined,
-  PayCircleOutlined,
-  BgColorsOutlined,
-  AntDesignOutlined,
-  LoadingOutlined,
-  AppstoreAddOutlined
-};
 
 const utilities = {
   id: 'utilities',
@@ -25,10 +15,10 @@ const utilities = {
   children: [
     {
       id: 'util-typography',
-      title: 'Transactions',
+      title: 'Transaction',
       type: 'item',
       url: '/transactions',
-      icon: icons.DollarOutlined
+      icon: DollarOutlined
     },
 
     {
@@ -36,7 +26,7 @@ const utilities = {
       title: 'Items',
       type: 'item',
       url: '/items',
-      icon: icons.AppstoreAddOutlined
+      icon: ShoppingOutlined
     },
 
     {
@@ -44,7 +34,7 @@ const utilities = {
       title: 'Reporting',
       type: 'item',
       url: '/reporting',
-      icon: icons.PayCircleOutlined
+      icon: BarChartOutlined
     },
 
     {
@@ -52,28 +42,28 @@ const utilities = {
       title: 'Assets',
       type: 'item',
       url: '/assets',
-      icon: icons.PayCircleOutlined
+      icon: DatabaseOutlined
     },
     {
       id: 'util-categories',
       title: 'Categories',
       type: 'item',
       url: '/categories',
-      icon: icons.PayCircleOutlined
+      icon: AppstoreAddOutlined
     },
     {
       id: 'util-maintenance',
       title: 'Maintenance',
       type: 'item',
       url: '/maintenance',
-      icon: icons.PayCircleOutlined
+      icon: SettingOutlined
     },
     {
       id: 'util-expense',
       title: 'Expense',
       type: 'item',
       url: '/expenses',
-      icon: icons.PayCircleOutlined
+      icon: CreditCardOutlined
     }
   ]
 };
