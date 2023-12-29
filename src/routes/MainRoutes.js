@@ -1,17 +1,17 @@
 import { lazy } from 'react';
 import Loadable from 'components/Loadable';
 import MainLayout from 'layout/MainLayout';
-import AddTransaction from 'pages/dashboard/AddTransaction';
-import ItemsPage from 'pages/dashboard/ItemsPage';
+import AddTransaction from 'pages/dashboard/Transactions/AddTransaction';
+import ItemsPage from 'pages/dashboard/Items/ItemsPage';
 import AssetPage from 'pages/dashboard/Assets/AssetPage';
 import MaintenancePage from 'pages/dashboard/Maintenance/MaintenancePage';
 import ExpensePage from 'pages/dashboard/Expenses/ExpensePage';
 import ProtectedRoute from './ProtectedRoute';
-import Reporting from 'pages/dashboard/Reporting';
+import Reporting from 'pages/dashboard/Reporting/Reporting';
 import CategoryPage from 'pages/dashboard/Assets/CategoryPage';
 import ProfileSettingsPage from 'pages/dashboard/Profile/ProfileSettingsPage';
 
-const DashboardDefault = Loadable(lazy(() => import('pages/dashboard')));
+const DashboardDefault = Loadable(lazy(() => import('pages/dashboard/Dashboard')));
 
 const MainRoutes = {
   path: '/',

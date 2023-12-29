@@ -1,12 +1,4 @@
-import {
-  DollarOutlined,
-  AppstoreAddOutlined,
-  ShoppingOutlined,
-  DatabaseOutlined,
-  BarChartOutlined,
-  SettingOutlined,
-  CreditCardOutlined
-} from '@ant-design/icons';
+import { DollarOutlined, ShoppingOutlined, BarChartOutlined, CreditCardOutlined } from '@ant-design/icons';
 
 const utilities = {
   id: 'utilities',
@@ -18,7 +10,8 @@ const utilities = {
       title: 'Transaction',
       type: 'item',
       url: '/transactions',
-      icon: DollarOutlined
+      icon: DollarOutlined,
+      breadcrumbs: false
     },
 
     {
@@ -26,7 +19,8 @@ const utilities = {
       title: 'Items',
       type: 'item',
       url: '/items',
-      icon: ShoppingOutlined
+      icon: ShoppingOutlined,
+      breadcrumbs: false
     },
 
     {
@@ -34,36 +28,17 @@ const utilities = {
       title: 'Reporting',
       type: 'item',
       url: '/reporting',
-      icon: BarChartOutlined
+      icon: BarChartOutlined,
+      breadcrumbs: false
     },
 
-    {
-      id: 'util-assets',
-      title: 'Assets',
-      type: 'item',
-      url: '/assets',
-      icon: DatabaseOutlined
-    },
-    {
-      id: 'util-categories',
-      title: 'Categories',
-      type: 'item',
-      url: '/categories',
-      icon: AppstoreAddOutlined
-    },
-    {
-      id: 'util-maintenance',
-      title: 'Maintenance',
-      type: 'item',
-      url: '/maintenance',
-      icon: SettingOutlined
-    },
     {
       id: 'util-expense',
       title: 'Expense',
       type: 'item',
       url: '/expenses',
-      icon: CreditCardOutlined
+      icon: CreditCardOutlined,
+      breadcrumbs: false
     }
   ]
 };
