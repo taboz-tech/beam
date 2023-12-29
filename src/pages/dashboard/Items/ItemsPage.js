@@ -1,21 +1,26 @@
 import { Grid } from '@mui/material';
 import ItemsTable from './ItemsTable';
-
 import MainCard from 'components/MainCard';
 import { Button, Drawer, Space } from 'antd';
 import { useState } from 'react';
 import AddItem from './AddItem';
-
-// avatar style
+import { SearchOutlined } from '@ant-design/icons';
+import { InputAdornment, OutlinedInput } from '@mui/material';
 
 const ItemsPage = () => {
   const [open, setOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState(''); // New state for search term
+
   const showDrawer = () => {
     setOpen(true);
   };
 
   const onClose = () => {
     setOpen(false);
+  };
+
+  const handleSearch = (e) => {
+    setSearchTerm(e.target.value);
   };
 
   return (
@@ -40,15 +45,32 @@ const ItemsPage = () => {
 
         <Grid item xs={12} md={12} lg={12}>
           <Grid container alignItems="center" justifyContent="space-between">
-            <Grid item />
-          </Grid>
-          <MainCard sx={{ mt: 2 }} content={false}>
-            <div style={{ margin: '10px' }}>
-              <Button type="primary" ghost onClick={() => showDrawer()}>
+            <Grid item>
+              <Button variant="contained" color="primary" onClick={showDrawer}>
                 New Item
               </Button>
-            </div>
-            <ItemsTable />
+            </Grid>
+            <Grid item>
+              <OutlinedInput
+                size="small"
+                id="header-search"
+                startAdornment={
+                  <InputAdornment position="start" sx={{ mr: -0.5 }}>
+                    <SearchOutlined />
+                  </InputAdornment>
+                }
+                aria-describedby="header-search-text"
+                inputProps={{
+                  'aria-label': 'weight'
+                }}
+                placeholder="Search Item"
+                value={searchTerm}
+                onChange={handleSearch}
+              />
+            </Grid>
+          </Grid>
+          <MainCard sx={{ mt: 2 }} content={false}>
+            <ItemsTable searchTerm={searchTerm} />
           </MainCard>
         </Grid>
       </Grid>

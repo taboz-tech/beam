@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Button, Drawer, Space } from 'antd';
 import { HeatMapOutlined } from '@ant-design/icons';
-import TranscationDetails from './TransactionDetails';
+import TranscationDetails from '../Transactions/TransactionDetails';
 
 // third-party
 
