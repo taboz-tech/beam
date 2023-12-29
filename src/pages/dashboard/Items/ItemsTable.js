@@ -14,7 +14,7 @@ export default function OrderTable({ searchTerm }) {
   const [items, setItems] = useState([]);
   useEffect(() => {
     axiosInstance
-      .get('/items/get')
+      .get('/items')
       .then((response) => {
         setItems(response.data);
       })
@@ -43,25 +43,38 @@ export default function OrderTable({ searchTerm }) {
   };
   const itemColumn = [
     {
-      title: 'Item Code',
+      title: 'Code',
       dataIndex: 'code',
       key: 'code'
     },
     {
-      title: 'Item Name',
+      title: 'Name',
       dataIndex: 'name',
       key: 'name'
     },
 
     {
-      title: 'Quantity in Stock (kgs)',
-      dataIndex: 'availableQuantity',
-      key: 'availableQuantity'
+      title: 'Description',
+      dataIndex: 'description',
+      key: 'description'
+    },
+
+    {
+      title: 'Quantity in Stock',
+      dataIndex: 'quantity',
+      key: 'quantity',
+      render: (quantity) => <span style={{ color: quantity < 20 ? 'red' : 'inherit' }}>{quantity}</span>
+    },
+
+    {
+      title: 'Unit Price',
+      dataIndex: 'unitPrice',
+      key: 'unitPrice'
     },
     {
-      title: 'Price',
-      dataIndex: 'priceUSD',
-      key: 'priceUSD'
+      title: 'Unit Cost',
+      dataIndex: 'cost',
+      key: 'cost'
     },
 
     {
