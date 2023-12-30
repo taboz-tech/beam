@@ -41,7 +41,6 @@ const ProfileSettingsPage = () => {
       try {
         // Make a GET request to your user details endpoint using Axios
         const response = await axiosInstance.get(`/user/${userId}`);
-        console.log('this is the response', response);
         if (response.status === 200) {
           setPersonalInitialValues({
             firstname: response.data.firstname,
