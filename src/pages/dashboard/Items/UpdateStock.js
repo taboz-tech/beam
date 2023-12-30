@@ -3,10 +3,12 @@ import { Button, TextField, Grid } from '@mui/material';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import PropTypes from 'prop-types';
-import axios from 'axios';
-import swal from 'sweetalert2';
+import Swal from 'sweetalert2';
+import axiosInstance from 'configs/axiosConfig';
+import { useSelector } from 'react-redux';
 
-function UpdateStock({ itemDetails }) {
+function UpdateStock({ itemDetails, onClose }) {
+  const userId = useSelector((state) => state.auth.userId);
   const buttonStyle3 = {
     backgroundColor: '#69A3DE',
     border: '1px solid #69A3DE',
@@ -40,15 +42,18 @@ function UpdateStock({ itemDetails }) {
   });
 
   const sessionSuccess = () => {
-    swal({
+    Swal.fire({
       title: 'Successful!',
       text: 'Stock Successfully Updated!',
       icon: 'success'
     });
+
+    formik.resetForm();
+    onClose();
   };
 
   const sessionError = () => {
-    swal({
+    Swal.fire({
       title: 'Error!',
       text: 'Oops, something went wrong!',
       icon: 'error'
@@ -56,38 +61,30 @@ function UpdateStock({ itemDetails }) {
   };
 
   const code = itemDetails?.code;
+  const itemId = itemDetails?._id;
 
-  const handleSubmit = ({ stockType, quantity, description }) => {
+  async function handleSubmit({ stockType, quantity, description }) {
     setClicked(true);
 
     if (validationSchema.isValidSync({ stockType, quantity, description })) {
       const parsedQuantity = Number(quantity);
 
-      axios
-        .put(
-          process.env.REACT_APP_API_BASE_URL + '/items/updateItemDetails',
-          {
-            code: code,
-            stockType: stockType,
-            quantity: parsedQuantity,
-            description: description
-          },
-          {
-            headers: {
-              'Content-Type': 'application/json'
-            }
-          }
-        )
-        .then((response) => {
-          console.log(response);
-          sessionSuccess();
-        })
-        .catch((error) => {
-          console.log(error);
-          sessionError();
+      try {
+        await axiosInstance.put(`/items/update/${itemId}`, {
+          userId: userId,
+          code: code,
+          stockType: stockType,
+          quantity: parsedQuantity,
+          description: description
         });
+
+        sessionSuccess();
+      } catch (error) {
+        console.log(error);
+        sessionError();
+      }
     }
-  };
+  }
 
   return (
     <>
@@ -112,7 +109,7 @@ function UpdateStock({ itemDetails }) {
               <TextField
                 fullWidth
                 type="number"
-                label="New Quantity (kgs)"
+                label="New Quantity"
                 variant="outlined"
                 name="quantity"
                 value={formik.values.quantity}
@@ -148,7 +145,8 @@ function UpdateStock({ itemDetails }) {
 }
 
 UpdateStock.propTypes = {
-  itemDetails: PropTypes.any
+  itemDetails: PropTypes.any,
+  onClose: PropTypes.func.isRequired
 };
 
 export default UpdateStock;
