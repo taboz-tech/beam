@@ -106,6 +106,18 @@ export default function OrderTable({ searchTerm }) {
     (item) => item.code.toLowerCase().includes(searchTerm.toLowerCase()) || item.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const handleDeleteItem = () => {
+    // Fetch updated items and set them to state
+    axiosInstance
+      .get('/items')
+      .then((response) => {
+        setItems(response.data);
+        onClose(); // Close the delete item drawer
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
   return (
     <Box>
       <Watermark>
@@ -121,7 +133,7 @@ export default function OrderTable({ searchTerm }) {
             </Space>
           }
         >
-          <DeleteItem itemDetails={itemDetails} onClose={onClose} />
+          <DeleteItem itemDetails={itemDetails} onClose={handleDeleteItem} />
         </Drawer>
 
         <Drawer

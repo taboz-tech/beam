@@ -9,7 +9,7 @@ import { InputAdornment, OutlinedInput } from '@mui/material';
 
 const ItemsPage = () => {
   const [open, setOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState(''); // New state for search term
+  const [searchTerm, setSearchTerm] = useState('');
 
   const showDrawer = () => {
     setOpen(true);

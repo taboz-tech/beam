@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { CFormLabel } from '@coreui/react';
-import { Button, Input, Row, Col } from 'antd';
+import React, { useState } from 'react';
+import { Button, TextField, Grid } from '@mui/material';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
+import PropTypes from 'prop-types';
 import axios from 'axios';
 import swal from 'sweetalert2';
-import PropTypes from 'prop-types';
 
 function UpdateStock({ itemDetails }) {
   const buttonStyle3 = {
@@ -18,18 +19,25 @@ function UpdateStock({ itemDetails }) {
     cursor: 'pointer'
   };
 
-  const [transaction, setTransaction] = useState({
-    stock: null, //Add new stock
-    password: '' // Add a password field
+  const [clicked, setClicked] = useState(false);
+
+  const validationSchema = Yup.object().shape({
+    stockType: Yup.string().required('Stock Type is required'),
+    quantity: Yup.number().required('Quantity is required').positive('Quantity must be positive'),
+    description: Yup.string().required('Description is required')
   });
 
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    setTransaction((prevRequest) => ({
-      ...prevRequest,
-      [name]: value
-    }));
-  };
+  const formik = useFormik({
+    initialValues: {
+      stockType: '',
+      quantity: '',
+      description: ''
+    },
+    validationSchema,
+    onSubmit: (values) => {
+      handleSubmit(values);
+    }
+  });
 
   const sessionSuccess = () => {
     swal({
@@ -49,18 +57,20 @@ function UpdateStock({ itemDetails }) {
 
   const code = itemDetails?.code;
 
-  function handleSubmit() {
-    const quantity = Number(transaction?.stock);
-    const password = transaction.password;
+  const handleSubmit = ({ stockType, quantity, description }) => {
+    setClicked(true);
 
-    // Check if the entered password matches "admin@gmail.com"
-    if (password === process.env.REACT_APP_ADMIN_PASSWORD) {
+    if (validationSchema.isValidSync({ stockType, quantity, description })) {
+      const parsedQuantity = Number(quantity);
+
       axios
         .put(
-          process.env.REACT_APP_API_BASE_URL + '/items/updateItemQuantity',
+          process.env.REACT_APP_API_BASE_URL + '/items/updateItemDetails',
           {
-            code: code, // Assuming 'code' is defined elsewhere
-            quantity: quantity
+            code: code,
+            stockType: stockType,
+            quantity: parsedQuantity,
+            description: description
           },
           {
             headers: {
@@ -76,82 +86,69 @@ function UpdateStock({ itemDetails }) {
           console.log(error);
           sessionError();
         });
-    } else {
-      // Password doesn't match, show an error message or take appropriate action
-      sessionError();
     }
-  }
-  UpdateStock.propTypes = {
-    itemDetails: PropTypes.any
-  };
-
-  const containerStyle = {
-    border: '0.5px solid light grey',
-    padding: '10px'
   };
 
   return (
     <>
-      <div style={containerStyle}>
-        <>
-          <div style={{ backgroundColor: 'white' }}>
-            <div style={{ marginLeft: '10px' }}>
-              <h3>Update Stock</h3>
-
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={24}>
-                    <CFormLabel>New Stock (kgs)</CFormLabel>
-
-                    <Input
-                      type="number"
-                      size="sm"
-                      valid={transaction.stock !== ''}
-                      name="stock"
-                      placeholder="Update Stock"
-                      value={transaction.stock}
-                      onChange={handleChange}
-                    />
-                  </Col>
-                </Row>
-              </div>
-
-              {/* Password Input */}
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={24}>
-                    <CFormLabel>Password</CFormLabel>
-
-                    <Input
-                      type="password"
-                      size="sm"
-                      valid={transaction.password !== ''}
-                      name="password"
-                      placeholder="Enter Password"
-                      value={transaction.password}
-                      onChange={handleChange}
-                    />
-                  </Col>
-                </Row>
-              </div>
-
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={24}>
-                    <hr />
-                    <div style={{ display: 'flex', justifyContent: 'end' }}>
-                      <Button className="sb-3" size="sm" style={buttonStyle3} onClick={handleSubmit}>
-                        Confirm
-                      </Button>{' '}
-                    </div>
-                  </Col>
-                </Row>
-              </div>
-            </div>
-          </div>
-        </>
+      <div style={{ padding: '20px' }}>
+        <h3>Update Stock</h3>
+        <form onSubmit={formik.handleSubmit}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label="Stock Type"
+                variant="outlined"
+                name="stockType"
+                value={formik.values.stockType}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={(clicked || formik.touched.stockType) && Boolean(formik.errors.stockType)}
+                helperText={(clicked || formik.touched.stockType) && formik.errors.stockType}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                type="number"
+                label="New Quantity (kgs)"
+                variant="outlined"
+                name="quantity"
+                value={formik.values.quantity}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={(clicked || formik.touched.quantity) && Boolean(formik.errors.quantity)}
+                helperText={(clicked || formik.touched.quantity) && formik.errors.quantity}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label="Description"
+                variant="outlined"
+                name="description"
+                value={formik.values.description}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={(clicked || formik.touched.description) && Boolean(formik.errors.description)}
+                helperText={(clicked || formik.touched.description) && formik.errors.description}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <Button type="submit" variant="contained" style={buttonStyle3} onClick={() => setClicked(true)}>
+                Confirm
+              </Button>
+            </Grid>
+          </Grid>
+        </form>
       </div>
     </>
   );
 }
+
+UpdateStock.propTypes = {
+  itemDetails: PropTypes.any
+};
+
 export default UpdateStock;
