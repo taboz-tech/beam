@@ -2,13 +2,14 @@ import { Table } from 'antd';
 import { Box, TableContainer } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { Button, Drawer, Space, Tooltip, Watermark } from 'antd';
-import { PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import DeleteItem from './DeleteItem';
 import avatar1 from 'assets/images/users/logo3.jpg';
 import UpdateStock from './UpdateStock';
 import axiosInstance from 'configs/axiosConfig';
 import PropTypes from 'prop-types';
+import EditItemForm from './EditItem';
 
 export default function OrderTable({ searchTerm }) {
   const [items, setItems] = useState([]);
@@ -24,29 +25,41 @@ export default function OrderTable({ searchTerm }) {
   }, []);
   const [itemDetails, setItemDetails] = useState(null);
   const [open, setOpen] = useState(false);
+
   const showDrawer = (record) => {
     setOpen(true);
     setItemDetails(record);
   };
+
   const onClose = () => {
     setOpen(false);
   };
+
   const [itemDetails1, setItemDetails1] = useState(null);
   const [open1, setOpen1] = useState(false);
+
   const showDrawer1 = (record) => {
     setOpen1(true);
     setItemDetails1(record);
   };
+
   const onClose1 = () => {
     setOpen1(false);
   };
+
+  const [openEdit, setOpenEdit] = useState(false);
+  const [itemDetailsEdit, setItemDetailsEdit] = useState(null);
+
+  const showEditDrawer = (record) => {
+    setOpenEdit(true);
+    setItemDetailsEdit(record);
+  };
+
+  const onCloseEdit = () => {
+    setOpenEdit(false);
+  };
+
   const itemColumn = [
-    {
-      title: 'Item Count',
-      dataIndex: '',
-      key: 'itemCount',
-      render: (_, record, index) => <span>{index + 1}</span>
-    },
     {
       title: 'Code',
       dataIndex: 'code',
@@ -74,12 +87,14 @@ export default function OrderTable({ searchTerm }) {
     {
       title: 'Unit Price',
       dataIndex: 'unitPrice',
-      key: 'unitPrice'
+      key: 'unitPrice',
+      render: (unitPrice) => <span>${unitPrice}</span>
     },
     {
       title: 'Unit Cost',
       dataIndex: 'cost',
-      key: 'cost'
+      key: 'cost',
+      render: (cost) => <span>${cost}</span>
     },
 
     {
@@ -89,13 +104,15 @@ export default function OrderTable({ searchTerm }) {
         <div style={{ display: 'flex', gap: '10px' }}>
           <Space size="middle">
             <Tooltip title="Delete Item" color="grey">
-              <BsTrashFill size={12} color="#69a3de" style={{ cursor: 'pointer' }} onClick={() => showDrawer(record)} />
+              <BsTrashFill size={12} color="blue" style={{ cursor: 'pointer' }} onClick={() => showDrawer(record)} />
+            </Tooltip>
+            <Tooltip title="Add Stock" color="grey">
+              <PlusOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showDrawer1(record)} />
+            </Tooltip>
+            <Tooltip title="Edit Item" color="grey">
+              <EditOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showEditDrawer(record)} />
             </Tooltip>
           </Space>
-
-          <Tooltip title="Add Stock" color="grey">
-            <PlusOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showDrawer1(record)} />
-          </Tooltip>
         </div>
       )
     }
@@ -118,6 +135,32 @@ export default function OrderTable({ searchTerm }) {
         console.log(error);
       });
   };
+  const handleUpdateItem = () => {
+    // Fetch updated items and set them to state
+    axiosInstance
+      .get('/items')
+      .then((response) => {
+        setItems(response.data);
+        onClose1(); // Close the update item drawer
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  const handleEditItem = () => {
+    // Fetch updated items and set them to state
+    axiosInstance
+      .get('/items')
+      .then((response) => {
+        setItems(response.data);
+        onCloseEdit(); // Close the edit item drawer
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
   return (
     <Box>
       <Watermark>
@@ -148,7 +191,22 @@ export default function OrderTable({ searchTerm }) {
             </Space>
           }
         >
-          <UpdateStock itemDetails={itemDetails1} />
+          <UpdateStock itemDetails={itemDetails1} onClose={handleUpdateItem} />
+        </Drawer>
+
+        <Drawer
+          title="Edit Item"
+          width={600}
+          onClose={onCloseEdit}
+          open={openEdit}
+          extra={
+            <Space>
+              <Button>Cancel</Button>
+              <Button type="primary">OK</Button>
+            </Space>
+          }
+        >
+          <EditItemForm itemDetails={itemDetailsEdit} onClose={handleEditItem} />
         </Drawer>
 
         <TableContainer
