@@ -26,7 +26,6 @@ axiosInstance.interceptors.request.use(
 
         try {
           const response = await axiosInstance.post('/refresh-token', { refreshToken });
-          console.log('the response from refresh token is', response);
 
           store.dispatch(updateAccessToken(response.data.token));
 
