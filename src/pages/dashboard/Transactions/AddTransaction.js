@@ -10,7 +10,7 @@ import axiosInstance from 'configs/axiosConfig';
 
 function AddTransaction() {
   const [product, setProduct] = useState('');
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState('');
   const [mode, setMode] = useState();
 
   const buttonStyle3 = {
@@ -44,6 +44,7 @@ function AddTransaction() {
   const [productsInCart, setProductsInCart] = useState([]);
   const [searchedItems, setSearchedItems] = useState([]);
   const [quantityError, setQuantityError] = useState('');
+  const [selectedItem, setSelectedItem] = useState('');
 
   const items =
     searchedItems.length > 0
@@ -71,6 +72,10 @@ function AddTransaction() {
   ];
 
   const handleGenerateQuotation = () => {
+    if (!quantity || quantity <= 0) {
+      setQuantityError('Please enter a valid quantity');
+      return;
+    }
     if (quantity > selectedProduct?.quantity) {
       setQuantityError('Quantity exceeds available stock');
       return;
@@ -84,6 +89,8 @@ function AddTransaction() {
       quantity
     };
     setProductsInCart([...productsInCart, productInCart]);
+    setSelectedItem('');
+    setProduct('');
   };
 
   const removeItemFromCart = (index) => {
@@ -266,15 +273,18 @@ function AddTransaction() {
                       <Select
                         showSearch
                         optionFilterProp="children"
-                        defaultValue=""
                         style={{
                           width: '100%'
                         }}
-                        onChange={handleChangeProduct}
+                        value={selectedItem}
+                        onChange={(value) => {
+                          setSelectedItem(value);
+                          handleChangeProduct(value);
+                        }}
                         onSearch={handleSearch}
                       >
                         {items.map((type, index) => (
-                          <Select.Option key={index} value={type.value}>
+                          <Select.Option key={index} value={type.value} label={type.text}>
                             {type.text}
                           </Select.Option>
                         ))}
@@ -290,7 +300,13 @@ function AddTransaction() {
                     </Col>
                     <Col span={12}>
                       <CFormLabel>Quantity</CFormLabel>
-                      <Input type="number" min={0} value={quantity} onChange={handleChangeQuantity} />
+                      <Input
+                        type="number"
+                        min={0}
+                        value={selectedProduct ? quantity : ''}
+                        onChange={handleChangeQuantity}
+                        placeholder="Quantity"
+                      />
                       <div style={{ color: 'red', marginTop: '5px' }}>{quantityError}</div>
                     </Col>
                     <Col span={8}>
@@ -321,10 +337,9 @@ function AddTransaction() {
                         onChange={handleModeOfPayment}
                       >
                         {modeOfPayments.map((type, index) => (
-                          <option key={index} value={type.value}>
-                            {' '}
-                            {type.text}{' '}
-                          </option>
+                          <Select.Option key={index} value={type.value} label={type.text}>
+                            {type.text}
+                          </Select.Option>
                         ))}
                       </Select>
                     </Col>
@@ -334,7 +349,7 @@ function AddTransaction() {
                       <Input
                         type="text"
                         size="sm"
-                        valid={transaction.amountTendered !== ''}
+                        valid={transaction.amountTendered !== '' ? 'true' : 'false'}
                         name="amountTendered"
                         placeholder="Amount Tendered"
                         value={transaction.amountTendered}
@@ -347,7 +362,7 @@ function AddTransaction() {
                       <Input
                         type="text"
                         size="sm"
-                        valid={transaction.customerName !== ''}
+                        valid={transaction.customerName !== '' ? 'true' : 'false'}
                         name="customerName"
                         placeholder="Customer Name"
                         value={transaction.customerName}
@@ -359,7 +374,7 @@ function AddTransaction() {
                       <Input
                         type="text"
                         size="sm"
-                        valid={transaction.customerPhone !== ''}
+                        valid={transaction.customerPhone !== '' ? 'true' : 'false'}
                         name="customerPhone"
                         placeholder="Customer Phone"
                         value={transaction.customerPhone}
@@ -371,7 +386,7 @@ function AddTransaction() {
                       <Input
                         type="text"
                         size="sm"
-                        valid={transaction.customerEmail !== ''}
+                        valid={transaction.customerEmail !== '' ? 'true' : 'false'}
                         name="customerEmail"
                         placeholder="Customer Email"
                         value={transaction.customerEmail}
