@@ -4,14 +4,14 @@ import { CTableHeaderCell, CTableDataCell, CTableRow } from '@coreui/react';
 import { CTableFoot } from '@coreui/react';
 import { BsTrashFill } from 'react-icons/bs';
 import { Button, Input, Row, Col, Select, Table, Space, Card } from 'antd';
-import axios from 'axios';
-import swal from 'sweetalert2';
+import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
 
 function AddTransaction() {
   const [product, setProduct] = useState('');
   const [quantity, setQuantity] = useState('');
-  const [mode, setMode] = useState();
+  const [mode, setMode] = useState('Cash');
+  const [discountAmount, setDiscountAmount] = useState(0);
 
   const buttonStyle3 = {
     backgroundColor: '#69A3DE',
@@ -70,6 +70,10 @@ function AddTransaction() {
     { value: 'Ecocash', label: 'Ecocash' },
     { value: 'Transfer', label: 'Transfer' }
   ];
+  const modeOfPayments = paymentMode.map((mode) => ({
+    text: mode.value,
+    value: mode.value
+  }));
 
   const handleGenerateQuotation = () => {
     if (!quantity || quantity <= 0) {
@@ -85,12 +89,21 @@ function AddTransaction() {
 
     const productInCart = {
       name: product,
+      code: selectedProduct.code,
       unitPrice,
-      quantity
+      quantity,
+      totalPrice: unitPrice * quantity
     };
     setProductsInCart([...productsInCart, productInCart]);
     setSelectedItem('');
     setProduct('');
+    setQuantity('');
+
+    // Reset amountTendered when cart items change
+    setTransaction((prevRequest) => ({
+      ...prevRequest,
+      amountTendered: ''
+    }));
   };
 
   const removeItemFromCart = (index) => {
@@ -98,11 +111,11 @@ function AddTransaction() {
     setProductsInCart(updatedCart);
   };
 
-  const handleChangeProduct = (value) => {
+  const handleSelectProduct = (value) => {
     setProduct(value);
   };
 
-  const handleChangeQuantity = (e) => {
+  const handleQuantityChange = (e) => {
     setQuantity(parseInt(e.target.value));
   };
 
@@ -110,19 +123,21 @@ function AddTransaction() {
     setMode(value);
   };
 
-  //calculator
-  const computeTotalAndSubtotal = () => {
-    let subtotal = 0;
+  // Update the computeTotal function
+  const computeTotal = () => {
     let total = 0;
 
     for (const product of productsInCart) {
-      subtotal += product.unitPrice * product.quantity;
       total += product.unitPrice * product.quantity;
     }
-    return { subtotal, total };
+
+    // Subtract the discount amount from the total
+    const discountedTotal = total - discountAmount;
+
+    return { total: discountedTotal };
   };
 
-  const [transaction, setTranscaction] = useState({
+  const [transaction, setTransaction] = useState({
     amountTendered: '',
     customerName: '',
     customerPhone: '',
@@ -130,67 +145,127 @@ function AddTransaction() {
     product: '',
     unitPrice: '',
     quantity: '',
-    subtotal: '',
-    total: '',
-    cumulativeAmount: ''
+    cumulativeAmount: '',
+    discountPercentage: ''
   });
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setTranscaction((prevRequest) => ({
+    setTransaction((prevRequest) => ({
       ...prevRequest,
       [name]: value
     }));
+
+    // Calculate discount amount
+    if (name === 'discountPercentage') {
+      const discountPercentage = parseFloat(value) || 0;
+      const total = computeTotal()?.total || 0;
+      const calculatedDiscount = (discountPercentage / 100) * total;
+      setDiscountAmount(calculatedDiscount.toFixed(2));
+    }
   };
 
   const sessionSuccess = () => {
-    swal({
+    Swal.fire({
       title: 'Successful!',
-      text: 'Transcation Completed!',
+      text: 'Transaction Completed!',
       icon: 'success'
     });
   };
 
   const sessionError = () => {
-    swal({
+    Swal.fire({
       title: 'Error!',
       text: 'Opps something went wrong!',
       icon: 'error'
     });
   };
 
-  function handleSubmit() {
-    const { subtotal, total } = computeTotalAndSubtotal();
-    const data = {
-      products: productsInCart,
-      unitPrice: selectedProduct.unitPrice,
-      subtotal: subtotal,
-      total: total,
-      customerEmail: transaction.customerEmail,
-      customerName: transaction.customerName,
-      customerPhone: transaction.customerPhone,
-      amountTendered: transaction.amountTendered,
-      quantity: selectedProduct?.quantity,
-      paymentMode: mode,
-      change: '',
-      cumulativeAmount: subtotal,
-      casenumber: 'CSE' + Math.floor(Math.random() * 9999999),
-      transactionid: 'T' + Math.floor(Math.random() * 9999999)
-    };
-    axios
-      .post(process.env.REACT_APP_API_BASE_URL + `/transactions/create`, data)
-      .then((response) => {
-        console.log(response);
-        sessionSuccess();
-      })
-      .catch((error) => {
-        console.log(error);
-        sessionError();
-      });
-  }
+  const handleSubmit = async () => {
+    try {
+      if (productsInCart.length === 0) {
+        // Display a message to the user
+        Swal.fire({
+          title: 'Error!',
+          text: 'Please add items to the cart before confirming the order.',
+          icon: 'error'
+        });
+        return;
+      }
 
-  const handleButtonClick = () => {
-    handleSubmit();
+      const { total } = computeTotal();
+
+      // Check if the amountTendered is less than the total
+      if (parseFloat(transaction.amountTendered) < parseFloat(total)) {
+        // Notify the user that the amount tendered is insufficient
+        Swal.fire({
+          title: 'Error!',
+          text: 'Amount tendered is less than the total price. Please enter a valid amount.',
+          icon: 'error'
+        });
+        return;
+      }
+
+      // Check if the amountTendered is null or empty
+      if (!transaction.amountTendered) {
+        // Notify the user to enter the amount tendered
+        Swal.fire({
+          title: 'Error!',
+          text: 'Please enter the amount tendered before confirming the order.',
+          icon: 'error'
+        });
+        return;
+      }
+
+      // Convert amountTendered to a number
+      const amountTendered = parseFloat(transaction.amountTendered);
+
+      // Assuming you have the necessary state variables, replace them accordingly
+      const data = {
+        items: productsInCart.map((product) => ({
+          code: product.code,
+          name: product.name,
+          unitPrice: product.unitPrice,
+          quantity: product.quantity,
+          totalPrice: product.totalPrice
+        })),
+        customerDetails: {
+          email: transaction.customerEmail,
+          name: transaction.customerName,
+          phone: transaction.customerPhone
+        },
+        amountTendered: amountTendered.toFixed(2),
+        paymentMode: mode,
+        change: calculateChange(),
+        cumulativeAmount: total.toFixed(2),
+        discountAmount: discountAmount
+      };
+
+      const response = await axiosInstance.post('/transactions', data);
+      console.log(response);
+      sessionSuccess();
+
+      // Reset form values after successful order
+      setProductsInCart([]);
+      setProduct('');
+      setQuantity('');
+      setSelectedItem('');
+      setTransaction({
+        amountTendered: '',
+        customerName: '',
+        customerPhone: '',
+        customerEmail: '',
+        product: '',
+        unitPrice: '',
+        quantity: '',
+        cumulativeAmount: '',
+        discountPercentage: ''
+      });
+      setDiscountAmount(0);
+    } catch (error) {
+      console.error(error);
+      sessionError();
+    }
   };
 
   const containerStyle = {
@@ -205,9 +280,9 @@ function AddTransaction() {
       key: 'name'
     },
     {
-      title: 'Price',
-      dataIndex: 'price',
-      key: 'price',
+      title: 'Unit Price',
+      dataIndex: 'unitPrice',
+      key: 'unitPrice',
       render: (text) => text?.toLocaleString()
     },
     {
@@ -216,10 +291,9 @@ function AddTransaction() {
       key: 'quantity'
     },
     {
-      title: 'Price',
-      dataIndex: 'total',
-      key: 'total',
-      render: (text, record) => record.price * record.quantity
+      title: 'Total Price',
+      dataIndex: 'totalPrice',
+      key: 'totalPrice'
     },
     {
       title: 'Action',
@@ -237,25 +311,19 @@ function AddTransaction() {
       key: index,
       name: product.name,
       unitPrice: product.unitPrice,
-      quantity: product.quantity
+      quantity: product.quantity,
+      totalPrice: product.totalPrice
     }));
 
     return <Table columns={columns} dataSource={dataSource} pagination={false} />;
   };
 
-  const modeOfPayments = [{ text: 'Payments', value: '' }]?.concat(
-    paymentMode?.map((product) => ({
-      text: product?.value,
-      value: product?.value
-    }))
-  );
-
   function calculateChange() {
-    const amountTendered = transaction?.amountTendered || 0;
-    const total = computeTotalAndSubtotal()?.subtotal || 0;
+    const amountTendered = parseFloat(transaction?.amountTendered) || 0;
+    const total = computeTotal()?.total || 0;
     const change = amountTendered - total;
 
-    return change;
+    return isNaN(change) ? 0 : change;
   }
 
   return (
@@ -279,7 +347,7 @@ function AddTransaction() {
                         value={selectedItem}
                         onChange={(value) => {
                           setSelectedItem(value);
-                          handleChangeProduct(value);
+                          handleSelectProduct(value);
                         }}
                         onSearch={handleSearch}
                       >
@@ -304,7 +372,7 @@ function AddTransaction() {
                         type="number"
                         min={0}
                         value={selectedProduct ? quantity : ''}
-                        onChange={handleChangeQuantity}
+                        onChange={handleQuantityChange}
                         placeholder="Quantity"
                       />
                       <div style={{ color: 'red', marginTop: '5px' }}>{quantityError}</div>
@@ -330,7 +398,7 @@ function AddTransaction() {
                     <Col span={8}>
                       <CFormLabel>Mode of Payment</CFormLabel>
                       <Select
-                        defaultValue=""
+                        defaultValue="Cash"
                         style={{
                           width: '100%'
                         }}
@@ -344,10 +412,26 @@ function AddTransaction() {
                       </Select>
                     </Col>
                     <Col span={8}>
+                      <CFormLabel className="label-txt">Discount Percentage</CFormLabel>
+
+                      <Input
+                        type="number"
+                        size="sm"
+                        min={0}
+                        max={100}
+                        className={transaction.discountPercentage !== '' ? 'true' : 'false'}
+                        name="discountPercentage"
+                        placeholder="Discount Percentage"
+                        value={transaction.discountPercentage}
+                        onChange={handleChange}
+                        suffix="%"
+                      />
+                    </Col>
+                    <Col span={8}>
                       <CFormLabel className="label-txt">Amount Tendered</CFormLabel>
 
                       <Input
-                        type="text"
+                        type="number"
                         size="sm"
                         valid={transaction.amountTendered !== '' ? 'true' : 'false'}
                         name="amountTendered"
@@ -410,7 +494,7 @@ function AddTransaction() {
                             Cumulative Ammount:
                           </CTableHeaderCell>
                           <CTableDataCell>
-                            <span style={{ color: '#69a3de' }}>${computeTotalAndSubtotal()?.subtotal?.toLocaleString()}</span>
+                            <span style={{ color: '#69a3de' }}>${computeTotal()?.total?.toLocaleString()}</span>
                           </CTableDataCell>
                         </CTableRow>
                         <CTableRow>
@@ -418,15 +502,18 @@ function AddTransaction() {
                             Amount Tendered:
                           </CTableHeaderCell>
                           <CTableDataCell>
-                            <span style={{ color: '#69a3de' }}>{transaction?.amountTendered}</span>
+                            <span style={{ color: '#69a3de' }}>
+                              {transaction?.amountTendered ? `$${transaction.amountTendered}` : '$--.--'}
+                            </span>
                           </CTableDataCell>
                         </CTableRow>
+
                         <CTableRow>
                           <CTableHeaderCell colSpan="3" className="text-end">
-                            Total Price:
+                            Discount Amount:
                           </CTableHeaderCell>
                           <CTableDataCell>
-                            <span style={{ color: '#69a3de' }}>{computeTotalAndSubtotal()?.subtotal?.toLocaleString()}</span>
+                            <span style={{ color: '#69a3de' }}>{`$${discountAmount.toLocaleString()}`}</span>
                           </CTableDataCell>
                         </CTableRow>
 
@@ -435,14 +522,16 @@ function AddTransaction() {
                             Change:
                           </CTableHeaderCell>
                           <CTableDataCell>
-                            <span style={{ color: '#69a3de' }}>{calculateChange()?.toLocaleString()}</span>
+                            <span style={{ color: '#69a3de' }}>
+                              {transaction.amountTendered ? `$${calculateChange()?.toLocaleString()}` : '$--.--'}
+                            </span>
                           </CTableDataCell>
                         </CTableRow>
                       </CTableFoot>
                     </div>
                     <hr />
                     <div style={{ display: 'flex', justifyContent: 'end' }}>
-                      <Button className="sb-3" size="sm" style={buttonStyle3} onClick={handleButtonClick}>
+                      <Button className="sb-3" size="sm" style={buttonStyle3} onClick={handleSubmit}>
                         Confirm Order
                       </Button>{' '}
                     </div>
