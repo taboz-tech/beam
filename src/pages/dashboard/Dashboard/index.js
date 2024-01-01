@@ -1,4 +1,4 @@
-import { Grid, Typography } from '@mui/material';
+import { Grid, Typography, OutlinedInput, InputAdornment } from '@mui/material';
 import OrdersTable from './OrdersTable';
 import MainCard from 'components/MainCard';
 import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
@@ -6,11 +6,13 @@ import avatar1 from 'assets/images/users/logo3.jpg';
 import { Watermark } from 'antd';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { SearchOutlined } from '@mui/icons-material';
 
 // avatar style
 
 const DashboardDefault = () => {
   const [reports, setReports] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
   useEffect(() => {
     axios
       .get(process.env.REACT_APP_API_BASE_URL + '/dashboard/stats')
@@ -21,6 +23,10 @@ const DashboardDefault = () => {
         console.log(error);
       });
   }, []);
+
+  const handleSearch = (event) => {
+    setSearchTerm(event.target.value);
+  };
   //sales
   const weeklySales = reports?.sales_today_week_month?.week || 0; //number
   const monthlySales = reports?.sales_today_week_month?.month || 0; //number
@@ -82,9 +88,27 @@ const DashboardDefault = () => {
               <Typography variant="h5">Transactions</Typography>
             </Grid>
             <Grid item />
+            <Grid item>
+              <OutlinedInput
+                size="small"
+                id="header-search"
+                startAdornment={
+                  <InputAdornment position="start" sx={{ mr: -0.5 }}>
+                    <SearchOutlined />
+                  </InputAdornment>
+                }
+                aria-describedby="header-search-text"
+                inputProps={{
+                  'aria-label': 'weight'
+                }}
+                placeholder="Search Transaction"
+                value={searchTerm}
+                onChange={handleSearch}
+              />
+            </Grid>
           </Grid>
           <MainCard sx={{ mt: 2 }} content={false}>
-            <OrdersTable />
+            <OrdersTable searchTerm={searchTerm} />
           </MainCard>
         </Grid>
       </Grid>
