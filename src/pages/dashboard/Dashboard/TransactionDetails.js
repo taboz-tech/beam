@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Container, Typography, Grid, IconButton } from '@mui/material';
 import { Print as PrintIcon } from '@mui/icons-material';
 import PropTypes from 'prop-types';
 import TransactionReceipt from './TransReceipt';
+import { useReactToPrint } from 'react-to-print';
 
 function TransactionDetails({ transaction }) {
   const receiptId = transaction._id.toString().slice(-5);
@@ -16,15 +17,23 @@ function TransactionDetails({ transaction }) {
     second: 'numeric'
   });
 
+  const componentRef = useRef();
+
+  const handlePrint = useReactToPrint({
+    content: () => componentRef.current
+  });
+
   return (
     <Container style={{ marginTop: '20px' }}>
       <Grid container justifyContent="center" alignItems="center" style={{ margin: '10px' }}>
         <Typography variant="h4">Transaction Receipt</Typography>
-        <IconButton onClick={() => window.print()}>
+        <IconButton onClick={handlePrint}>
           <PrintIcon />
         </IconButton>
       </Grid>
-      <TransactionReceipt transaction={transaction} receiptId={receiptId} subTotal={subTotal} readableDate={readableDate} />
+      <div ref={componentRef}>
+        <TransactionReceipt transaction={transaction} receiptId={receiptId} subTotal={subTotal} readableDate={readableDate} />
+      </div>
     </Container>
   );
 }
