@@ -4,7 +4,7 @@ import MainCard from 'components/MainCard';
 import { RiseOutlined, FallOutlined } from '@ant-design/icons';
 
 const AnalyticEcommerce = ({ color, title, count, percentage, isLoss, extraText, todayText, extra }) => (
-  <MainCard contentSX={{ p: 2.25 }}>
+  <MainCard contentSX={{ p: 2.1 }}>
     <Stack spacing={0.5}>
       <Typography variant="h6" color="textSecondary">
         {title}
