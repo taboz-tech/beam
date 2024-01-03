@@ -4,58 +4,22 @@ import MainCard from 'components/MainCard';
 import AnalyticCard from '../Dashboard/AnalyticCards';
 import ReportEmail from './ReportEmail';
 import PaymentMethodChart from './PaymentMethodChart';
+import RevenueChart from './RevenueBarChart';
 
 const Reporting = () => {
-  // const [reports, setReports] = useState(null);
-  // useEffect(() => {
-  //   axios
-  //     .get(process.env.REACT_APP_API_BASE_URL + '/dashboard/stats')
-  //     .then((response) => {
-  //       setReports(response.data);
-  //     })
-  //     .catch((error) => {
-  //       console.log(error);
-  //     });
-  // }, []);
-
-  // const overStock = reports?.over_stock; //array
-
-  // const itemQuantites = reports?.item_quantities; //array//
-
-  // //tables
-  // const quantitiesColunm = [
-  //   {
-  //     title: 'Name',
-  //     dataIndex: 'name',
-  //     key: 'name'
-  //   },
-  //   {
-  //     title: 'Quantity',
-  //     dataIndex: 'quantity',
-  //     key: 'quantity'
-  //   }
-  // ];
-  // const overSockColums = [
-  //   {
-  //     title: 'Item ID',
-  //     dataIndex: '_id',
-  //     key: '_id'
-  //   },
-  //   {
-  //     title: 'Item Name',
-  //     dataIndex: 'name',
-  //     key: 'name'
-  //   }
-  // ];
-
   return (
     <Grid container rowSpacing={4.5} columnSpacing={2.75}>
       <ReportEmail />
       <AnalyticCard />
       <Grid item md={8} sx={{ display: { sm: 'none', md: 'block', lg: 'none' } }} />
 
-      <Grid style={{ margin: '20px' }}>
-        <PaymentMethodChart />
+      <Grid container spacing={2} style={{ margin: '20px' }}>
+        <Grid item>
+          <PaymentMethodChart />
+        </Grid>
+        <Grid item>
+          <RevenueChart />
+        </Grid>
       </Grid>
 
       <Grid item xs={12} md={12} lg={12}>
