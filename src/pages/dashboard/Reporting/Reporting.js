@@ -1,13 +1,9 @@
 import { Grid, Typography } from '@mui/material';
 import OrdersTable from '../Dashboard/OrdersTable';
-// import { useState, useEffect } from 'react';
-// import axios from 'axios';
 import MainCard from 'components/MainCard';
 import AnalyticCard from '../Dashboard/AnalyticCards';
-// import { Table } from 'antd';
 import ReportEmail from './ReportEmail';
-
-// avatar style
+import PaymentMethodChart from './PaymentMethodChart';
 
 const Reporting = () => {
   // const [reports, setReports] = useState(null);
@@ -57,6 +53,10 @@ const Reporting = () => {
       <ReportEmail />
       <AnalyticCard />
       <Grid item md={8} sx={{ display: { sm: 'none', md: 'block', lg: 'none' } }} />
+
+      <Grid style={{ margin: '20px' }}>
+        <PaymentMethodChart />
+      </Grid>
 
       <Grid item xs={12} md={12} lg={12}>
         <Grid container alignItems="center" justifyContent="space-between">
