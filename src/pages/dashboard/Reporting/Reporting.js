@@ -1,12 +1,21 @@
-import { Grid, Typography } from '@mui/material';
+import { Grid, Typography, OutlinedInput, InputAdornment } from '@mui/material';
 import OrdersTable from '../Dashboard/OrdersTable';
-import MainCard from 'components/MainCard';
 import AnalyticCard from '../Dashboard/AnalyticCards';
 import ReportEmail from './ReportEmail';
 import PaymentMethodChart from './PaymentMethodChart';
 import RevenueChart from './RevenueBarChart';
+import ProductSalesSummary from './DemandLevel';
+import EarningsSummary from './EarningTable';
+import { SearchOutlined } from '@mui/icons-material';
+import { useState } from 'react';
 
 const Reporting = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const handleSearch = (event) => {
+    setSearchTerm(event.target.value);
+  };
+
   return (
     <Grid container rowSpacing={4.5} columnSpacing={2.75}>
       <ReportEmail />
@@ -21,56 +30,34 @@ const Reporting = () => {
           <RevenueChart />
         </Grid>
       </Grid>
-
-      <Grid item xs={12} md={12} lg={12}>
-        <Grid container alignItems="center" justifyContent="space-between">
-          <Grid item>
-            <Typography variant="h5">Transcations</Typography>
-          </Grid>
-          <Grid item />
+      <ProductSalesSummary />
+      <EarningsSummary />
+      <Grid container alignItems="center" justifyContent="space-between">
+        <Grid item>
+          <Typography variant="h5">Transactions</Typography>
         </Grid>
-        <MainCard sx={{ mt: 2 }} content={false}>
-          <OrdersTable />
-        </MainCard>
+        <Grid item />
+        <Grid item>
+          <OutlinedInput
+            size="small"
+            id="header-search"
+            startAdornment={
+              <InputAdornment position="start" sx={{ mr: -0.5 }}>
+                <SearchOutlined />
+              </InputAdornment>
+            }
+            aria-describedby="header-search-text"
+            inputProps={{
+              'aria-label': 'weight'
+            }}
+            placeholder="Search Transaction"
+            value={searchTerm}
+            onChange={handleSearch}
+          />
+        </Grid>
       </Grid>
 
-      {/* <Grid item xs={6} md={6} lg={6}>
-        <Grid container alignItems="center" justifyContent="space-between">
-          <Grid item>
-            <Typography variant="h5">Available Item Quantites</Typography>
-          </Grid>
-          <Grid item />
-        </Grid>
-        <MainCard sx={{ mt: 2 }} content={false}>
-          <Table
-            columns={quantitiesColunm}
-            dataSource={itemQuantites}
-            size="small"
-            pagination={{
-              pageSize: 5
-            }}
-          />
-        </MainCard>
-      </Grid> */}
-
-      {/* <Grid item xs={6} md={6} lg={6}>
-        <Grid container alignItems="center" justifyContent="space-between">
-          <Grid item>
-            <Typography variant="h5">Over Stock Items</Typography>
-          </Grid>
-          <Grid item />
-        </Grid>
-        <MainCard sx={{ mt: 2 }} content={false}>
-          <Table
-            columns={overSockColums}
-            dataSource={overStock}
-            size="small"
-            pagination={{
-              pageSize: 5
-            }}
-          />
-        </MainCard>
-      </Grid> */}
+      <OrdersTable searchTerm={searchTerm} />
     </Grid>
   );
 };
