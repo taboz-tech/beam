@@ -1,4 +1,5 @@
 import { DollarOutlined, ShoppingOutlined, BarChartOutlined, CreditCardOutlined } from '@ant-design/icons';
+import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
 
 const utilities = {
   id: 'utilities',
@@ -38,6 +39,14 @@ const utilities = {
       type: 'item',
       url: '/expenses',
       icon: CreditCardOutlined,
+      breadcrumbs: false
+    },
+    {
+      id: 'util-user',
+      title: 'User Management',
+      type: 'item',
+      url: '/users',
+      icon: ManageAccountsOutlinedIcon,
       breadcrumbs: false
     }
   ]
