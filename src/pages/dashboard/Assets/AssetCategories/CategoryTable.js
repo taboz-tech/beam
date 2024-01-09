@@ -164,8 +164,8 @@ export default function CategoryTable({ searchTerm }) {
 
           <img
             style={{
-              zIndex: 10,
-              maxWidth: 200,
+              zIndex: 5,
+              maxWidth: 100,
               display: 'block',
               margin: '0 auto'
             }}
