@@ -1,124 +1,114 @@
-import { useState } from 'react';
-import { CFormLabel } from '@coreui/react';
-import { Button, Input, Row, Col } from 'antd';
-import axios from 'axios';
-import swal from 'sweetalert2';
+import React, { useState } from 'react';
+import Swal from 'sweetalert2';
 import PropTypes from 'prop-types';
+import { Button, TextField, Grid, Typography, Paper } from '@mui/material';
+import axiosInstance from 'configs/axiosConfig';
+import * as Yup from 'yup';
 
-function AssetMantainance({ itemDetails }) {
-  const buttonStyle3 = {
-    backgroundColor: '#69A3DE',
-    border: '1px solid #69A3DE',
-    borderRadius: '50px',
-    color: '#fff',
-    variant: 'outline',
-    padding: '2px 15px',
-    margin: '5px',
-    fontWeight: 'bold',
-    cursor: 'pointer'
-  };
+function AssetMaintenance({ assetDetails }) {
+  const [assetMaintenance, setAssetMaintenance] = useState({
+    description: ''
+  });
 
-  const [Asset, setAsset] = useState({
-    Name: '',
-    Category: '',
-    Value: '',
-    PurchaseDate: '',
-    SerialNumber: '',
-    Description: ''
+  const [errors, setErrors] = useState({
+    description: ''
   });
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setAsset((prevRequest) => ({
+    setAssetMaintenance((prevRequest) => ({
       ...prevRequest,
       [name]: value
+    }));
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [name]: ''
     }));
   };
 
   const sessionSuccess = () => {
-    swal({
+    Swal.fire({
       title: 'Successful!',
-      text: 'Mantaince Updated!',
+      text: 'Maintenance Successful!',
       icon: 'success'
     });
   };
 
   const sessionError = () => {
-    swal({
+    Swal.fire({
       title: 'Error!',
-      text: 'Opps something went wrong!',
+      text: 'Oops, something went wrong!',
       icon: 'error'
     });
   };
 
-  AssetMantainance.propTypes = {
-    itemDetails: PropTypes.any
+  AssetMaintenance.propTypes = {
+    assetDetails: PropTypes.any
   };
 
-  function handleSubmit() {
-    const data = {
-      AssetID: itemDetails?._id,
-      Description: Asset.Description
-    };
-    axios
-      .post(process.env.REACT_APP_API_BASE_URL + `/assetMaintenance`, data)
-      .then((response) => {
-        console.log(response);
-        sessionSuccess();
-      })
-      .catch((error) => {
-        console.log(error);
-        sessionError();
-      });
-  }
+  const validationSchema = Yup.object().shape({
+    description: Yup.string().required('Description is required')
+  });
 
-  const containerStyle = {
+  const handleSubmit = async () => {
+    try {
+      await validationSchema.validate(assetMaintenance, { abortEarly: false });
+      const data = {
+        name: assetDetails?.name,
+        serialNumber: assetDetails?.serialNumber,
+        description: assetMaintenance.description
+      };
+      const response = await axiosInstance.post('/assetMaintenance', data);
+      if (response.status === 201) {
+        sessionSuccess();
+        setAssetMaintenance({
+          description: ''
+        });
+      }
+    } catch (error) {
+      console.log(error);
+      sessionError();
+      if (error.name === 'ValidationError') {
+        const newErrors = {};
+        error.inner.forEach((err) => {
+          newErrors[err.path] = err.message;
+        });
+        setErrors(newErrors);
+      }
+    }
+  };
+
+  const paperStyle = {
     border: '0.5px solid lightgrey',
     padding: '10px'
   };
 
   return (
-    <>
-      <div style={containerStyle}>
-        <>
-          <div style={{ backgroundColor: 'white' }}>
-            <div style={{ marginLeft: '10px' }}>
-              <h3> Maintain Asset</h3>
-
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={24}>
-                    <CFormLabel className="label-txt">Description</CFormLabel>
-                    <Input
-                      type="text"
-                      size="sm"
-                      valid={Asset.Description !== ''}
-                      name="Description"
-                      placeholder="Description"
-                      value={Asset.Description}
-                      onChange={handleChange}
-                    />
-                  </Col>
-                </Row>
-              </div>
-
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={24}>
-                    <hr />
-                    <div style={{ display: 'flex', justifyContent: 'end' }}>
-                      <Button className="sb-3" size="sm" style={buttonStyle3} onClick={handleSubmit}>
-                        Confirm
-                      </Button>{' '}
-                    </div>
-                  </Col>
-                </Row>
-              </div>
-            </div>
-          </div>
-        </>
-      </div>
-    </>
+    <Paper elevation={3} style={paperStyle}>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <Typography variant="h6">Maintain Asset</Typography>
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Description"
+            variant="outlined"
+            fullWidth
+            name="description"
+            value={assetMaintenance.description}
+            onChange={handleChange}
+            error={Boolean(errors.description)}
+            helperText={errors.description}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <Button variant="contained" color="primary" fullWidth onClick={handleSubmit}>
+            Confirm
+          </Button>
+        </Grid>
+      </Grid>
+    </Paper>
   );
 }
-export default AssetMantainance;
+
+export default AssetMaintenance;

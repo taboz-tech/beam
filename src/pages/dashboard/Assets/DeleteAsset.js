@@ -1,11 +1,12 @@
-import { useState } from 'react';
 import { CFormLabel } from '@coreui/react';
-import { Button, Input, Row, Col } from 'antd';
-import axios from 'axios';
-import swal from 'sweetalert2';
+import { Button, Row, Col } from 'antd';
+import Swal from 'sweetalert2';
 import PropTypes from 'prop-types';
+import axiosInstance from 'configs/axiosConfig';
 
-function DeleteAsset({ itemDetails }) {
+function DeleteAsset({ assetDetails, onClose }) {
+  const { name, serialNumber } = assetDetails;
+
   const buttonStyle3 = {
     backgroundColor: '#69A3DE',
     border: '1px solid #69A3DE',
@@ -18,106 +19,55 @@ function DeleteAsset({ itemDetails }) {
     cursor: 'pointer'
   };
 
-  const [transaction, setTranscaction] = useState({
-    reason: '',
-    password: ''
-  });
-
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    setTranscaction((prevRequest) => ({
-      ...prevRequest,
-      [name]: value
-    }));
-  };
-  DeleteAsset.propTypes = {
-    itemDetails: PropTypes.any
-  };
+  const assetId = assetDetails?._id;
 
   const sessionSuccess = () => {
-    swal({
+    Swal.fire({
       title: 'Successful!',
-      text: 'Asset Successfully Deleted!',
+      text: `${name} with Serial ${serialNumber} was Successfully Deleted!`,
       icon: 'success'
     });
+    onClose();
   };
 
   const sessionError = () => {
-    swal({
+    Swal.fire({
       title: 'Error!',
-      text: 'Opps something went wrong!',
+      text: 'Oops, something went wrong!',
       icon: 'error'
     });
   };
-  const code = itemDetails?._id;
-  function handleSubmit() {
-    const password = transaction.password;
-    if (password === process.env.REACT_APP_ADMIN_PASSWORD) {
-      axios
-        .delete(process.env.REACT_APP_API_BASE_URL + `/assets/${code}`, {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        })
-        .then((response) => {
-          console.log(response);
-          sessionSuccess();
-        })
-        .catch((error) => {
-          console.log(error);
-          sessionError();
-        });
-    } else {
+
+  async function handleSubmit() {
+    try {
+      await axiosInstance.delete(`/assets/${assetId}`);
+
+      sessionSuccess();
+    } catch (error) {
+      console.error(error);
       sessionError();
     }
   }
 
-  const containerStyle = {
-    border: '0.5px solid lightgrey',
-    padding: '10px'
+  DeleteAsset.propTypes = {
+    assetDetails: PropTypes.any,
+    onClose: PropTypes.func.isRequired
   };
 
   return (
     <>
-      <div style={containerStyle}>
+      <div style={{ border: '0.5px solid lightgrey', padding: '10px' }}>
         <>
-          <div style={{ backgroundColor: 'white' }}>
+          <div style={{ backgroundColor: 'white', marginLeft: '10px' }}>
             <div style={{ marginLeft: '10px' }}>
               <h3> Delete Asset</h3>
 
               <div style={{ marginBottom: '30px' }}>
                 <Row gutter={[16, 16]}>
                   <Col span={24}>
-                    <CFormLabel>Reason for deleting</CFormLabel>
-
-                    <Input
-                      type="text"
-                      size="sm"
-                      valid={transaction.code !== ''}
-                      name="code"
-                      placeholder="Item Code"
-                      value={transaction.code}
-                      onChange={handleChange}
-                    />
-                  </Col>
-                </Row>
-              </div>
-
-              {/* Password Input */}
-              <div style={{ marginBottom: '30px' }}>
-                <Row gutter={[16, 16]}>
-                  <Col span={24}>
-                    <CFormLabel>Password</CFormLabel>
-
-                    <Input
-                      type="password"
-                      size="sm"
-                      valid={transaction.password !== ''}
-                      name="password"
-                      placeholder="Enter Password"
-                      value={transaction.password}
-                      onChange={handleChange}
-                    />
+                    <CFormLabel style={{ fontSize: 'large' }}>
+                      Are you sure you want to delete <strong>{name}</strong> with Serial Number: <strong>{serialNumber}</strong>?
+                    </CFormLabel>
                   </Col>
                 </Row>
               </div>
