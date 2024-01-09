@@ -1,39 +1,62 @@
-import React, { useState } from 'react';
-import { CFormLabel } from '@coreui/react';
-import { Button, Input, Row, Col } from 'antd';
-import axios from 'axios';
-import swal from 'sweetalert2';
+import React, { useState, useEffect } from 'react';
+import { Button, TextField, Grid, Typography, Paper, MenuItem, FormControl, InputLabel, Select, InputAdornment } from '@mui/material';
+import Swal from 'sweetalert2';
+import axiosInstance from 'configs/axiosConfig';
+import * as Yup from 'yup';
 
 function AddExpense() {
-  const buttonStyle3 = {
-    backgroundColor: '#69A3DE',
-    border: '1px solid #69A3DE',
-    borderRadius: '50px',
-    color: '#fff',
-    variant: 'outline',
-    padding: '2px 15px',
-    margin: '5px',
-    fontWeight: 'bold',
-    cursor: 'pointer'
-  };
-
+  const [categories, setCategories] = useState([]);
   const [expense, setExpense] = useState({
-    Name: '',
-    Category: '',
-    Amount: '',
-    Description: ''
+    name: '',
+    category: '',
+    amount: '',
+    description: ''
+  });
+
+  const [errors, setErrors] = useState({
+    name: '',
+    category: '',
+    amount: '',
+    description: ''
+  });
+  const [selectedCategory, setSelectedCategory] = useState('');
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await axiosInstance.get('expenseCategories');
+        setCategories(response.data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  const validationSchema = Yup.object().shape({
+    name: Yup.string().required('Name is required'),
+    category: Yup.string().required('Category is required'),
+    amount: Yup.number().typeError('Amount must be a number').positive('Amount must be a positive number').required('Amount is required'),
+    description: Yup.string().required('Description is required')
   });
 
   const handleChange = (event) => {
     const { name, value } = event.target;
+    if (name === 'category') {
+      setSelectedCategory(value);
+    }
     setExpense((prevExpense) => ({
       ...prevExpense,
       [name]: value
     }));
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [name]: ''
+    }));
   };
 
   const sessionSuccess = () => {
-    swal({
+    Swal.fire({
       title: 'Successful!',
       text: 'Expense Added!',
       icon: 'success'
@@ -41,88 +64,128 @@ function AddExpense() {
   };
 
   const sessionError = () => {
-    swal({
+    Swal.fire({
       title: 'Error!',
       text: 'Oops, something went wrong!',
       icon: 'error'
     });
   };
 
-  function handleSubmit() {
-    const data = {
-      Name: expense.Name,
-      Category: expense.Category,
-      Amount: Number(expense.Amount),
-      Description: expense.Description
-    };
-    axios
-      .post(process.env.REACT_APP_API_BASE_URL + '/expenses', data)
-      .then((response) => {
-        console.log(response);
+  const handleSubmit = async () => {
+    try {
+      await validationSchema.validate(expense, { abortEarly: false });
+
+      const data = {
+        name: expense.name,
+        category: selectedCategory,
+        amount: Number(expense.amount),
+        description: expense.description
+      };
+
+      const response = await axiosInstance.post('expenses', data);
+      if (response.status === 201) {
         sessionSuccess();
-      })
-      .catch((error) => {
+
+        setExpense({
+          name: '',
+          category: '',
+          amount: '',
+          description: ''
+        });
+        setSelectedCategory('');
+      }
+    } catch (error) {
+      if (error.name === 'ValidationError') {
+        const newErrors = {};
+
+        error.inner.forEach((e) => {
+          newErrors[e.path] = e.message;
+        });
+
+        setErrors(newErrors);
+      } else {
         console.log(error);
         sessionError();
-      });
-  }
+      }
+    }
+  };
 
-  const containerStyle = {
-    border: '0.5px solid lightgrey',
-    padding: '10px'
+  const paperStyle = {
+    padding: 20,
+    width: 400,
+    margin: '20px auto'
   };
 
   return (
-    <div style={containerStyle}>
-      <div style={{ backgroundColor: 'white' }}>
-        <div style={{ marginLeft: '10px' }}>
-          <h3>Add Expense</h3>
-          <div style={{ marginBottom: '30px' }}>
-            <Row gutter={[16, 16]}>
-              <Col span={12}>
-                <CFormLabel>Expense Name</CFormLabel>
-                <Input type="text" size="sm" name="Name" placeholder="Expense Name" value={expense.Name} onChange={handleChange} />
-              </Col>
-              <Col span={12}>
-                <CFormLabel className="label-txt">Category</CFormLabel>
-                <Input type="text" size="sm" name="Category" placeholder="Category" value={expense.Category} onChange={handleChange} />
-              </Col>
-            </Row>
-          </div>
-          <div style={{ marginBottom: '30px' }}>
-            <Row gutter={[16, 16]}>
-              <Col span={12}>
-                <CFormLabel className="label-txt">Amount</CFormLabel>
-                <Input type="text" size="sm" name="Amount" placeholder="Amount" value={expense.Amount} onChange={handleChange} />
-              </Col>
-              <Col span={12}>
-                <CFormLabel className="label-txt">Description</CFormLabel>
-                <Input
-                  type="text"
-                  size="sm"
-                  name="Description"
-                  placeholder="Description"
-                  value={expense.Description}
-                  onChange={handleChange}
-                />
-              </Col>
-            </Row>
-          </div>
-          <div style={{ marginBottom: '30px' }}>
-            <Row gutter={[16, 16]}>
-              <Col span={24}>
-                <hr />
-                <div style={{ display: 'flex', justifyContent: 'end' }}>
-                  <Button className="sb-3" size="sm" style={buttonStyle3} onClick={handleSubmit}>
-                    Confirm
-                  </Button>
-                </div>
-              </Col>
-            </Row>
-          </div>
-        </div>
-      </div>
-    </div>
+    <Paper elevation={3} style={paperStyle}>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <Typography variant="h6">Add Expense</Typography>
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Expense Name"
+            variant="outlined"
+            fullWidth
+            name="name"
+            value={expense.name}
+            onChange={handleChange}
+            error={Boolean(errors.name)}
+            helperText={errors.name}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <FormControl fullWidth variant="outlined" error={Boolean(errors.category)}>
+            <InputLabel>Categories</InputLabel>
+            <Select name="category" value={selectedCategory} onChange={handleChange} label="Categories">
+              {categories.map((category) => (
+                <MenuItem key={category.name} value={category.name}>
+                  {category.name}
+                </MenuItem>
+              ))}
+            </Select>
+            {Boolean(errors.category) && (
+              <Typography variant="caption" color="error">
+                {errors.category}
+              </Typography>
+            )}
+          </FormControl>
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Amount"
+            variant="outlined"
+            fullWidth
+            typeÇ="number"
+            name="amount"
+            value={expense.amount}
+            onChange={handleChange}
+            error={Boolean(errors.amount)}
+            helperText={errors.amount}
+            InputProps={{
+              startAdornment: <InputAdornment position="start">$</InputAdornment>
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Description"
+            variant="outlined"
+            fullWidth
+            name="description"
+            value={expense.description}
+            onChange={handleChange}
+            error={Boolean(errors.description)}
+            helperText={errors.description}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <Button variant="contained" color="primary" fullWidth onClick={handleSubmit}>
+            Confirm
+          </Button>
+        </Grid>
+      </Grid>
+    </Paper>
   );
 }
 

@@ -1,17 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { Table, Button, Drawer, Space, Tooltip, Watermark } from 'antd';
+import { Table } from 'antd';
+import { Box, TableContainer } from '@mui/material';
+import { useState, useEffect } from 'react';
+import { Button, Drawer, Space, Tooltip, Watermark } from 'antd';
+import { EditOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
+import avatar1 from 'assets/images/users/logo3.jpg';
+import axiosInstance from 'configs/axiosConfig';
+import PropTypes from 'prop-types';
 import DeleteExpense from './DeleteExpense';
 import UpdateExpense from './UpdateExpense';
-import avatar1 from 'assets/images/users/logo3.jpg';
-import { Box, TableContainer } from '@mui/material';
-import axios from 'axios';
 
-export default function ExpenseTable() {
+export default function ExpenseTable({ searchTerm }) {
   const [expenses, setExpenses] = useState([]);
   useEffect(() => {
-    axios
-      .get(process.env.REACT_APP_API_BASE_URL + '/expenses')
+    axiosInstance
+      .get('/expenses')
       .then((response) => {
         setExpenses(response.data);
       })
@@ -30,36 +33,35 @@ export default function ExpenseTable() {
     setOpenDeleteDrawer(false);
   };
 
-  const [expenseDetailsUpdate, setExpenseDetailsUpdate] = useState(null);
   const [openUpdateDrawer, setOpenUpdateDrawer] = useState(false);
   const showUpdateDrawer = (record) => {
     setOpenUpdateDrawer(true);
-    setExpenseDetailsUpdate(record);
+    setExpenseDetails(record);
   };
   const closeUpdateDrawer = () => {
     setOpenUpdateDrawer(false);
   };
 
-  const columns = [
+  const expenseColumns = [
     {
-      title: 'Expense Name',
-      dataIndex: 'Name',
-      key: 'Name'
+      title: 'Name',
+      dataIndex: 'name',
+      key: 'name'
     },
     {
       title: 'Category',
-      dataIndex: 'Category',
-      key: 'Category'
+      dataIndex: 'category',
+      key: 'category'
     },
     {
       title: 'Amount',
-      dataIndex: 'Amount',
-      key: 'Amount'
+      dataIndex: 'amount',
+      key: 'amount'
     },
     {
       title: 'Description',
-      dataIndex: 'Description',
-      key: 'Description'
+      dataIndex: 'description',
+      key: 'description'
     },
     {
       title: 'Action',
@@ -70,16 +72,48 @@ export default function ExpenseTable() {
             <Tooltip title="Delete Expense" color="grey">
               <BsTrashFill size={12} color="#69a3de" style={{ cursor: 'pointer' }} onClick={() => showDeleteDrawer(record)} />
             </Tooltip>
+            <Tooltip title="Edit Expense" color="grey">
+              <EditOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showUpdateDrawer(record)} />
+            </Tooltip>
           </Space>
-          <Tooltip title="Update Expense" color="grey">
-            <Button type="primary" onClick={() => showUpdateDrawer(record)}>
-              Update
-            </Button>
-          </Tooltip>
         </div>
       )
     }
   ];
+
+  // Filter expenses based on searchTerm
+  const filteredExpenses = expenses.filter(
+    (expense) =>
+      expense.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      expense.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      expense.description.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleDeleteExpense = () => {
+    // Fetch updated expenses and set them to state
+    axiosInstance
+      .get('/expenses')
+      .then((response) => {
+        setExpenses(response.data);
+        closeDeleteDrawer();
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  const handleEditExpense = () => {
+    // Fetch updated items and set them to state
+    axiosInstance
+      .get('/expenses')
+      .then((response) => {
+        setExpenses(response.data);
+        closeUpdateDrawer();
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
 
   return (
     <Box>
@@ -88,32 +122,30 @@ export default function ExpenseTable() {
           title="Delete Expense"
           width={600}
           onClose={closeDeleteDrawer}
-          visible={openDeleteDrawer}
-          footer={
-            <div style={{ textAlign: 'right' }}>
-              <Button onClick={closeDeleteDrawer} style={{ marginRight: 8 }}>
-                Cancel
-              </Button>
-            </div>
+          open={openDeleteDrawer}
+          extra={
+            <Space>
+              <Button>Cancel</Button>
+              <Button type="primary">OK</Button>
+            </Space>
           }
         >
-          <DeleteExpense expenseDetails={expenseDetails} />
+          <DeleteExpense expenseDetails={expenseDetails} onClose={handleDeleteExpense} />
         </Drawer>
 
         <Drawer
-          title="Update Expense"
+          title="Edit Expense"
           width={600}
           onClose={closeUpdateDrawer}
-          visible={openUpdateDrawer}
-          footer={
-            <div style={{ textAlign: 'right' }}>
-              <Button onClick={closeUpdateDrawer} style={{ marginRight: 8 }}>
-                Cancel
-              </Button>
-            </div>
+          open={openUpdateDrawer}
+          extra={
+            <Space>
+              <Button>Cancel</Button>
+              <Button type="primary">OK</Button>
+            </Space>
           }
         >
-          <UpdateExpense expenseDetails={expenseDetailsUpdate} />
+          <UpdateExpense expenseDetails={expenseDetails} onClose={handleEditExpense} />
         </Drawer>
 
         <TableContainer
@@ -126,12 +158,19 @@ export default function ExpenseTable() {
             '& td, & th': { whiteSpace: 'nowrap' }
           }}
         >
-          <Table columns={columns} dataSource={expenses} />
+          <Table
+            columns={expenseColumns}
+            dataSource={filteredExpenses.map((expense) => ({ ...expense, key: expense._id }))}
+            size="small"
+            pagination={{
+              pageSize: 10
+            }}
+          />
 
           <img
             style={{
-              zIndex: 10,
-              maxWidth: 200,
+              zIndex: 5,
+              maxWidth: 100,
               display: 'block',
               margin: '0 auto'
             }}
@@ -143,3 +182,7 @@ export default function ExpenseTable() {
     </Box>
   );
 }
+
+ExpenseTable.propTypes = {
+  searchTerm: PropTypes.string.isRequired
+};

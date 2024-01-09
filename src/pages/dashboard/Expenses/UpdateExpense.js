@@ -1,44 +1,93 @@
-import React, { useState } from 'react';
-import { CFormLabel } from '@coreui/react';
-import { Button, Input, Row, Col } from 'antd';
-import axios from 'axios';
-import swal from 'sweetalert2';
+import React, { useState, useEffect } from 'react';
+import { Button, TextField, Grid, Typography, Paper, FormControl, InputLabel, MenuItem, Select, InputAdornment } from '@mui/material';
+import Swal from 'sweetalert2';
+import axiosInstance from 'configs/axiosConfig';
+import * as Yup from 'yup';
 import PropTypes from 'prop-types';
 
-function UpdateExpense({ expenseDetails }) {
-  const buttonStyle3 = {
-    backgroundColor: '#69A3DE',
-    border: '1px solid #69A3DE',
-    borderRadius: '50px',
-    color: '#fff',
-    variant: 'outline',
-    padding: '2px 15px',
-    margin: '5px',
-    fontWeight: 'bold',
-    cursor: 'pointer'
-  };
+function UpdateExpense({ expenseDetails, onClose }) {
+  const [allCategories, setAllCategories] = useState([]);
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await axiosInstance.get('assetCategories');
+        setAllCategories(response.data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchCategories();
+  }, []);
 
   const [expense, setExpense] = useState({
-    Name: '',
-    Category: '',
-    Amount: '',
-    Description: ''
+    name: expenseDetails.name,
+    category: expenseDetails.category,
+    amount: expenseDetails.amount,
+    description: expenseDetails.description || ''
   });
 
-  UpdateExpense.propTypes = {
-    expenseDetails: PropTypes.any
+  const [errors, setErrors] = useState({
+    name: '',
+    category: '',
+    amount: '',
+    description: ''
+  });
+
+  useEffect(() => {
+    // Reset errors when expenseDetails change
+    setErrors({
+      name: '',
+      category: '',
+      amount: '',
+      description: ''
+    });
+
+    // Update Expense state
+    setExpense({
+      name: expenseDetails.name,
+      category: expenseDetails.category,
+      amount: expenseDetails.amount,
+      description: expenseDetails.description || ''
+    });
+  }, [expenseDetails]);
+
+  const resetErrors = () => {
+    setErrors({
+      name: '',
+      category: '',
+      amount: '',
+      description: ''
+    });
   };
+
+  const validationSchema = Yup.object().shape({
+    name: Yup.string().required('Name is required'),
+    category: Yup.string().required('Category is required'),
+    amount: Yup.number().typeError('Amount must be a number').positive('Amount must be a positive number').required('Amount is required'),
+    description: Yup.string().required('Description is required')
+  });
 
   const handleChange = (event) => {
     const { name, value } = event.target;
-    setExpense((prevExpense) => ({
-      ...prevExpense,
+    setExpense((prevRequest) => ({
+      ...prevRequest,
       [name]: value
+    }));
+    resetErrors();
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [name]: ''
     }));
   };
 
+  UpdateExpense.propTypes = {
+    expenseDetails: PropTypes.object,
+    onClose: PropTypes.func.isRequired
+  };
+
   const sessionSuccess = () => {
-    swal({
+    Swal.fire({
       title: 'Successful!',
       text: 'Expense Updated!',
       icon: 'success'
@@ -46,118 +95,120 @@ function UpdateExpense({ expenseDetails }) {
   };
 
   const sessionError = () => {
-    swal({
+    Swal.fire({
       title: 'Error!',
       text: 'Oops, something went wrong!',
       icon: 'error'
     });
   };
 
-  function handleSubmit() {
-    const code = expenseDetails?._id;
-    const data = {
-      Name: expense.Name,
-      Category: expense.Category,
-      Amount: Number(expense.Amount),
-      Description: expense.Description
-    };
-    axios
-      .put(process.env.REACT_APP_API_BASE_URL + `/expenses/${code}`, data)
-      .then((response) => {
-        console.log(response);
+  const handleSubmit = async () => {
+    try {
+      await validationSchema.validate(expense, { abortEarly: false });
+
+      const data = {
+        name: expense.name,
+        amount: Number(expense?.amount),
+        category: expense.category,
+        description: expense.description
+      };
+
+      const response = await axiosInstance.put(`expenses/${expenseDetails._id}`, data);
+      if (response.status === 200) {
         sessionSuccess();
-      })
-      .catch((error) => {
+        onClose();
+      }
+    } catch (error) {
+      if (error.name === 'ValidationError') {
+        const newErrors = {};
+
+        error.inner.forEach((e) => {
+          newErrors[e.path] = e.message;
+        });
+
+        setErrors(newErrors);
+      } else {
         console.log(error);
         sessionError();
-      });
-  }
+      }
+    }
+  };
 
-  const containerStyle = {
-    border: '0.5px solid lightgrey',
-    padding: '10px'
+  const paperStyle = {
+    padding: 20,
+    width: 400,
+    margin: '20px auto'
   };
 
   return (
-    <div style={containerStyle}>
-      <div style={{ backgroundColor: 'white' }}>
-        <div style={{ marginLeft: '10px' }}>
-          <h3>Update Expense</h3>
-
-          <div style={{ marginBottom: '30px' }}>
-            <Row gutter={[16, 16]}>
-              <Col span={12}>
-                <CFormLabel>Expense Name</CFormLabel>
-                <Input
-                  type="text"
-                  size="sm"
-                  valid={expense.Name !== ''}
-                  name="Name"
-                  placeholder="Expense Name"
-                  value={expense.Name}
-                  onChange={handleChange}
-                />
-              </Col>
-
-              <Col span={12}>
-                <CFormLabel className="label-txt">Category</CFormLabel>
-                <Input
-                  type="text"
-                  size="sm"
-                  valid={expense.Category !== ''}
-                  name="Category"
-                  placeholder="Category"
-                  value={expense.Category}
-                  onChange={handleChange}
-                />
-              </Col>
-            </Row>
-          </div>
-
-          <div style={{ marginBottom: '30px' }}>
-            <Row gutter={[16, 16]}>
-              <Col span={12}>
-                <CFormLabel className="label-txt">Amount</CFormLabel>
-                <Input
-                  type="text"
-                  size="sm"
-                  valid={expense.Amount !== ''}
-                  name="Amount"
-                  placeholder="Amount"
-                  value={expense.Amount}
-                  onChange={handleChange}
-                />
-              </Col>
-              <Col span={12}>
-                <CFormLabel className="label-txt">Description</CFormLabel>
-                <Input
-                  type="text"
-                  size="sm"
-                  valid={expense.Description !== ''}
-                  name="Description"
-                  placeholder="Description"
-                  value={expense.Description}
-                  onChange={handleChange}
-                />
-              </Col>
-            </Row>
-          </div>
-
-          <div style={{ marginBottom: '30px' }}>
-            <Row gutter={[16, 16]}>
-              <Col span={24}>
-                <hr />
-                <div style={{ display: 'flex', justifyContent: 'end' }}>
-                  <Button className="sb-3" size="sm" style={buttonStyle3} onClick={handleSubmit}>
-                    Confirm
-                  </Button>
-                </div>
-              </Col>
-            </Row>
-          </div>
-        </div>
-      </div>
-    </div>
+    <Paper elevation={3} style={paperStyle}>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <Typography variant="h6">Edit Expense</Typography>
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Name"
+            variant="outlined"
+            fullWidth
+            name="name"
+            value={expense.name}
+            onChange={handleChange}
+            error={Boolean(errors.name)}
+            helperText={errors.name}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Amount"
+            variant="outlined"
+            fullWidth
+            name="amount"
+            value={expense.amount}
+            onChange={handleChange}
+            error={Boolean(errors.amount)}
+            helperText={errors.amount}
+            InputProps={{
+              startAdornment: <InputAdornment position="start">$</InputAdornment>
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <FormControl fullWidth variant="outlined" error={Boolean(errors.category)}>
+            <InputLabel>Category</InputLabel>
+            <Select name="category" value={String(expense.category || '')} onChange={handleChange} label="Category">
+              {allCategories.map((category) => (
+                <MenuItem key={category.name} value={category.name}>
+                  {category.name}
+                </MenuItem>
+              ))}
+            </Select>
+            {Boolean(errors.category) && (
+              <Typography variant="caption" color="error">
+                {errors.category}
+              </Typography>
+            )}
+          </FormControl>
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Description"
+            variant="outlined"
+            fullWidth
+            name="description"
+            value={expense.description}
+            onChange={handleChange}
+            error={Boolean(errors.description)}
+            helperText={errors.description}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <Button variant="contained" color="primary" fullWidth onClick={handleSubmit}>
+            Confirm
+          </Button>
+        </Grid>
+      </Grid>
+    </Paper>
   );
 }
 
