@@ -4,13 +4,14 @@ import MainLayout from 'layout/MainLayout';
 import AddTransaction from 'pages/dashboard/Transactions/AddTransaction';
 import ItemsPage from 'pages/dashboard/Items/ItemsPage';
 import AssetPage from 'pages/dashboard/Assets/AssetPage';
-import MaintenancePage from 'pages/dashboard/Maintenance/MaintenancePage';
+import MaintenancePage from 'pages/dashboard/Assets/Maintenance/MaintenancePage';
 import ExpensePage from 'pages/dashboard/Expenses/ExpensePage';
 import ProtectedRoute from './ProtectedRoute';
 import Reporting from 'pages/dashboard/Reporting/Reporting';
-import CategoryPage from 'pages/dashboard/Assets/CategoryPage';
+import CategoryPage from 'pages/dashboard/Assets/AssetCategories/CategoryPage';
 import ProfileSettingsPage from 'pages/dashboard/Profile/ProfileSettingsPage';
 import UserPage from 'pages/dashboard/Users/UsersPage';
+import ExpenseCategoryPage from 'pages/dashboard/Expenses/ExpenceCategories/ExpenseCategoryPage';
 
 const DashboardDefault = Loadable(lazy(() => import('pages/dashboard/Dashboard')));
 
@@ -81,6 +82,11 @@ const MainRoutes = {
       path: 'users',
       element: <ProtectedRoute />,
       children: [{ element: <UserPage />, path: '' }]
+    },
+    {
+      path: 'expense/categories',
+      element: <ProtectedRoute />,
+      children: [{ element: <ExpenseCategoryPage />, path: '' }]
     }
   ]
 };
