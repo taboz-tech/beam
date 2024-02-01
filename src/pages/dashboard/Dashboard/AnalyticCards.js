@@ -23,7 +23,7 @@ const AnalyticCard = () => {
   const todayItemsSold = todaySales.itemsSold || 0;
   const todayMoneySold = todaySales.moneySold || 0;
   const startingStock = totalItemsInStock + todayItemsSold;
-  const stockPercentage = ((todayItemsSold / startingStock) * 100).toFixed(2);
+  const stockPercentage = !isNaN(todayItemsSold) && !isNaN(startingStock) && startingStock !== 0 ? ((todayItemsSold / startingStock) * 100).toFixed(2) : 0;
   const stockTurnover = `Turnover ${stockPercentage}%`;
 
   const yesterdaySales = dashboardStats?.yesterdaySales || {};
@@ -34,7 +34,7 @@ const AnalyticCard = () => {
   const isLossItems = yesterdayStockPercentage > stockPercentage;
 
   const lowStockItems = dashboardStats?.lowStockItems || 0;
-  const lowStockItemsPercentage = ((lowStockItems / totalItemsInStock) * 100).toFixed(2);
+  const lowStockItemsPercentage = !isNaN(lowStockItems) && !isNaN(totalItemsInStock) && totalItemsInStock !== 0 ? ((lowStockItems / totalItemsInStock) * 100).toFixed(2) : 0;
   const lowStockPercentage = `Percentage ${lowStockItemsPercentage}%`;
   const isLossLowStock = !(lowStockItems === 0);
 
