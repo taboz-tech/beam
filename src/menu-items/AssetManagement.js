@@ -14,12 +14,13 @@ const AssetManagement = {
       breadcrumbs: false
     },
     {
-      id: 'util-categories',
+      id: 'util-assetCategories',
       title: 'Categories',
       type: 'item',
       url: '/categories',
       icon: AppstoreAddOutlined,
-      breadcrumbs: false
+      breadcrumbs: false,
+      roles: ['admin']
     },
     {
       id: 'util-maintenance',
