@@ -14,12 +14,13 @@ const ExpenseManagement = {
       breadcrumbs: false
     },
     {
-      id: 'util-categories',
+      id: 'util-expenseCategories',
       title: 'Categories',
       type: 'item',
       url: '/expense/categories',
       icon: AppstoreAddOutlined,
-      breadcrumbs: false
+      breadcrumbs: false,
+      roles: ['admin']
     }
   ]
 };
