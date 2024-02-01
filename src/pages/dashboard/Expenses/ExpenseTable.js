@@ -9,8 +9,10 @@ import axiosInstance from 'configs/axiosConfig';
 import PropTypes from 'prop-types';
 import DeleteExpense from './DeleteExpense';
 import UpdateExpense from './UpdateExpense';
+import { useSelector } from 'react-redux';
 
 export default function ExpenseTable({ searchTerm }) {
+  const roles = useSelector((state) => state.auth.role);
   const [expenses, setExpenses] = useState([]);
   useEffect(() => {
     axiosInstance
@@ -42,6 +44,8 @@ export default function ExpenseTable({ searchTerm }) {
     setOpenUpdateDrawer(false);
   };
 
+  const isAdmin = roles.includes('admin');
+
   const expenseColumns = [
     {
       title: 'Name',
@@ -69,9 +73,11 @@ export default function ExpenseTable({ searchTerm }) {
       render: (record) => (
         <div style={{ display: 'flex', gap: '10px' }}>
           <Space size="middle">
-            <Tooltip title="Delete Expense" color="grey">
-              <BsTrashFill size={12} color="#69a3de" style={{ cursor: 'pointer' }} onClick={() => showDeleteDrawer(record)} />
-            </Tooltip>
+            {isAdmin && (
+              <Tooltip title="Delete Expense" color="grey">
+                <BsTrashFill size={12} color="#69a3de" style={{ cursor: 'pointer' }} onClick={() => showDeleteDrawer(record)} />
+              </Tooltip>
+            )}
             <Tooltip title="Edit Expense" color="grey">
               <EditOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showUpdateDrawer(record)} />
             </Tooltip>

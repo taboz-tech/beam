@@ -8,10 +8,12 @@ import { DatePicker } from 'antd';
 import dayjs from 'dayjs';
 import 'dayjs/locale/en';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
+import { useSelector } from 'react-redux';
 
 dayjs.extend(customParseFormat);
 
 function EditAsset({ assetDetails, onClose }) {
+  const roles = useSelector((state) => state.auth.role);
   const [allCategories, setAllCategories] = useState([]);
   useEffect(() => {
     const fetchCategories = async () => {
@@ -163,6 +165,7 @@ function EditAsset({ assetDetails, onClose }) {
     width: 400,
     margin: '20px auto'
   };
+  const isAdmin = roles.includes('admin');
 
   return (
     <Paper elevation={3} style={paperStyle}>
@@ -210,6 +213,7 @@ function EditAsset({ assetDetails, onClose }) {
             onChange={handleChange}
             error={Boolean(errors.value)}
             helperText={errors.value}
+            disabled={!isAdmin}
           />
         </Grid>
         <Grid item xs={12}>

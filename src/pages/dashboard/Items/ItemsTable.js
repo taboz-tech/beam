@@ -10,8 +10,10 @@ import UpdateStock from './UpdateStock';
 import axiosInstance from 'configs/axiosConfig';
 import PropTypes from 'prop-types';
 import EditItemForm from './EditItem';
+import { useSelector } from 'react-redux';
 
 export default function OrderTable({ searchTerm }) {
+  const roles = useSelector((state) => state.auth.role);
   const [items, setItems] = useState([]);
   useEffect(() => {
     axiosInstance
@@ -58,6 +60,7 @@ export default function OrderTable({ searchTerm }) {
   const onCloseEdit = () => {
     setOpenEdit(false);
   };
+  const isAdmin = roles.includes('admin');
 
   const itemColumn = [
     {
@@ -102,17 +105,19 @@ export default function OrderTable({ searchTerm }) {
       key: 'action',
       render: (record) => (
         <div style={{ display: 'flex', gap: '10px' }}>
-          <Space size="middle">
-            <Tooltip title="Delete Item" color="grey">
-              <BsTrashFill size={12} color="blue" style={{ cursor: 'pointer' }} onClick={() => showDrawer(record)} />
-            </Tooltip>
-            <Tooltip title="Add Stock" color="grey">
-              <PlusOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showDrawer1(record)} />
-            </Tooltip>
-            <Tooltip title="Edit Item" color="grey">
-              <EditOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showEditDrawer(record)} />
-            </Tooltip>
-          </Space>
+          {isAdmin && (
+            <Space size="middle">
+              <Tooltip title="Delete Item" color="grey">
+                <BsTrashFill size={12} color="blue" style={{ cursor: 'pointer' }} onClick={() => showDrawer(record)} />
+              </Tooltip>
+              <Tooltip title="Add Stock" color="grey">
+                <PlusOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showDrawer1(record)} />
+              </Tooltip>
+            </Space>
+          )}
+          <Tooltip title="Edit Item" color="grey">
+            <EditOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showEditDrawer(record)} />
+          </Tooltip>
         </div>
       )
     }

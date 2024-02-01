@@ -4,8 +4,10 @@ import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
 import * as Yup from 'yup';
 import PropTypes from 'prop-types';
+import { useSelector } from 'react-redux';
 
 const EditItemForm = ({ itemDetails, onClose }) => {
+  const roles = useSelector((state) => state.auth.role);
   const [item, setItem] = useState({
     code: itemDetails.code,
     name: itemDetails.name,
@@ -141,6 +143,7 @@ const EditItemForm = ({ itemDetails, onClose }) => {
     width: 400,
     margin: '20px auto'
   };
+  const isAdmin = roles.includes('admin');
 
   return (
     <Paper elevation={3} style={paperStyle}>
@@ -195,6 +198,7 @@ const EditItemForm = ({ itemDetails, onClose }) => {
             onChange={handleChange}
             error={Boolean(errors.quantity)}
             helperText={errors.quantity}
+            disabled={!isAdmin}
           />
         </Grid>
         <Grid item xs={6}>
@@ -208,6 +212,7 @@ const EditItemForm = ({ itemDetails, onClose }) => {
             onChange={handleChange}
             error={Boolean(errors.unitPrice)}
             helperText={errors.unitPrice}
+            disabled={!isAdmin}
           />
         </Grid>
         <Grid item xs={6}>
@@ -221,6 +226,7 @@ const EditItemForm = ({ itemDetails, onClose }) => {
             onChange={handleChange}
             error={Boolean(errors.cost)}
             helperText={errors.cost}
+            disabled={!isAdmin}
           />
         </Grid>
         <Grid item xs={12}>

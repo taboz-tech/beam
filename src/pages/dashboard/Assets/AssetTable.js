@@ -12,8 +12,10 @@ import axiosInstance from 'configs/axiosConfig';
 import PropTypes from 'prop-types';
 import dayjs from 'dayjs';
 import 'dayjs/locale/en';
+import { useSelector } from 'react-redux';
 
 export default function AssetTable({ searchTerm }) {
+  const roles = useSelector((state) => state.auth.role);
   const [asset, setAsset] = useState([]);
   const [selectedRecord, setSelectedRecord] = useState(null);
   useEffect(() => {
@@ -58,6 +60,7 @@ export default function AssetTable({ searchTerm }) {
   const onCloseMaintanance = () => {
     setOpenMaintanance(false);
   };
+  const isAdmin = roles.includes('admin');
 
   const assetsColumn = [
     {
@@ -98,11 +101,13 @@ export default function AssetTable({ searchTerm }) {
       key: 'action',
       render: (record) => (
         <div style={{ display: 'flex', gap: '10px' }}>
+          {isAdmin && (
           <Space size="middle">
             <Tooltip title="Delete Asset" color="grey">
               <BsTrashFill size={12} color="#69a3de" style={{ cursor: 'pointer' }} onClick={() => showDrawer(record)} />
             </Tooltip>
           </Space>
+          )}
 
           <Tooltip title="Update Information" color="grey">
             <EditOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showUpdateDrawer(record)} />
