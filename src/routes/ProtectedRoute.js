@@ -1,18 +1,20 @@
 import React, { useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Loader from '../components/Loader';
 
-const ProtectedRoute = () => {
+const ProtectedRoute = ({ roles}) => {
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const userRoles = useSelector((state) => state.auth.role);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!isAuthenticated) {
       navigate('/login', { replace: true });
+    } else if (roles && roles.length > 0 && !roles.some((role) => userRoles.includes(role))) {
+      navigate('/unauthorized', { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, userRoles, navigate, roles]);
 
   return isAuthenticated ? <Outlet /> : <Loader />;
 };

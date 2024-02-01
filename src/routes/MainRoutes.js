@@ -60,7 +60,7 @@ const MainRoutes = {
     },
     {
       path: 'categories',
-      element: <ProtectedRoute />,
+      element: <ProtectedRoute roles={['admin']} />,
       children: [{ element: <CategoryPage />, path: '' }]
     },
     {
@@ -80,12 +80,12 @@ const MainRoutes = {
     },
     {
       path: 'users',
-      element: <ProtectedRoute />,
+      element: <ProtectedRoute roles={['admin']} />,
       children: [{ element: <UserPage />, path: '' }]
     },
     {
       path: 'expense/categories',
-      element: <ProtectedRoute />,
+      element: <ProtectedRoute roles={['admin']} />,
       children: [{ element: <ExpenseCategoryPage />, path: '' }]
     }
   ]
