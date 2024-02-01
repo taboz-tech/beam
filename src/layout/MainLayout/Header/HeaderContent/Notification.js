@@ -90,7 +90,7 @@ const Notification = () => {
   }, []);
 
   // Get the expiration time from the token
-  const expirationTime = getSessionExpiration(username);
+  const expirationTime = username ? getSessionExpiration(username) : null;
 
   // Convert UTC time to CAT
   const catTime = convertToCAT(expirationTime);
