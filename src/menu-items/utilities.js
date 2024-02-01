@@ -38,7 +38,8 @@ const utilities = {
       type: 'item',
       url: '/users',
       icon: ManageAccountsOutlinedIcon,
-      breadcrumbs: false
+      breadcrumbs: false,
+      roles: ['admin']
     }
   ]
 };
