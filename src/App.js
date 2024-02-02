@@ -1,11 +1,14 @@
 import Routes from 'routes';
 import ThemeCustomization from 'themes';
 import ScrollTop from 'components/ScrollTop';
+import TokenRefreshProvider from 'configs/tokenRefreshing';
 
 const App = () => (
   <ThemeCustomization>
     <ScrollTop>
-      <Routes />
+      <TokenRefreshProvider>
+        <Routes />
+      </TokenRefreshProvider>
     </ScrollTop>
   </ThemeCustomization>
 );
