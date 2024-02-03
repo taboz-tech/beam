@@ -12,7 +12,8 @@ function AddUser() {
     password: '',
     mobile: '',
     gender: '',
-    roles: ''
+    roles: '',
+    address: ''
   });
 
   const [errors, setErrors] = useState({
@@ -22,7 +23,8 @@ function AddUser() {
     password: '',
     mobile: '',
     gender: '',
-    roles: ''
+    roles: '',
+    address: ''
   });
 
   const validationSchema = Yup.object().shape({
@@ -32,7 +34,8 @@ function AddUser() {
     password: Yup.string().required('Password is required'),
     mobile: Yup.string().required('Mobile is required'),
     gender: Yup.string().required('Gender is required'),
-    roles: Yup.string().required('Roles are required')
+    roles: Yup.string().required('Roles are required'),
+    address: Yup.string().required('Adress is require')
   });
 
   const handleChange = (event) => {
@@ -74,7 +77,8 @@ function AddUser() {
         password: user.password,
         mobile: user.mobile,
         gender: user.gender,
-        roles: user.roles
+        roles: user.roles,
+        address: user.address
       };
 
       const response = await axiosInstance.post('users', data);
@@ -88,7 +92,8 @@ function AddUser() {
           password: '',
           mobile: '',
           gender: '',
-          roles: ''
+          roles: '',
+          address: ''
         });
       }
     } catch (error) {
@@ -126,7 +131,7 @@ function AddUser() {
         <Grid item xs={12}>
           <Typography variant="h6">Add User</Typography>
         </Grid>
-        <Grid item xs={6}>
+        <Grid item xs={12} sm={6}>
           <TextField
             label="Name"
             variant="outlined"
@@ -138,7 +143,7 @@ function AddUser() {
             helperText={errors.firstname}
           />
         </Grid>
-        <Grid item xs={6}>
+        <Grid item xs={12} sm={6}>
           <TextField
             label="Surname"
             variant="outlined"
@@ -150,7 +155,7 @@ function AddUser() {
             helperText={errors.lastname}
           />
         </Grid>
-        <Grid item xs={6}>
+        <Grid item xs={12} sm={6}>
           <TextField
             label="Email"
             variant="outlined"
@@ -162,7 +167,7 @@ function AddUser() {
             helperText={errors.email}
           />
         </Grid>
-        <Grid item xs={6}>
+        <Grid item xs={12} sm={6}>
           <TextField
             label="Password"
             variant="outlined"
@@ -175,7 +180,7 @@ function AddUser() {
             helperText={errors.password}
           />
         </Grid>
-        <Grid item xs={6}>
+        <Grid item xs={12} sm={6}>
           <FormControl fullWidth variant="outlined">
             <InputLabel>Gender</InputLabel>
             <Select
@@ -192,7 +197,7 @@ function AddUser() {
             </Select>
           </FormControl>
         </Grid>
-        <Grid item xs={6}>
+        <Grid item xs={12} sm={6}>
           <TextField
             label="Mobile"
             variant="outlined"
@@ -205,7 +210,20 @@ function AddUser() {
             helperText={errors.mobile}
           />
         </Grid>
-        <Grid item xs={6}>
+        <Grid item xs={12} sm={6}>
+          <TextField
+            label="Address"
+            variant="outlined"
+            fullWidth
+            name="address"
+            type="text"
+            value={user.address}
+            onChange={handleChange}
+            error={Boolean(errors.address)}
+            helperText={errors.address}
+          />
+        </Grid>
+        <Grid item xs={12} sm={6}>
           <FormControl fullWidth variant="outlined">
             <InputLabel>Roles</InputLabel>
             <Select
