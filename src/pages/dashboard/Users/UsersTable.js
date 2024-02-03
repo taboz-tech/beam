@@ -6,7 +6,7 @@ import { EditOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import DeleteUser from './DeleteUser';
 import EditUserForm from './EditUser';
-import avatar1 from 'assets/images/users/logo3.jpg';
+import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
 import axiosInstance from 'configs/axiosConfig';
 import PropTypes from 'prop-types';
 import moment from 'moment';
@@ -227,7 +227,7 @@ export default function UserTable({ searchTerm }) {
               margin: '0 auto'
             }}
             src={avatar1}
-            alt="Inventory System"
+            alt="hotCourier"
           />
         </TableContainer>
       </Watermark>
