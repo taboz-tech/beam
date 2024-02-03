@@ -1,37 +1,21 @@
-import { DollarOutlined, ShoppingOutlined, BarChartOutlined } from '@ant-design/icons';
 import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
+import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 
 const utilities = {
   id: 'utilities',
   title: 'Tools',
   type: 'group',
   children: [
+
     {
-      id: 'util-typography',
-      title: 'Transaction',
+      id: 'util-packages',
+      title: 'Packages',
       type: 'item',
-      url: '/transactions',
-      icon: DollarOutlined,
+      url: '/packages',
+      icon: LocalShippingIcon,
       breadcrumbs: false
     },
 
-    {
-      id: 'util-items',
-      title: 'Items',
-      type: 'item',
-      url: '/items',
-      icon: ShoppingOutlined,
-      breadcrumbs: false
-    },
-
-    {
-      id: 'util-transaction',
-      title: 'Reporting',
-      type: 'item',
-      url: '/reporting',
-      icon: BarChartOutlined,
-      breadcrumbs: false
-    },
     {
       id: 'util-user',
       title: 'User Management',
