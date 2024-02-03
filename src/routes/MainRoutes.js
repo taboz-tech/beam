@@ -5,6 +5,7 @@ import PackagesPage from 'pages/dashboard/Packages/PackagesPage';
 import ProtectedRoute from './ProtectedRoute';
 import ProfileSettingsPage from 'pages/dashboard/Profile/ProfileSettingsPage';
 import UserPage from 'pages/dashboard/Users/UsersPage';
+import ActivityLogPage from 'pages/dashboard/ActivityLog/ActivityLogPage';
 
 const DashboardDefault = Loadable(lazy(() => import('pages/dashboard/Dashboard')));
 
@@ -35,6 +36,11 @@ const MainRoutes = {
       children: [{ element: <PackagesPage />, path: '' }]
     },
     {
+      path: 'logs',
+      element: <ProtectedRoute />,
+      children: [{ element: <ActivityLogPage />, path: '' }]
+    },
+    {
       path: 'profile',
       element: <ProtectedRoute />,
       children: [{ element: <ProfileSettingsPage />, path: '' }]
@@ -43,7 +49,7 @@ const MainRoutes = {
       path: 'users',
       element: <ProtectedRoute roles={['admin']} />,
       children: [{ element: <UserPage />, path: '' }]
-    },
+    }
   ]
 };
 

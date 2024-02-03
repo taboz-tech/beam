@@ -1,12 +1,12 @@
 import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import { HistoryOutlined } from '@mui/icons-material';
 
 const utilities = {
   id: 'utilities',
   title: 'Tools',
   type: 'group',
   children: [
-
     {
       id: 'util-packages',
       title: 'Packages',
@@ -24,6 +24,14 @@ const utilities = {
       icon: ManageAccountsOutlinedIcon,
       breadcrumbs: false,
       roles: ['admin']
+    },
+    {
+      id: 'util-log',
+      title: 'Activity Log',
+      type: 'item',
+      url: '/logs',
+      icon: HistoryOutlined,
+      breadcrumbs: false
     }
   ]
 };
