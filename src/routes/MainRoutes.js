@@ -6,6 +6,7 @@ import ProtectedRoute from './ProtectedRoute';
 import ProfileSettingsPage from 'pages/dashboard/Profile/ProfileSettingsPage';
 import UserPage from 'pages/dashboard/Users/UsersPage';
 import ActivityLogPage from 'pages/dashboard/ActivityLog/ActivityLogPage';
+import AssignmentsPage from 'pages/dashboard/Assignment/AssignmentPage';
 
 const DashboardDefault = Loadable(lazy(() => import('pages/dashboard/Dashboard')));
 
@@ -49,6 +50,11 @@ const MainRoutes = {
       path: 'users',
       element: <ProtectedRoute roles={['admin']} />,
       children: [{ element: <UserPage />, path: '' }]
+    },
+    {
+      path: 'assignments',
+      element: <ProtectedRoute />,
+      children: [{ element: <AssignmentsPage />, path: '' }]
     }
   ]
 };
