@@ -7,7 +7,7 @@ import axiosInstance from 'configs/axiosConfig';
 import * as Yup from 'yup';
 import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
 
-function PackageAssignment({ packageDetails }) {
+function PackageAssignment({ packageDetails, onClose }) {
   const [packageAssignment, setPackageAssignment] = useState({
     additionalDetails: '',
     assignedTo: null
@@ -49,6 +49,7 @@ function PackageAssignment({ packageDetails }) {
       text: 'Package Assignment Successful!',
       icon: 'success'
     });
+    onClose();
   };
 
   const sessionError = () => {
@@ -60,7 +61,8 @@ function PackageAssignment({ packageDetails }) {
   };
 
   PackageAssignment.propTypes = {
-    packageDetails: PropTypes.any
+    packageDetails: PropTypes.any,
+    onClose: PropTypes.func.isRequired
   };
 
   const validationSchema = Yup.object().shape({
@@ -74,13 +76,14 @@ function PackageAssignment({ packageDetails }) {
   const handleSubmit = async () => {
     try {
       await validationSchema.validate(packageAssignment, { abortEarly: false });
-      const { firstname, lastname } = packageAssignment.assignedTo;
+      const { firstname, lastname, _id } = packageAssignment.assignedTo;
       const data = {
         packageId: packageDetails?._id,
         additionalDetails: packageAssignment.additionalDetails,
-        assignedTo: `${firstname} ${lastname}`
+        assignedTo: _id,
+        assignedToFullName: `${firstname} ${lastname}`
       };
-      const response = await axiosInstance.post('/packageAssignment', data);
+      const response = await axiosInstance.post('/assignment', data);
       if (response.status === 201) {
         sessionSuccess();
         setPackageAssignment({
