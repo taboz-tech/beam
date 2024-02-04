@@ -60,11 +60,6 @@ function PackageAssignment({ packageDetails, onClose }) {
     });
   };
 
-  PackageAssignment.propTypes = {
-    packageDetails: PropTypes.any,
-    onClose: PropTypes.func.isRequired
-  };
-
   const validationSchema = Yup.object().shape({
     assignedTo: Yup.object().shape({
       _id: Yup.string().required('Assigned User is required'),
@@ -180,5 +175,10 @@ function PackageAssignment({ packageDetails, onClose }) {
     </>
   );
 }
+
+PackageAssignment.propTypes = {
+  packageDetails: PropTypes.any,
+  onClose: PropTypes.func.isRequired
+};
 
 export default PackageAssignment;
