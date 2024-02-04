@@ -8,24 +8,36 @@ import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
 import axiosInstance from 'configs/axiosConfig';
 import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
-// import VisibilitySharp from '@mui/icons-material/VisibilitySharp';
 import moment from 'moment';
 import DeleteAssignment from './DeleteAssignment';
 import EditAssignmentForm from './EditAssignment';
 
 export default function AssignmentTable({ searchTerm }) {
   const roles = useSelector((state) => state.auth.role);
+  const userId = useSelector((state) => state.auth.userId);
   const [assignments, setAssignments] = useState([]);
+
   useEffect(() => {
     axiosInstance
       .get('/assignment')
       .then((response) => {
-        setAssignments(response.data);
+        // Filter assignments based on user role
+        let fetchedAssignments;
+        if (roles.includes('admin')) {
+          fetchedAssignments = response.data;
+        } else {
+          fetchedAssignments = response.data.filter((assignment) => assignment.assignedTo._id === userId);
+        }
+
+        // Sort assignments by createdAt in descending order
+        const sortedAssignments = fetchedAssignments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        setAssignments(sortedAssignments);
       })
       .catch((error) => {
         console.log(error);
       });
-  }, []);
+  }, [roles, userId]);
+
   const [assignmentDetails, setAssignmentDetails] = useState(null);
   const [open, setOpen] = useState(false);
 
