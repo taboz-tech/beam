@@ -2,7 +2,7 @@ import { Table } from 'antd';
 import { Box, TableContainer } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { Button, Drawer, Space, Tooltip, Watermark } from 'antd';
-import {  EditOutlined } from '@ant-design/icons';
+import { EditOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import DeletePackage from './DeletePackage';
 import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
@@ -12,7 +12,8 @@ import PropTypes from 'prop-types';
 import EditPackageForm from './EditPackage';
 import { useSelector } from 'react-redux';
 import VisibilitySharp from '@mui/icons-material/VisibilitySharp';
-
+import { AssignmentIndOutlined } from '@mui/icons-material';
+import PackageAssignment from './PackageAssignment';
 
 export default function PackageTable({ searchTerm }) {
   const roles = useSelector((state) => state.auth.role);
@@ -59,6 +60,17 @@ export default function PackageTable({ searchTerm }) {
 
   const onCloseEdit = () => {
     setOpenEdit(false);
+  };
+
+  const [openAssignment, setOpenAssignment] = useState(false);
+
+  const showAssignmentDrawer = (record) => {
+    setOpenAssignment(true);
+    setPackageDetails(record);
+  };
+
+  const onCloseAssignment = () => {
+    setOpenAssignment(false);
   };
   const isAdmin = roles.includes('admin');
 
@@ -128,11 +140,14 @@ export default function PackageTable({ searchTerm }) {
         <div style={{ display: 'flex', gap: '10px' }}>
           {isAdmin && (
             <Space size="middle">
-              <Tooltip title="Delete Package" color="grey">
-                <BsTrashFill size={12} color="blue" style={{ cursor: 'pointer' }} onClick={() => showDrawer(record)} />
+              <Tooltip title="Assign Delivery Person" color="grey">
+                <AssignmentIndOutlined style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showAssignmentDrawer(record)} />
               </Tooltip>
               <Tooltip title="Package Details" color="grey">
                 <VisibilitySharp style={{ color: 'blue', cursor: 'pointer' }} onClick={() => showDetailsDrawer(record)} />
+              </Tooltip>
+              <Tooltip title="Delete Package" color="grey">
+                <BsTrashFill size={12} color="blue" style={{ cursor: 'pointer' }} onClick={() => showDrawer(record)} />
               </Tooltip>
             </Space>
           )}
@@ -194,6 +209,19 @@ export default function PackageTable({ searchTerm }) {
       });
   };
 
+  const handlePackageAssignment = () => {
+    // Fetch updated packages and set them to state
+    axiosInstance
+      .get('/packages')
+      .then((response) => {
+        setPackages(response.data);
+        onCloseAssignment();
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
   return (
     <Box>
       <Watermark>
@@ -240,6 +268,21 @@ export default function PackageTable({ searchTerm }) {
           }
         >
           <EditPackageForm packageDetails={packageDetails} onClose={handleEditPackage} />
+        </Drawer>
+
+        <Drawer
+          title="Package Assignment"
+          width={600}
+          onClose={onCloseAssignment}
+          open={openAssignment}
+          extra={
+            <Space>
+              <Button>Cancel</Button>
+              <Button type="primary">OK</Button>
+            </Space>
+          }
+        >
+          <PackageAssignment packageDetails={packageDetails} onClose={handlePackageAssignment} />
         </Drawer>
 
         <TableContainer
