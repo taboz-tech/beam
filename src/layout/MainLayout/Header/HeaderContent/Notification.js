@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { useTheme } from '@mui/material/styles';
 import {
   Avatar,
@@ -10,17 +10,18 @@ import {
   ListItemButton,
   ListItemAvatar,
   ListItemText,
-  ListItemSecondaryAction,
   Paper,
   Popper,
-  Typography,
   useMediaQuery
 } from '@mui/material';
 import MainCard from 'components/MainCard';
 import Transitions from 'components/@extended/Transitions';
-import { ClockCircleOutlined, CloseOutlined } from '@ant-design/icons';
-import { jwtDecode } from 'jwt-decode';
+import { CloseOutlined } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
+import { NotificationsOutlined } from '@mui/icons-material';
+import { dispatch } from 'store/index';
+import { removeNotification } from 'store/reducers/notifications';
+import moment from 'moment';
 
 // sx styles
 const avatarSX = {
@@ -38,8 +39,6 @@ const actionSX = {
 
   transform: 'none'
 };
-
-// ... (previous imports)
 
 const Notification = () => {
   const theme = useTheme();
@@ -60,41 +59,30 @@ const Notification = () => {
 
   const iconBackColorOpen = 'grey.300';
   const iconBackColor = 'grey.100';
+  const notifications = useSelector((state) => state.notifications.notifications || []);
+  console.log(notifications);
 
-  // Redux state to get the JWT token
-  const username = useSelector((state) => state.auth.refreshToken);
-
-  // Function to decode the JWT token and get expiration time
-  const getSessionExpiration = (token) => {
-    const decodedToken = jwtDecode(token);
-    // Assuming 'exp' field in the token contains expiration time in UTC seconds
-    const expirationTime = decodedToken.exp * 1000; // Convert to milliseconds
-    return new Date(expirationTime);
-  };
-
-  // Function to convert UTC time to Central African Time (CAT)
-  const convertToCAT = (utcTime) => {
-    const catOffset = 2; // CAT is UTC+2
-    const catTime = new Date(utcTime);
-    catTime.setHours(catTime.getHours() + catOffset);
-    return catTime;
-  };
-
-  // Function to format the date and time
-  const formatDateTime = (dateTime) => {
-    return dateTime.toLocaleString(); // Adjust the format as needed
+  const handleNotificationClick = (index) => {
+    dispatch(removeNotification(index));
   };
 
   useEffect(() => {
     // You can add logic to check if the session is about to expire and trigger the notification
   }, []);
 
-  // Get the expiration time from the token
-  const expirationTime = username ? getSessionExpiration(username) : null;
+  const formatDate = (time) => {
+    const momentTime = moment(time);
 
-  // Convert UTC time to CAT
-  const catTime = convertToCAT(expirationTime);
-
+    if (momentTime.isSame(moment(), 'day')) {
+      return momentTime.format('[Today at] HH:mm');
+    } else if (momentTime.isSame(moment().subtract(1, 'day'), 'day')) {
+      return momentTime.format('[Yesterday at] HH:mm');
+    } else if (momentTime.isSame(moment(), 'week')) {
+      return momentTime.format('[On] dddd [at] HH:mm');
+    } else {
+      return momentTime.format('DD/MM/YYYY');
+    }
+  };
   return (
     <Box sx={{ flexShrink: 0, ml: 0.75 }}>
       <IconButton
@@ -107,8 +95,8 @@ const Notification = () => {
         aria-haspopup="true"
         onClick={handleToggle}
       >
-        <Badge badgeContent={0} color="primary">
-          <ClockCircleOutlined />
+        <Badge badgeContent={notifications.length} color="primary">
+          <NotificationsOutlined />
         </Badge>
       </IconButton>
       <Popper
@@ -144,7 +132,7 @@ const Notification = () => {
             >
               <ClickAwayListener onClickAway={handleClose}>
                 <MainCard
-                  title="Session Expiration"
+                  title="Notifications"
                   elevation={0}
                   border={false}
                   content={false}
@@ -165,30 +153,22 @@ const Notification = () => {
                       }
                     }}
                   >
-                    <ListItemButton>
-                      <ListItemAvatar>
-                        <Avatar
-                          sx={{
-                            color: 'primary.main',
-                            bgcolor: 'primary.lighter'
-                          }}
-                        >
-                          <ClockCircleOutlined />
-                        </Avatar>
-                      </ListItemAvatar>
-                      <ListItemText
-                        primary={
-                          <Typography variant="h6">
-                            Your session will expire on{' '}
-                            <Typography component="span" variant="subtitle1">
-                              {formatDateTime(catTime)}
-                            </Typography>
-                          </Typography>
-                        }
-                        secondary="2 min ago"
-                      />
-                      <ListItemSecondaryAction>{/* Add any additional actions if needed */}</ListItemSecondaryAction>
-                    </ListItemButton>
+                    {/* Display notifications from Redux state */}
+                    {notifications.map((notification, index) => (
+                      <ListItemButton key={index} onClick={() => handleNotificationClick(index)}>
+                        <ListItemAvatar>
+                          <Avatar
+                            sx={{
+                              color: 'primary.main',
+                              bgcolor: 'primary.lighter'
+                            }}
+                          >
+                            <NotificationsOutlined />
+                          </Avatar>
+                        </ListItemAvatar>
+                        <ListItemText primary={notification.notification} secondary={formatDate(notification.time)} />
+                      </ListItemButton>
+                    ))}
                   </List>
                 </MainCard>
               </ClickAwayListener>
