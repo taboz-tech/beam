@@ -5,7 +5,7 @@ import { logout, updateAccessToken } from 'store/reducers/auth';
 
 const TokenRefreshProvider = ({ children }) => {
   const dispatch = useDispatch();
-  const { refreshToken } = useSelector(state => state.auth);
+  const { refreshToken } = useSelector((state) => state.auth);
 
   useEffect(() => {
     const refreshAccessToken = async () => {
@@ -19,7 +19,7 @@ const TokenRefreshProvider = ({ children }) => {
       }
     };
 
-    const tokenRefreshInterval = setInterval(refreshAccessToken, 25 * 60 * 1000); 
+    const tokenRefreshInterval = setInterval(refreshAccessToken, 25 * 60 * 1000);
 
     return () => clearInterval(tokenRefreshInterval);
   }, [dispatch, refreshToken]);
