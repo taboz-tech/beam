@@ -215,7 +215,8 @@ export default function UserTable({ searchTerm }) {
             dataSource={filteredUsers.map((user) => ({ ...user, key: user._id }))}
             size="small"
             pagination={{
-              pageSize: 10
+              showSizeChanger: true,
+              pageSizeOptions: ['10', '20', '50', '100']
             }}
           />
 

@@ -300,7 +300,8 @@ export default function PackageTable({ searchTerm }) {
             dataSource={filteredPackages.map((packagy) => ({ ...packagy, key: packagy._id }))}
             size="small"
             pagination={{
-              pageSize: 10
+              showSizeChanger: true,
+              pageSizeOptions: ['10', '20', '50', '100']
             }}
           />
 

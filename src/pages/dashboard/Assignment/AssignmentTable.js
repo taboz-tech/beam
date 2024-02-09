@@ -241,7 +241,8 @@ export default function AssignmentTable({ searchTerm }) {
             dataSource={filteredAssignments.map((assignment) => ({ ...assignment, key: assignment._id }))}
             size="small"
             pagination={{
-              pageSize: 10
+              showSizeChanger: true,
+              pageSizeOptions: ['10', '20', '50', '100']
             }}
           />
 
