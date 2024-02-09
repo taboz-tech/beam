@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { io } from 'socket.io-client';
+import PropTypes from 'prop-types';
+
 import { addNotification } from 'store/reducers/notifications';
 
 const SocketContext = createContext();
@@ -9,7 +11,7 @@ export const useSocket = () => useContext(SocketContext);
 
 export const SocketProvider = ({ children }) => {
   const auth = useSelector((state) => state.auth);
-  const { token } = auth;
+  const { token, userId } = auth;
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -31,13 +33,18 @@ export const SocketProvider = ({ children }) => {
       // Listen for incoming notifications
       socket.on('notification', (notification) => {
         console.log('Received notification:', notification);
-        dispatch(addNotification({ notification, time: new Date() }));
+        dispatch(addNotification({ notification, time: new Date(), userId }));
       });
+
       return () => {
         socket.disconnect();
       };
     }
-  }, [dispatch, token]);
+  }, [dispatch, token, userId]);
 
   return <SocketContext.Provider value={{}}>{children}</SocketContext.Provider>;
+};
+
+SocketProvider.propTypes = {
+  children: PropTypes.node.isRequired
 };
