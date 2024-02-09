@@ -43,6 +43,11 @@ const actionSX = {
 const Notification = () => {
   const theme = useTheme();
   const matchesXs = useMediaQuery(theme.breakpoints.down('md'));
+  const auth = useSelector((state) => state.auth);
+  const { userId } = auth;
+  const notifications = useSelector((state) => state.notifications.notifications || []).filter(
+    (notification) => notification.userId === userId
+  );
 
   const anchorRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -59,9 +64,6 @@ const Notification = () => {
 
   const iconBackColorOpen = 'grey.300';
   const iconBackColor = 'grey.100';
-  const notifications = useSelector((state) => state.notifications.notifications || []);
-  console.log(notifications);
-
   const handleNotificationClick = (index) => {
     dispatch(removeNotification(index));
   };
@@ -83,6 +85,7 @@ const Notification = () => {
       return momentTime.format('DD/MM/YYYY');
     }
   };
+
   return (
     <Box sx={{ flexShrink: 0, ml: 0.75 }}>
       <IconButton
@@ -127,7 +130,9 @@ const Notification = () => {
                 maxWidth: 420,
                 [theme.breakpoints.down('md')]: {
                   maxWidth: 285
-                }
+                },
+                maxHeight: '80vh', // Set maxHeight for scrollability
+                overflowY: 'auto' // Enable vertical scrolling
               }}
             >
               <ClickAwayListener onClickAway={handleClose}>
