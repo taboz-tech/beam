@@ -32,7 +32,6 @@ export const SocketProvider = ({ children }) => {
 
       // Listen for incoming notifications
       socket.on('notification', (notification) => {
-        console.log('Received notification:', notification);
         dispatch(addNotification({ notification, time: new Date(), userId }));
       });
 
