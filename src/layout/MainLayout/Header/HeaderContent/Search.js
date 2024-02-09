@@ -43,6 +43,12 @@ const Search = () => {
           placeholder="Ctrl + K"
           value={searchTerm}
           onChange={handleSearch}
+          onBlur={() => {
+            if (matchingRoutes.length > 0) {
+              setMatchingRoutes([]);
+              setSearchTerm('');
+            }
+          }}
         />
       </FormControl>
 
