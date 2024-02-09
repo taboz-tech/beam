@@ -9,8 +9,8 @@ const notificationsSlice = createSlice({
   initialState,
   reducers: {
     addNotification: (state, action) => {
-      const { notification, time } = action.payload;
-      state.notifications.unshift({ notification, time });
+      const { notification, time, userId } = action.payload;
+      state.notifications.unshift({ notification, time, userId });
     },
     removeNotification: (state, action) => {
       const indexToRemove = action.payload;
