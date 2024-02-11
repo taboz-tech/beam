@@ -4,7 +4,6 @@ import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
 import { Watermark } from 'antd';
 
 const DashboardDefault = () => {
-
   return (
     <Watermark>
       <Grid container rowSpacing={4.5} columnSpacing={2.75}>

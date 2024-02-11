@@ -2,13 +2,16 @@ import { Grid } from '@mui/material';
 import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
 import { useEffect, useState } from 'react';
 import axiosInstance from 'configs/axiosConfig';
+import PieChartComponent from 'components/cards/statistics/PieChart';
+import { Container } from '@mui/material';
+import { Table } from 'antd';
 
 const AnalyticCard = () => {
-  const [dashboardStats, setDashboardStats] = useState(null);
+  const [dashboardStats, setDashboardStats] = useState({});
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axiosInstance.get('analytics/dashboard');
+        const response = await axiosInstance.get('analytics/stats');
         setDashboardStats(response.data);
       } catch (error) {
         console.log(error);
@@ -18,238 +21,294 @@ const AnalyticCard = () => {
     fetchData();
   }, []);
 
-  const totalItemsInStock = dashboardStats?.totalItemsInStock || 0;
-  const todaySales = dashboardStats?.todaySales || {};
-  const todayItemsSold = todaySales.itemsSold || 0;
-  const todayMoneySold = todaySales.moneySold || 0;
-  const startingStock = totalItemsInStock + todayItemsSold;
-  const stockPercentage = !isNaN(todayItemsSold) && !isNaN(startingStock) && startingStock !== 0 ? ((todayItemsSold / startingStock) * 100).toFixed(2) : 0;
-  const stockTurnover = `Turnover ${stockPercentage}%`;
+  const totalUsers = dashboardStats?.userStats?.loggedInUsersCount;
+  const loggedInToday = dashboardStats?.userStats?.loggedInUsersTodayCount;
+  const todayLoggedIn = `${loggedInToday} Active`;
+  const percentageChange = dashboardStats?.userStats?.percentageChangeFromYesterday;
 
-  const yesterdaySales = dashboardStats?.yesterdaySales || {};
-  const yesterdayItemsSold = yesterdaySales?.itemsSold || 0;
-  const yesterdayMoneySold = yesterdaySales?.moneySold || 0;
-  const yesterdayStartingStock = startingStock + yesterdayItemsSold;
-  const yesterdayStockPercentage = ((yesterdayItemsSold / yesterdayStartingStock) * 100).toFixed(2);
-  const isLossItems = yesterdayStockPercentage > stockPercentage;
+  let userAbsolutePercentageChange;
 
-  const lowStockItems = dashboardStats?.lowStockItems || 0;
-  const lowStockItemsPercentage = !isNaN(lowStockItems) && !isNaN(totalItemsInStock) && totalItemsInStock !== 0 ? ((lowStockItems / totalItemsInStock) * 100).toFixed(2) : 0;
-  const lowStockPercentage = `Percentage ${lowStockItemsPercentage}%`;
-  const isLossLowStock = !(lowStockItems === 0);
-
-  let todayItemsSoldPercentageChange;
-  if (yesterdayItemsSold !== 0) {
-    todayItemsSoldPercentageChange = (((todayItemsSold - yesterdayItemsSold) / yesterdayItemsSold) * 100).toFixed(2);
+  if (percentageChange !== undefined) {
+    userAbsolutePercentageChange = Math.abs(percentageChange).toFixed(2);
   } else {
-    todayItemsSoldPercentageChange = todayItemsSold === 0 ? 0 : 100;
+    // Handle the case where percentageChange is undefined
+    userAbsolutePercentageChange = 0; // or any other appropriate value
+  }
+  let isDecrease;
+
+  if (percentageChange > 0) {
+    isDecrease = false;
+  } else if (percentageChange < 0) {
+    isDecrease = true;
+  } else {
+    // If percentageChange is 0, it can be considered as neither Decrease nor decrease
+    isDecrease = false; // or you can set it to false or true depending on your specific requirement
   }
 
-  const todaySoldPercentage = Math.abs(todayItemsSoldPercentageChange);
-  const isLossTodaySales = todayItemsSoldPercentageChange < 0;
-  const todayItemsSoldPercentage = `Percentage ${todaySoldPercentage}%`;
-
-  let statement;
-  if (isLossTodaySales) {
-    statement = 'Sales Increased By ';
+  let userStatement;
+  if (isDecrease) {
+    userStatement = 'Active Users Decreased By ';
   } else {
-    statement = 'Sales Decreased By';
+    userStatement = 'Active User Increased By ';
   }
 
-  const weeklySales = dashboardStats?.weeklySales || {};
-  const weeklyItemsSold = weeklySales.itemsSold || 0;
-  const weeklyMoneySold = weeklySales.moneySold || 0;
-  const prevWeekSales = dashboardStats?.prevWeekSales || {};
-  const prevWeekItemsSold = prevWeekSales?.itemsSold || 0;
-  const prevWeekMoneySold = prevWeekSales?.moneySold || 0;
+  const todayPackages = dashboardStats?.packageStats?.todayCount;
+  const todayPackagesPercentage = dashboardStats?.packageStats?.todayPercentageChange;
 
-  let weeklyItemsSoldPercentageChange;
-  if (prevWeekItemsSold !== 0) {
-    weeklyItemsSoldPercentageChange = (((weeklyItemsSold - prevWeekItemsSold) / prevWeekItemsSold) * 100).toFixed(2);
+  let todayPackageAbsolutePercentageChange;
+
+  if (todayPackagesPercentage !== undefined) {
+    todayPackageAbsolutePercentageChange = Math.abs(todayPackagesPercentage).toFixed(2);
   } else {
-    weeklyItemsSoldPercentageChange = weeklyItemsSold === 0 ? 0 : 100;
+    todayPackageAbsolutePercentageChange = 0; // or any other appropriate value
+  }
+  const todayPackageChange = `Percentage ${todayPackageAbsolutePercentageChange}`;
+
+  let todayIsDecrease;
+
+  if (todayPackagesPercentage > 0) {
+    todayIsDecrease = false;
+  } else if (todayPackagesPercentage < 0) {
+    todayIsDecrease = true;
+  } else {
+    // If todayPackagesPercentage is 0, it can be considered as neither Decrease nor decrease
+    todayIsDecrease = false; // or you can set it to false or true depending on your specific requirement
   }
 
-  const weeklySoldPercentage = Math.abs(weeklyItemsSoldPercentageChange);
-  const isLossWeeklySales = weeklyItemsSoldPercentageChange < 0;
-  const weeklyItemsSoldPercentage = `Percentage ${weeklySoldPercentage}%`;
-
-  let weekStatement;
-  if (isLossWeeklySales) {
-    weekStatement = 'Sales Decreased By';
+  let todayPackageStatement;
+  if (todayIsDecrease) {
+    todayPackageStatement = 'New Packages Decreased By ';
   } else {
-    weekStatement = 'Sales Increased By ';
+    todayPackageStatement = 'New Packages Increased By ';
   }
 
-  const monthlySales = dashboardStats?.monthlySales || {};
-  const monthlyItemsSold = monthlySales.itemsSold || 0;
-  const monthlyMoneySold = monthlySales.moneySold || 0;
-  const prevMonthSales = dashboardStats?.monthBeforePrevMonthSales || {};
-  const prevMonthItemsSold = prevMonthSales?.itemsSold || 0;
-  const prevMonthMoneySold = prevMonthSales?.moneySold || 0;
+  const weeklyPackages = dashboardStats?.packageStats?.thisWeekCount;
+  const weeklyPackagesPercentage = dashboardStats?.packageStats?.weekPercentageChange;
 
-  let monthlyItemsSoldPercentageChange;
-  if (prevMonthItemsSold !== 0) {
-    monthlyItemsSoldPercentageChange = (((monthlyItemsSold - prevMonthItemsSold) / prevMonthItemsSold) * 100).toFixed(2);
+  let weeklyPackageAbsolutePercentageChange;
+
+  if (weeklyPackagesPercentage !== undefined) {
+    weeklyPackageAbsolutePercentageChange = Math.abs(weeklyPackagesPercentage).toFixed(2);
   } else {
-    monthlyItemsSoldPercentageChange = monthlyItemsSold === 0 ? 0 : 100;
+    weeklyPackageAbsolutePercentageChange = 0; // or any other appropriate value
   }
 
-  const monthlySoldPercentage = Math.abs(monthlyItemsSoldPercentageChange);
-  const isLossMonthlySales = monthlyItemsSoldPercentageChange < 0;
-  const monthlyItemsSoldPercentage = `Percentage ${monthlySoldPercentage}%`;
+  const weeklyPackageChange = `Percentage ${weeklyPackageAbsolutePercentageChange}`;
 
-  let monthStatement;
-  if (isLossMonthlySales) {
-    monthStatement = 'Sales Decreased By';
+  let weeklyIsDecrease;
+
+  if (weeklyPackagesPercentage > 0) {
+    weeklyIsDecrease = false;
+  } else if (weeklyPackagesPercentage < 0) {
+    weeklyIsDecrease = true;
   } else {
-    monthStatement = 'Sales Increased By ';
+    // If weeklyPackagesPercentage is 0, it can be considered as neither Decrease nor decrease
+    weeklyIsDecrease = false; // or you can set it to false or true depending on your specific requirement
   }
 
-  let todayMoneySoldPercentageChange;
-  if (yesterdayMoneySold !== 0) {
-    todayMoneySoldPercentageChange = (((todayMoneySold - yesterdayMoneySold) / yesterdayMoneySold) * 100).toFixed(2);
+  let weeklyPackageStatement;
+  if (weeklyIsDecrease) {
+    weeklyPackageStatement = 'New Packages Decreased By ';
   } else {
-    todayMoneySoldPercentageChange = todayMoneySold === 0 ? 0 : 100;
-  }
-  const todayMoneyPercentage = Math.abs(todayMoneySoldPercentageChange);
-  const isLossTodayMoneySales = todayMoneySoldPercentageChange < 0;
-  const todayMoneySoldPercentage = `Percentage ${todayMoneyPercentage}%`;
-  let todayMoneyStatement;
-
-  if (isLossTodayMoneySales) {
-    todayMoneyStatement = 'Revenue Decreased By ';
-  } else {
-    todayMoneyStatement = 'Revenue Increased By';
+    weeklyPackageStatement = 'New Packages Increased By ';
   }
 
-  let weeklyMoneySoldPercentageChange;
-  if (prevWeekMoneySold !== 0) {
-    weeklyMoneySoldPercentageChange = (((weeklyMoneySold - prevWeekMoneySold) / prevWeekMoneySold) * 100).toFixed(2);
+  const monthlyPackages = dashboardStats?.packageStats?.thisMonthCount;
+  const monthlyPackagesPercentage = dashboardStats?.packageStats?.monthPercentageChange;
+
+  let monthlyPackageAbsolutePercentageChange;
+
+  if (monthlyPackagesPercentage !== undefined) {
+    monthlyPackageAbsolutePercentageChange = Math.abs(monthlyPackagesPercentage).toFixed(2);
   } else {
-    weeklyMoneySoldPercentageChange = weeklyMoneySold === 0 ? 0 : 100;
+    monthlyPackageAbsolutePercentageChange = 0; // or any other appropriate value
   }
 
-  const weeklyMoneyPercentage = Math.abs(weeklyMoneySoldPercentageChange);
-  const isLossWeekMoneySales = weeklyMoneySoldPercentageChange < 0;
-  const weeklyMoneySoldPercentage = `Percentage ${weeklyMoneyPercentage}%`;
+  const monthlyPackageChange = `Percentage ${monthlyPackageAbsolutePercentageChange}`;
 
-  let weeklyMoneyStatement;
-  if (isLossWeekMoneySales) {
-    weeklyMoneyStatement = 'Revenue Decreased By ';
+  let monthlyIsDecrease;
+
+  if (monthlyPackagesPercentage > 0) {
+    monthlyIsDecrease = false;
+  } else if (monthlyPackagesPercentage < 0) {
+    monthlyIsDecrease = true;
   } else {
-    weeklyMoneyStatement = 'Revenue Increased By';
+    // If monthlyPackagesPercentage is 0, it can be considered as neither Decrease nor decrease
+    monthlyIsDecrease = false; // or you can set it to false or true depending on your specific requirement
   }
 
-  let monthlyMoneySoldPercentageChange;
-  if (prevWeekMoneySold !== 0) {
-    monthlyMoneySoldPercentageChange = (((monthlyMoneySold - prevMonthMoneySold) / prevMonthMoneySold) * 100).toFixed(2);
+  let monthlyPackageStatement;
+  if (monthlyIsDecrease) {
+    monthlyPackageStatement = 'New Packages Decreased By ';
   } else {
-    monthlyMoneySoldPercentageChange = monthlyMoneySold === 0 ? 0 : 100;
+    monthlyPackageStatement = 'New Packages Increased By ';
   }
 
-  const monthlyMoneyPercentage = Math.abs(monthlyMoneySoldPercentageChange);
-  const isLossMonthMoneySales = monthlyMoneySoldPercentageChange < 0;
-  const monthlyMoneySoldPercentage = `Percentage ${monthlyMoneyPercentage}%`;
+  const deliveryStatusData = Object.entries(dashboardStats?.deliveryStatus || {}).map(([name, value]) => ({ name, value }));
+  const mostCommonSenderLocations = dashboardStats?.commonLocations?.mostCommonSenderLocations;
+  const mostCommonRecipientLocations = dashboardStats?.commonLocations?.mostCommonRecipientLocations;
+  const topAssignedUsers = dashboardStats?.topAssignedUsers;
+  const leastAssignedUsers = dashboardStats?.leastAssignedUsers;
+  const usersWithLessAssignments = dashboardStats?.usersWithLessAssignments;
 
-  let monthlyMoneyStatement;
-  if (isLossMonthMoneySales) {
-    monthlyMoneyStatement = 'Revenue Decreased By ';
-  } else {
-    monthlyMoneyStatement = 'Revenue Increased By';
-  }
+  const colors = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#AF19FF', '#FF5733', '#C70039', '#900C3F', '#581845', '#32a852'];
+
+  const topAssignedColumns = [
+    {
+      title: 'Name',
+      dataIndex: '_id',
+      key: 'name',
+      render: (_id) => {
+        if (_id && _id.firstname && _id.lastname) {
+          return `${_id.firstname} ${_id.lastname}`;
+        } else {
+          return 'Unknown';
+        }
+      }
+    },
+    {
+      title: 'Assignments',
+      dataIndex: 'totalAssignments',
+      key: 'totalAssignments'
+    }
+  ];
+
+  const usersWithLessAssignmentsColumns = [
+    {
+      title: 'Name',
+      dataIndex: 'id',
+      key: 'name',
+      render: (id, record) => {
+        return `${record.firstname} ${record.lastname}`;
+      }
+    },
+    {
+      title: 'Assignments',
+      dataIndex: 'assignmentsCount',
+      key: 'assignmentsCount'
+    }
+  ];
 
   return (
     <>
       <Grid item xs={12} sm={6} md={4} lg={3}>
         <AnalyticEcommerce
-          title="Total Items"
-          count={totalItemsInStock}
-          percentage={stockTurnover}
-          extra={stockPercentage}
-          extraText="Stock Turnover"
-          todayText="% For Today"
-          isLoss={isLossItems}
+          title="Total Users"
+          count={totalUsers}
+          percentage={todayLoggedIn}
+          extra={userAbsolutePercentageChange}
+          extraText={userStatement}
+          todayText="Today"
+          isLoss={isDecrease}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={4} lg={3}>
         <AnalyticEcommerce
-          title="Low Items In Stock"
-          count={lowStockItems}
-          percentage={lowStockPercentage}
-          extra={lowStockItemsPercentage}
-          extraText="Low stock"
-          todayText="% Of Total Stock"
-          isLoss={isLossLowStock}
+          title="Today Packages"
+          count={todayPackages}
+          percentage={todayPackageChange}
+          extra={todayPackageAbsolutePercentageChange}
+          extraText={todayPackageStatement}
+          todayText="% Today"
+          isLoss={todayIsDecrease}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={4} lg={3}>
         <AnalyticEcommerce
-          title="Today Sales"
-          count={todayItemsSold}
-          percentage={todayItemsSoldPercentage}
-          extra={todaySoldPercentage}
-          extraText={statement}
-          todayText="% Today!"
-          isLoss={isLossTodaySales}
-        />
-      </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
-        <AnalyticEcommerce
-          title="Weekly Sales"
-          count={weeklyItemsSold}
-          percentage={weeklyItemsSoldPercentage}
-          extra={weeklySoldPercentage}
-          extraText={weekStatement}
+          title="Weekly Packages"
+          count={weeklyPackages}
+          percentage={weeklyPackageChange}
+          extra={weeklyPackageAbsolutePercentageChange}
+          extraText={weeklyPackageStatement}
           todayText="% This Week!"
-          isLoss={isLossWeeklySales}
+          isLoss={weeklyIsDecrease}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={4} lg={3}>
         <AnalyticEcommerce
-          title="Monthly Sales"
-          count={monthlyItemsSold}
-          percentage={monthlyItemsSoldPercentage}
-          extra={monthlySoldPercentage}
-          extraText={monthStatement}
+          title="Monthly Packages"
+          count={monthlyPackages}
+          percentage={monthlyPackageChange}
+          extra={monthlyPackageAbsolutePercentageChange}
+          extraText={monthlyPackageStatement}
           todayText="% This Month!"
-          isLoss={isLossMonthlySales}
+          isLoss={monthlyIsDecrease}
         />
       </Grid>
 
-      <Grid item xs={12} sm={6} md={4} lg={3}>
-        <AnalyticEcommerce
-          title="Today Revenue"
-          count={todayMoneySold}
-          percentage={todayMoneySoldPercentage}
-          extra={todayMoneyPercentage}
-          extraText={todayMoneyStatement}
-          todayText="% Today!"
-          isLoss={isLossTodayMoneySales}
-        />
-      </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
-        <AnalyticEcommerce
-          title="Weekly Revenue"
-          count={weeklyMoneySold}
-          percentage={weeklyMoneySoldPercentage}
-          extra={weeklyMoneyPercentage}
-          extraText={weeklyMoneyStatement}
-          todayText="% This Week!"
-          isLoss={isLossWeekMoneySales}
-        />
-      </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
-        <AnalyticEcommerce
-          title="Monthly Revenue"
-          count={monthlyMoneySold}
-          percentage={monthlyMoneySoldPercentage}
-          extra={monthlyMoneyPercentage}
-          extraText={monthlyMoneyStatement}
-          todayText="% This Month!"
-          isLoss={isLossMonthMoneySales}
-        />
-      </Grid>
+      <Container style={{ marginTop: '20px', marginBottom: '20px' }}>
+        <Grid container spacing={2}>
+          <Grid item xs={12} sm={6} md={6} lg={6}>
+            {deliveryStatusData && (
+              <PieChartComponent data={deliveryStatusData} dataKey="value" nameKey="name" title="Delivery Status" colors={colors} />
+            )}
+          </Grid>
+          <Grid item xs={12} sm={6} md={6} lg={6}>
+            {mostCommonSenderLocations && (
+              <PieChartComponent
+                data={mostCommonSenderLocations}
+                dataKey="count"
+                nameKey="_id"
+                title="Most Common Sender Locations"
+                colors={colors}
+              />
+            )}
+          </Grid>
+        </Grid>
+      </Container>
+      <Container style={{ marginTop: '20px', marginBottom: '20px' }}>
+        <Grid container spacing={2}>
+          <Grid item xs={12} sm={6} md={6} lg={6}>
+            {mostCommonRecipientLocations && (
+              <PieChartComponent
+                data={mostCommonRecipientLocations}
+                dataKey="count"
+                nameKey="_id"
+                title="Most Common Recipient Locations"
+                colors={colors}
+              />
+            )}
+          </Grid>
+          <Grid item xs={12} sm={6} md={6} lg={6} style={{ padding: '20px' }}>
+            <Table
+              dataSource={topAssignedUsers}
+              columns={topAssignedColumns}
+              pagination={{
+                showSizeChanger: true,
+                pageSizeOptions: ['10', '20', '50', '100']
+              }}
+              title={() => 'Top Assigned Users'}
+            />
+          </Grid>
+        </Grid>
+      </Container>
+
+      <Container style={{ marginTop: '20px', marginBottom: '20px' }}>
+        <Grid container spacing={2}>
+          <Grid item xs={12} sm={6} md={6} lg={6} style={{ padding: '20px' }}>
+            <Table
+              dataSource={leastAssignedUsers}
+              columns={topAssignedColumns}
+              pagination={{
+                showSizeChanger: true,
+                pageSizeOptions: ['10', '20', '50', '100']
+              }}
+              title={() => 'Least Assigned Users'}
+            />
+          </Grid>
+          <Grid item xs={12} sm={6} md={6} lg={6} style={{ padding: '20px' }}>
+            <Table
+              dataSource={usersWithLessAssignments}
+              columns={usersWithLessAssignmentsColumns}
+              pagination={{
+                showSizeChanger: true,
+                pageSizeOptions: ['10', '20', '50', '100']
+              }}
+              title={() => 'Less Than 5 Assignments Last Week '}
+            />
+          </Grid>
+        </Grid>
+      </Container>
     </>
   );
 };
