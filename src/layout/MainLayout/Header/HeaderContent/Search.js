@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, FormControl, InputAdornment, OutlinedInput, List, ListItem, ListItemText } from '@mui/material';
 import { SearchOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
@@ -25,6 +25,21 @@ const Search = () => {
     setSearchTerm('');
   };
 
+  useEffect(() => {
+    const handleFocusLost = () => {
+      setMatchingRoutes([]);
+      setSearchTerm('');
+    };
+
+    // Add event listener for focus lost
+    document.addEventListener('click', handleFocusLost);
+
+    // Clean up the event listener
+    return () => {
+      document.removeEventListener('click', handleFocusLost);
+    };
+  }, []);
+
   return (
     <Box sx={{ width: '100%', ml: { xs: 0, md: 1 } }}>
       <FormControl sx={{ width: { xs: '100%', md: 224 } }}>
@@ -43,12 +58,6 @@ const Search = () => {
           placeholder="Ctrl + K"
           value={searchTerm}
           onChange={handleSearch}
-          onBlur={() => {
-            if (matchingRoutes.length > 0) {
-              setMatchingRoutes([]);
-              setSearchTerm('');
-            }
-          }}
         />
       </FormControl>
 
