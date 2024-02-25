@@ -39,8 +39,8 @@ HotCourier Management System frontend is built with React, offering a modern and
         REACT_APP_VERSION = $$
         GENERATE_SOURCEMAP = false
         REACT_APP_PORT=3060
-        REACT_APP_API_BASE_URL=http://localhost:3061/hotCourier
-        REACT_APP_SOCKET_SERVER_URL=http://localhost:3061
+        REACT_APP_API_BASE_URL=http://109.199.117.66:3061/hotCourier
+        REACT_APP_SOCKET_SERVER_URL=http://109.199.117.66:3061
 
         ```
 
