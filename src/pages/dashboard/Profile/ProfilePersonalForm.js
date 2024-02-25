@@ -105,9 +105,11 @@ const ProfilePersonalForm = ({ initialValues, onSubmit }) => {
               </Stack>
             </Grid>
           </Grid>
-          <Button type="submit" variant="contained" color="primary" mt={5}>
-            Save Changes
-          </Button>
+          <Grid item xs={12} style={{ paddingTop: '20px' }}>
+            <Button type="submit" variant="contained" color="primary" mt={5}>
+              Save Changes
+            </Button>
+          </Grid>
         </form>
       )}
     </Formik>

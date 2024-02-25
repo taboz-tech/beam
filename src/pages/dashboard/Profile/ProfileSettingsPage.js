@@ -9,6 +9,7 @@ import maleIcon from 'assets/images/users/male_user_icon.png';
 import femaleIcon from 'assets/images/users/female_user_icon.png';
 import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
+import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
 
 const ProfileSettingsPage = () => {
   const [selectedOption, setSelectedOption] = useState('account');
@@ -141,7 +142,7 @@ const ProfileSettingsPage = () => {
     <Container maxWidth="lg">
       <CssBaseline />
       <Grid container spacing={2}>
-        <Grid item xs={3}>
+        <Grid item xs={12} sm={3}>
           <Paper elevation={3} style={{ padding: '20px', marginTop: '20px' }}>
             <Grid container alignItems="center" spacing={2}>
               <Grid item>
@@ -177,7 +178,7 @@ const ProfileSettingsPage = () => {
             </List>
           </Paper>
         </Grid>
-        <Grid item xs={9}>
+        <Grid item xs={12} sm={9}>
           <Paper elevation={3} style={{ padding: '20px', marginTop: '20px' }}>
             <Typography variant="h5" gutterBottom>
               {selectedOption === 'account' ? 'Account Settings' : 'Password Settings'}
@@ -188,6 +189,17 @@ const ProfileSettingsPage = () => {
               selectedOption === 'password' && <ProfilePasswordForm initialValues={passwordInitialValues} onSubmit={handlePasswordSubmit} />
             )}
           </Paper>
+        </Grid>
+        <Grid item xs={12} style={{ textAlign: 'center', paddingTop: '20px' }}>
+          <img
+            style={{
+              zIndex: 10,
+              maxWidth: '100%',
+              height: 'auto'
+            }}
+            src={avatar1}
+            alt="hotCourier"
+          />
         </Grid>
       </Grid>
     </Container>

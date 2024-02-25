@@ -26,7 +26,7 @@ export default function AssignmentTable({ searchTerm }) {
         if (roles.includes('admin')) {
           fetchedAssignments = response.data;
         } else {
-          fetchedAssignments = response.data.filter((assignment) => assignment.assignedTo._id === userId);
+          fetchedAssignments = response.data.filter((assignment) => assignment.assignedTo && assignment.assignedTo._id === userId);
         }
 
         // Sort assignments by createdAt in descending order

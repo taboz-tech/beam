@@ -2,7 +2,7 @@ import { Table } from 'antd';
 import { Box, TableContainer } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { Button, Drawer, Space, Tooltip, Watermark } from 'antd';
-import { EditOutlined } from '@ant-design/icons';
+import { EditOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import DeletePackage from './DeletePackage';
 import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
@@ -131,6 +131,15 @@ export default function PackageTable({ searchTerm }) {
       title: 'Weight',
       dataIndex: 'weight',
       key: 'weight'
+    },
+    {
+      title: 'Assigned',
+      key: 'deliveryPerson',
+      render: (record) => (
+        <div>
+          {record.deliveryPerson ? <CheckCircleOutlined style={{ color: 'green' }} /> : <CloseCircleOutlined style={{ color: 'red' }} />}
+        </div>
+      )
     },
 
     {

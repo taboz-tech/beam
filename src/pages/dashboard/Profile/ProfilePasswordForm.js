@@ -92,9 +92,11 @@ const ProfilePasswordForm = ({ initialValues, onSubmit }) => {
             </div>
           </Grid>
         </Grid>
-        <Button type="submit" variant="contained" color="primary">
-          Save Password
-        </Button>
+        <Grid item xs={12} style={{ paddingTop: '20px' }}>
+          <Button type="submit" variant="contained" color="primary">
+            Save Password
+          </Button>
+        </Grid>
       </Form>
     </Formik>
   );
