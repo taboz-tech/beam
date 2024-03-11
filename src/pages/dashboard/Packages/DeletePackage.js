@@ -6,7 +6,7 @@ import axiosInstance from 'configs/axiosConfig';
 import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
 
 function DeletePackage({ packageDetails, onClose }) {
-  const { ref, senderName } = packageDetails;
+  const { ref } = packageDetails;
   const buttonStyle3 = {
     backgroundColor: '#69A3DE',
     border: '1px solid #69A3DE',
@@ -64,7 +64,7 @@ function DeletePackage({ packageDetails, onClose }) {
               <Row gutter={[16, 16]}>
                 <Col span={24}>
                   <CFormLabel style={{ fontSize: 'large' }}>
-                    Are you sure you want to delete <strong>{ref}</strong> for: <strong>{senderName}</strong>?
+                    Are you sure you want to delete <strong>{ref}</strong>?
                   </CFormLabel>
                 </Col>
               </Row>

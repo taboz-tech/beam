@@ -71,12 +71,6 @@ export default function AssignmentTable({ searchTerm }) {
       render: (text, record) => (record.package ? record.package.ref : '')
     },
     {
-      title: 'Recipient Address',
-      dataIndex: 'package.recipientAddress',
-      key: 'recipientAddress',
-      render: (text, record) => (record.package ? record.package.recipientAddress : '')
-    },
-    {
       title: 'Recipient Location',
       dataIndex: 'package.recipientLocation',
       key: 'recipientLocation',
@@ -140,9 +134,7 @@ export default function AssignmentTable({ searchTerm }) {
       assignment.additionalDetails.toLowerCase().includes(searchTerm.toLowerCase()) ||
       assignment.assignedTo.firstname.toLowerCase().includes(searchTerm.toLowerCase()) ||
       assignment.assignedTo.lastname.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      assignment.senderName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       assignment.package.recipientLocation.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      assignment.package.recipientAddress.toLowerCase().includes(searchTerm.toLowerCase()) ||
       assignment.package.packageDescription.toLowerCase().includes(searchTerm.toLowerCase()) ||
       assignment.package.ref.toLowerCase().includes(searchTerm.toLowerCase())
   );

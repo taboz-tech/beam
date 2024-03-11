@@ -13,16 +13,7 @@ function UpdatePackage({ packageDetails, onClose }) {
             Sender Details
           </Typography>
           <Typography variant="body1">
-            <strong>Name:</strong> {packageDetails?.senderName}
-          </Typography>
-          <Typography variant="body1">
             <strong>Phone:</strong> {packageDetails?.senderPhone}
-          </Typography>
-          <Typography variant="body1">
-            <strong>Address:</strong> {packageDetails?.senderAddress}
-          </Typography>
-          <Typography variant="body1">
-            <strong>Location:</strong> {packageDetails?.senderLocation}
           </Typography>
         </Box>
       </Grid>
@@ -32,16 +23,7 @@ function UpdatePackage({ packageDetails, onClose }) {
             Recipient Details
           </Typography>
           <Typography variant="body1">
-            <strong>Name:</strong> {packageDetails?.recipientName}
-          </Typography>
-          <Typography variant="body1">
             <strong>Phone:</strong> {packageDetails?.recipientPhone}
-          </Typography>
-          <Typography variant="body1">
-            <strong>Address:</strong> {packageDetails?.recipientAddress}
-          </Typography>
-          <Typography variant="body1">
-            <strong>Location:</strong> {packageDetails?.recipientLocation}
           </Typography>
         </Box>
       </Grid>

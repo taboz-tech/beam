@@ -7,12 +7,8 @@ import PropTypes from 'prop-types';
 
 const EditPackageForm = ({ packageDetails, onClose }) => {
   const [packagy, setPackage] = useState({
-    senderName: packageDetails.senderName,
     senderPhone: packageDetails.senderPhone,
-    senderAddress: packageDetails.senderAddress,
-    recipientName: packageDetails.recipientName,
     recipientPhone: packageDetails.recipientPhone,
-    recipientAddress: packageDetails.recipientAddress,
     senderLocation: packageDetails.senderLocation,
     recipientLocation: packageDetails.recipientLocation,
     additionalNotes: packageDetails.additionalNotes,
@@ -21,12 +17,8 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
   });
 
   const [errors, setErrors] = useState({
-    senderName: '',
     senderPhone: '',
-    senderAddress: '',
-    recipientName: '',
     recipientPhone: '',
-    recipientAddress: '',
     senderLocation: '',
     recipientLocation: '',
     additionalNotes: '',
@@ -37,12 +29,8 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
   useEffect(() => {
     // Reset errors when packageDetails change
     setErrors({
-      senderName: '',
       senderPhone: '',
-      senderAddress: '',
-      recipientName: '',
       recipientPhone: '',
-      recipientAddress: '',
       senderLocation: '',
       recipientLocation: '',
       additionalNotes: '',
@@ -52,12 +40,8 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
 
     // Update package state
     setPackage({
-      senderName: packageDetails.senderName,
       senderPhone: packageDetails.senderPhone,
-      senderAddress: packageDetails.senderAddress,
-      recipientName: packageDetails.recipientName,
       recipientPhone: packageDetails.recipientPhone,
-      recipientAddress: packageDetails.recipientAddress,
       senderLocation: packageDetails.senderLocation,
       recipientLocation: packageDetails.recipientLocation,
       additionalNotes: packageDetails.additionalNotes || '',
@@ -68,12 +52,8 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
 
   const resetErrors = () => {
     setErrors({
-      senderName: '',
       senderPhone: '',
-      senderAddress: '',
-      recipientName: '',
       recipientPhone: '',
-      recipientAddress: '',
       senderLocation: '',
       recipientLocation: '',
       additionalNotes: '',
@@ -83,12 +63,8 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
   };
 
   const validationSchema = Yup.object().shape({
-    senderName: Yup.string().required('Sender Name is required'),
     senderPhone: Yup.string().required('Sender Phone is required'),
-    senderAddress: Yup.string().required('Sender Address is required'),
-    recipientName: Yup.string().required('Recipient Name is required'),
     recipientPhone: Yup.string().required('Recipient Phone is required'),
-    recipientAddress: Yup.string().required('Recipient Address is required'),
     senderLocation: Yup.string().required('Sender Location is required'),
     recipientLocation: Yup.string().required('Recipient Location is required'),
     additionalNotes: Yup.string(),
@@ -130,12 +106,8 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
       await validationSchema.validate(packagy, { abortEarly: false });
 
       const data = {
-        senderName: packagy.senderName,
         senderPhone: packagy.senderPhone,
-        senderAddress: packagy.senderAddress,
-        recipientName: packagy.recipientName,
         recipientPhone: packagy.recipientPhone,
-        recipientAddress: packagy.recipientAddress,
         senderLocation: packagy.senderLocation,
         recipientLocation: packagy.recipientLocation,
         additionalNotes: packagy.additionalNotes || '',
@@ -147,12 +119,8 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
       if (response.status === 200) {
         sessionSuccess();
         setPackage({
-          senderName: '',
           senderPhone: '',
-          senderAddress: '',
-          recipientName: '',
           recipientPhone: '',
-          recipientAddress: '',
           senderLocation: '',
           recipientLocation: '',
           additionalNotes: '',
@@ -195,54 +163,6 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <Typography variant="h6">Edit Package</Typography>
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Sender Name"
-            variant="outlined"
-            fullWidth
-            name="senderName"
-            value={packagy.senderName}
-            onChange={handleChange}
-            error={Boolean(errors.senderName)}
-            helperText={errors.senderName}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Sender Address"
-            variant="outlined"
-            fullWidth
-            name="senderAddress"
-            value={packagy.senderAddress}
-            onChange={handleChange}
-            error={Boolean(errors.senderAddress)}
-            helperText={errors.senderAddress}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Recipient Name"
-            variant="outlined"
-            fullWidth
-            name="recipientName"
-            value={packagy.recipientName}
-            onChange={handleChange}
-            error={Boolean(errors.recipientName)}
-            helperText={errors.recipientName}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            label="Recipient Address"
-            variant="outlined"
-            fullWidth
-            name="recipientAddress"
-            value={packagy.recipientAddress}
-            onChange={handleChange}
-            error={Boolean(errors.recipientAddress)}
-            helperText={errors.recipientAddress}
-          />
         </Grid>
         <Grid item xs={12}>
           <TextField

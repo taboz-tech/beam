@@ -80,53 +80,36 @@ export default function PackageTable({ searchTerm }) {
       dataIndex: 'ref',
       key: 'ref'
     },
-
-    {
-      title: 'Sender',
-      dataIndex: 'senderName',
-      key: 'senderName'
-    },
-    {
-      title: 'Recipient',
-      dataIndex: 'recipientName',
-      key: 'recipientName'
-    },
     {
       title: 'Description',
       dataIndex: 'packageDescription',
       key: 'packageDescription'
     },
-
     {
       title: 'From',
       dataIndex: 'senderLocation',
       key: 'senderLocation'
     },
-
     {
       title: 'To',
       dataIndex: 'recipientLocation',
       key: 'recipientLocation'
     },
-
     {
       title: 'Delivery Status',
       dataIndex: 'deliveryStatus',
       key: 'deliveryStatus'
     },
-
     {
       title: 'Sender No`',
       dataIndex: 'senderPhone',
       key: 'senderPhone'
     },
-
     {
       title: 'Recipient No`',
       dataIndex: 'recipientPhone',
       key: 'recipientPhone'
     },
-
     {
       title: 'Weight',
       dataIndex: 'weight',
@@ -141,7 +124,6 @@ export default function PackageTable({ searchTerm }) {
         </div>
       )
     },
-
     {
       title: 'Action',
       key: 'action',
@@ -171,8 +153,6 @@ export default function PackageTable({ searchTerm }) {
   // Filter packages based on searchTerm
   const filteredPackages = packages.filter(
     (packagy) =>
-      packagy.senderName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      packagy.recipientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       packagy.packageDescription.toLowerCase().includes(searchTerm.toLowerCase()) ||
       packagy.additionalNotes.toLowerCase().includes(searchTerm.toLowerCase()) ||
       packagy.ref.toLowerCase().includes(searchTerm.toLowerCase()) ||
