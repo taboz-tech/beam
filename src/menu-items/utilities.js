@@ -2,6 +2,7 @@ import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlin
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import { HistoryOutlined } from '@mui/icons-material';
 import AssignmentIcon from '@mui/icons-material/Assignment';
+import { MessageOutlined } from '@mui/icons-material';
 
 const utilities = {
   id: 'utilities',
@@ -40,6 +41,14 @@ const utilities = {
       type: 'item',
       url: '/assignments',
       icon: AssignmentIcon,
+      breadcrumbs: false
+    },
+    {
+      id: 'util-messaging',
+      title: 'Messages',
+      type: 'item',
+      url: '/messages',
+      icon: MessageOutlined,
       breadcrumbs: false
     }
   ]
