@@ -1,14 +1,15 @@
 import { lazy } from 'react';
 import Loadable from 'components/Loadable';
 import MainLayout from 'layout/MainLayout';
-import PackagesPage from 'pages/dashboard/Packages/PackagesPage';
 import ProtectedRoute from './ProtectedRoute';
-import ProfileSettingsPage from 'pages/dashboard/Profile/ProfileSettingsPage';
-import UserPage from 'pages/dashboard/Users/UsersPage';
-import ActivityLogPage from 'pages/dashboard/ActivityLog/ActivityLogPage';
-import AssignmentsPage from 'pages/dashboard/Assignment/AssignmentPage';
 
 const DashboardDefault = Loadable(lazy(() => import('pages/dashboard/Dashboard')));
+const PackagesPage = Loadable(lazy(() => import('pages/dashboard/Packages/PackagesPage')));
+const ProfileSettingsPage = Loadable(lazy(() => import('pages/dashboard/Profile/ProfileSettingsPage')));
+const UserPage = Loadable(lazy(() => import('pages/dashboard/Users/UsersPage')));
+const ActivityLogPage = Loadable(lazy(() => import('pages/dashboard/ActivityLog/ActivityLogPage')));
+const AssignmentsPage = Loadable(lazy(() => import('pages/dashboard/Assignment/AssignmentPage')));
+const ChattingPage = Loadable(lazy(() => import('pages/dashboard/Messaging/ChattingPage')));
 
 const MainRoutes = {
   path: '/',
@@ -55,6 +56,11 @@ const MainRoutes = {
       path: 'assignments',
       element: <ProtectedRoute />,
       children: [{ element: <AssignmentsPage />, path: '' }]
+    },
+    {
+      path: 'messages',
+      element: <ProtectedRoute />,
+      children: [{ element: <ChattingPage />, path: '' }]
     }
   ]
 };
