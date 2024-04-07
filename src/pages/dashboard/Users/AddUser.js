@@ -3,8 +3,9 @@ import { Button, TextField, Grid, Typography, Paper, Select, MenuItem, FormContr
 import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
 import * as Yup from 'yup';
+import PropTypes from 'prop-types';
 
-function AddUser() {
+function AddUser({ onAdd, onClose }) {
   const [user, setUser] = useState({
     firstname: '',
     lastname: '',
@@ -84,6 +85,8 @@ function AddUser() {
       const response = await axiosInstance.post('users', data);
       if (response.status === 201) {
         sessionSuccess();
+        onClose();
+        onAdd();
 
         setUser({
           firstname: '',
@@ -248,5 +251,9 @@ function AddUser() {
     </Paper>
   );
 }
+AddUser.propTypes = {
+  onAdd: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired
+};
 
 export default AddUser;

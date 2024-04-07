@@ -3,8 +3,9 @@ import { Button, TextField, Grid, Typography, Paper } from '@mui/material';
 import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
 import * as Yup from 'yup';
+import PropTypes from 'prop-types';
 
-function AddPackage() {
+function AddPackage({ onAdd, onClose }) {
   const [packagy, setPackage] = useState({
     senderPhone: '',
     recipientPhone: '',
@@ -80,6 +81,8 @@ function AddPackage() {
       const response = await axiosInstance.post('packages', data);
       if (response.status === 201) {
         sessionSuccess();
+        onClose();
+        onAdd();
 
         setPackage({
           senderPhone: '',
@@ -221,5 +224,9 @@ function AddPackage() {
     </Paper>
   );
 }
+AddPackage.propTypes = {
+  onAdd: PropTypes.func.isRequired,
+  onClose: PropTypes.func.isRequired
+};
 
 export default AddPackage;

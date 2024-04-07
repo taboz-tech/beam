@@ -2,14 +2,26 @@ import { Grid } from '@mui/material';
 import UserTable from './UsersTable';
 import MainCard from 'components/MainCard';
 import { Button, Drawer, Space } from 'antd';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AddUser from './AddUser';
 import { SearchOutlined } from '@ant-design/icons';
 import { InputAdornment, OutlinedInput } from '@mui/material';
+import axiosInstance from 'configs/axiosConfig';
 
 const UserPage = () => {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [users, setUsers] = useState([]);
+  useEffect(() => {
+    axiosInstance
+      .get('/users')
+      .then((response) => {
+        setUsers(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  }, []);
 
   const showDrawer = () => {
     setOpen(true);
@@ -21,6 +33,56 @@ const UserPage = () => {
 
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
+  };
+
+  const handleDeleteUser = () => {
+    // Fetch updated users and set them to state
+    axiosInstance
+      .get('/users')
+      .then((response) => {
+        setUsers(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  const handleEditUser = () => {
+    // Fetch updated users and set them to state
+    axiosInstance
+      .get('/users')
+      .then((response) => {
+        setUsers(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  const handleAddUser = () => {
+    // Fetch updated users and set them to state
+    axiosInstance
+      .get(`/users`)
+      .then((response) => {
+        setUsers(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  const handleToggleStatus = (userId, currentStatus) => {
+    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+
+    axiosInstance
+      .put(`/users/${userId}/status`, { status: newStatus })
+      .then(() => {
+        // Update the users' status in the state
+        setUsers((prevUsers) => prevUsers.map((user) => (user._id === userId ? { ...user, status: newStatus } : user)));
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   };
 
   return (
@@ -37,7 +99,7 @@ const UserPage = () => {
           </Space>
         }
       >
-        <AddUser />
+        <AddUser onAdd={handleAddUser} onClose={onClose} />
       </Drawer>
 
       <Grid container rowSpacing={4.5} columnSpacing={2.75}>
@@ -70,7 +132,13 @@ const UserPage = () => {
             </Grid>
           </Grid>
           <MainCard sx={{ mt: 2 }} content={false}>
-            <UserTable searchTerm={searchTerm} />
+            <UserTable
+              users={users}
+              searchTerm={searchTerm}
+              onDelete={handleDeleteUser}
+              onEdit={handleEditUser}
+              onStatusUpdate={handleToggleStatus}
+            />
           </MainCard>
         </Grid>
       </Grid>

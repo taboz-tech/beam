@@ -1,29 +1,16 @@
 import { Table } from 'antd';
 import { Box, TableContainer } from '@mui/material';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button, Switch, Drawer, Space, Tooltip, Watermark } from 'antd';
 import { EditOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import DeleteUser from './DeleteUser';
 import EditUserForm from './EditUser';
 import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
-import axiosInstance from 'configs/axiosConfig';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 
-export default function UserTable({ searchTerm }) {
-  const [users, setUsers] = useState([]);
-  useEffect(() => {
-    axiosInstance
-      .get('/users')
-      .then((response) => {
-        setUsers(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  }, []);
-
+export default function UserTable({ users, searchTerm, onDelete, onEdit, onStatusUpdate }) {
   const [userDetails, setUserDetails] = useState(null);
   const [open, setOpen] = useState(false);
 
@@ -46,6 +33,16 @@ export default function UserTable({ searchTerm }) {
 
   const onCloseEdit = () => {
     setOpenEdit(false);
+  };
+
+  const handleDelete = () => {
+    onDelete();
+    onClose();
+  };
+
+  const handleEdit = () => {
+    onEdit();
+    onCloseEdit();
   };
 
   const userColumns = [
@@ -95,7 +92,7 @@ export default function UserTable({ searchTerm }) {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
-      render: (status, record) => <Switch checked={status === 'active'} onChange={() => handleToggleStatus(record._id, status)} />
+      render: (status, record) => <Switch checked={status === 'active'} onChange={() => onStatusUpdate(record._id, status)} />
     },
     {
       title: 'Date Created',
@@ -127,46 +124,6 @@ export default function UserTable({ searchTerm }) {
       user.firstname.toLowerCase().includes(searchTerm.toLowerCase()) || user.lastname.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleDeleteUser = () => {
-    // Fetch updated users and set them to state
-    axiosInstance
-      .get('/users')
-      .then((response) => {
-        setUsers(response.data);
-        onClose();
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
-  const handleEditUser = () => {
-    // Fetch updated users and set them to state
-    axiosInstance
-      .get('/users')
-      .then((response) => {
-        setUsers(response.data);
-        onCloseEdit();
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
-  const handleToggleStatus = (userId, currentStatus) => {
-    const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
-
-    axiosInstance
-      .put(`/users/${userId}/status`, { status: newStatus })
-      .then(() => {
-        // Update the users' status in the state
-        setUsers((prevUsers) => prevUsers.map((user) => (user._id === userId ? { ...user, status: newStatus } : user)));
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
   return (
     <Box>
       <Watermark>
@@ -182,7 +139,7 @@ export default function UserTable({ searchTerm }) {
             </Space>
           }
         >
-          <DeleteUser userDetails={userDetails} onClose={handleDeleteUser} />
+          <DeleteUser userDetails={userDetails} onClose={handleDelete} />
         </Drawer>
 
         <Drawer
@@ -197,7 +154,7 @@ export default function UserTable({ searchTerm }) {
             </Space>
           }
         >
-          <EditUserForm userDetails={userDetailsEdit} onClose={handleEditUser} />
+          <EditUserForm userDetails={userDetailsEdit} onClose={handleEdit} />
         </Drawer>
 
         <TableContainer
@@ -237,5 +194,9 @@ export default function UserTable({ searchTerm }) {
 }
 
 UserTable.propTypes = {
-  searchTerm: PropTypes.string.isRequired
+  users: PropTypes.array.isRequired,
+  searchTerm: PropTypes.string.isRequired,
+  onDelete: PropTypes.func.isRequired,
+  onEdit: PropTypes.func.isRequired,
+  onStatusUpdate: PropTypes.func.isRequired
 };

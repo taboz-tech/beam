@@ -2,14 +2,26 @@ import { Grid } from '@mui/material';
 import PackagesTable from './PackagesTable';
 import MainCard from 'components/MainCard';
 import { Button, Drawer, Space } from 'antd';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AddPackage from './AddPackage';
 import { SearchOutlined } from '@ant-design/icons';
 import { InputAdornment, OutlinedInput } from '@mui/material';
+import axiosInstance from 'configs/axiosConfig';
 
 const PackagesPage = () => {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [packages, setPackages] = useState([]);
+  useEffect(() => {
+    axiosInstance
+      .get('/packages')
+      .then((response) => {
+        setPackages(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  }, []);
 
   const showDrawer = () => {
     setOpen(true);
@@ -21,6 +33,65 @@ const PackagesPage = () => {
 
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
+  };
+
+  const handleDeletePackage = () => {
+    // Fetch updated Package and set them to state
+    axiosInstance
+      .get('/packages')
+      .then((response) => {
+        setPackages(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+  const handleUpdatePackage = () => {
+    // Fetch updated Packages and set them to state
+    axiosInstance
+      .get('/packages')
+      .then((response) => {
+        setPackages(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  const handleEditPackage = () => {
+    // Fetch updated packages and set them to state
+    axiosInstance
+      .get('/packages')
+      .then((response) => {
+        setPackages(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  const handleAddPackage = () => {
+    // Fetch updated packages and set them to state
+    axiosInstance
+      .get(`/packages`)
+      .then((response) => {
+        setPackages(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  };
+
+  const handlePackageAssignment = () => {
+    // Fetch updated packages and set them to state
+    axiosInstance
+      .get('/packages')
+      .then((response) => {
+        setPackages(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   };
 
   return (
@@ -37,7 +108,7 @@ const PackagesPage = () => {
           </Space>
         }
       >
-        <AddPackage />
+        <AddPackage onAdd={handleAddPackage} onClose={onClose} />
       </Drawer>
 
       <Grid container rowSpacing={4.5} columnSpacing={2.75}>
@@ -70,7 +141,14 @@ const PackagesPage = () => {
             </Grid>
           </Grid>
           <MainCard sx={{ mt: 2 }} content={false}>
-            <PackagesTable searchTerm={searchTerm} />
+            <PackagesTable
+              packages={packages}
+              searchTerm={searchTerm}
+              onDelete={handleDeletePackage}
+              onEdit={handleEditPackage}
+              onUpdate={handleUpdatePackage}
+              onPackageAssignement={handlePackageAssignment}
+            />
           </MainCard>
         </Grid>
       </Grid>

@@ -1,13 +1,11 @@
 import { Table } from 'antd';
 import { Box, TableContainer } from '@mui/material';
-import { useState, useEffect } from 'react';
 import { Button, Drawer, Space, Tooltip, Watermark } from 'antd';
 import { EditOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import DeletePackage from './DeletePackage';
 import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
 import UpdatePackage from './PackageDetails';
-import axiosInstance from 'configs/axiosConfig';
 import PropTypes from 'prop-types';
 import EditPackageForm from './EditPackage';
 import { useSelector } from 'react-redux';
@@ -15,19 +13,8 @@ import VisibilitySharp from '@mui/icons-material/VisibilitySharp';
 import { AssignmentIndOutlined } from '@mui/icons-material';
 import PackageAssignment from './PackageAssignment';
 
-export default function PackageTable({ searchTerm }) {
+export default function PackageTable({ packages, searchTerm, onDelete, onEdit, onUpdate, onPackageAssignement }) {
   const roles = useSelector((state) => state.auth.role);
-  const [packages, setPackages] = useState([]);
-  useEffect(() => {
-    axiosInstance
-      .get('/packages')
-      .then((response) => {
-        setPackages(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  }, []);
   const [packageDetails, setPackageDetails] = useState(null);
   const [open, setOpen] = useState(false);
 
@@ -72,6 +59,27 @@ export default function PackageTable({ searchTerm }) {
   const onCloseAssignment = () => {
     setOpenAssignment(false);
   };
+
+  const handleDelete = () => {
+    onDelete();
+    onClose();
+  };
+
+  const handleEdit = () => {
+    onEdit();
+    onCloseEdit();
+  };
+
+  const handleUpdate = () => {
+    onUpdate();
+    onCloseUpdate();
+  };
+
+  const handleAssignment = () => {
+    onPackageAssignement();
+    onCloseAssignment();
+  };
+
   const isAdmin = roles.includes('admin');
 
   const packageColumn = [
@@ -160,57 +168,6 @@ export default function PackageTable({ searchTerm }) {
       packagy.recipientPhone.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleDeletePackage = () => {
-    // Fetch updated Package and set them to state
-    axiosInstance
-      .get('/packages')
-      .then((response) => {
-        setPackages(response.data);
-        onClose(); // Close the delete Package drawer
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-  const handleUpdatePackage = () => {
-    // Fetch updated Packages and set them to state
-    axiosInstance
-      .get('/packages')
-      .then((response) => {
-        setPackages(response.data);
-        onCloseUpdate(); // Close the update package drawer
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
-  const handleEditPackage = () => {
-    // Fetch updated packages and set them to state
-    axiosInstance
-      .get('/packages')
-      .then((response) => {
-        setPackages(response.data);
-        onCloseEdit(); // Close the edit Package drawer
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
-  const handlePackageAssignment = () => {
-    // Fetch updated packages and set them to state
-    axiosInstance
-      .get('/packages')
-      .then((response) => {
-        setPackages(response.data);
-        onCloseAssignment();
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
   return (
     <Box>
       <Watermark>
@@ -226,7 +183,7 @@ export default function PackageTable({ searchTerm }) {
             </Space>
           }
         >
-          <DeletePackage packageDetails={packageDetails} onClose={handleDeletePackage} />
+          <DeletePackage packageDetails={packageDetails} onClose={handleDelete} />
         </Drawer>
 
         <Drawer
@@ -241,7 +198,7 @@ export default function PackageTable({ searchTerm }) {
             </Space>
           }
         >
-          <UpdatePackage packageDetails={packageDetails} onClose={handleUpdatePackage} />
+          <UpdatePackage packageDetails={packageDetails} onClose={handleUpdate} />
         </Drawer>
 
         <Drawer
@@ -256,7 +213,7 @@ export default function PackageTable({ searchTerm }) {
             </Space>
           }
         >
-          <EditPackageForm packageDetails={packageDetails} onClose={handleEditPackage} />
+          <EditPackageForm packageDetails={packageDetails} onClose={handleEdit} />
         </Drawer>
 
         <Drawer
@@ -271,7 +228,7 @@ export default function PackageTable({ searchTerm }) {
             </Space>
           }
         >
-          <PackageAssignment packageDetails={packageDetails} onClose={handlePackageAssignment} />
+          <PackageAssignment packageDetails={packageDetails} onClose={handleAssignment} />
         </Drawer>
 
         <TableContainer
@@ -311,5 +268,10 @@ export default function PackageTable({ searchTerm }) {
 }
 
 PackageTable.propTypes = {
-  searchTerm: PropTypes.string.isRequired
+  packages: PropTypes.array.isRequired,
+  searchTerm: PropTypes.string.isRequired,
+  onDelete: PropTypes.func.isRequired,
+  onEdit: PropTypes.func.isRequired,
+  onUpdate: PropTypes.func.isRequired,
+  onPackageAssignement: PropTypes.func.isRequired
 };
