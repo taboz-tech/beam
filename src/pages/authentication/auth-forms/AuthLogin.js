@@ -1,6 +1,5 @@
-import {React,useState} from 'react';
+import { React, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-// material-ui
 import {
   Button,
   Checkbox,
@@ -16,15 +15,13 @@ import {
   Stack,
   Typography
 } from '@mui/material';
-// third party
 import * as Yup from 'yup';
 import { Formik } from 'formik';
-// project import
 import FirebaseSocial from './FirebaseSocial';
 import AnimateButton from 'components/@extended/AnimateButton';
-// assets
 import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
-// ============================|| FIREBASE - LOGIN ||============================ //
+
+// ============================||  LOGIN ||============================ //
 const AuthLogin = () => {
   const [checked, setChecked] = React.useState(false);
 
@@ -37,14 +34,14 @@ const AuthLogin = () => {
     event.preventDefault();
   };
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  console.log(isAuthenticated)
+  console.log(isAuthenticated);
 
   return (
     <>
       <Formik
         initialValues={{
-          email: 'info@codedthemes.com',
-          password: '123456',
+          email: 'email@example.com',
+          password: 'password',
           submit: null
         }}
         validationSchema={Yup.object().shape({
@@ -57,15 +54,15 @@ const AuthLogin = () => {
             const response = await fetch('http://192.168.0.108/chikoro/auth/login', {
               method: 'POST',
               headers: {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/json'
               },
               body: JSON.stringify({
                 email: values?.email,
                 password: values?.password,
-                secret_key: 'h2ee3n6MI2MD8afBXqkzuSOJ05NFKxt8',
-              }),
+                secret_key: 'h2ee3n6MI2MD8afBXqkzuSOJ05NFKxt8'
+              })
             });
-        
+
             if (response.ok) {
               // Login is successful, set isAuthenticated to true
               setIsAuthenticated(true);
@@ -80,7 +77,6 @@ const AuthLogin = () => {
             setSubmitting(false);
           }
         }}
-        
       >
         {({ errors, handleBlur, handleChange, handleSubmit, isSubmitting, touched, values }) => (
           <form noValidate onSubmit={handleSubmit}>
