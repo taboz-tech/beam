@@ -91,7 +91,6 @@ const Login = () => {
                     if (response.status === 200) {
                       // Decode the token to extract user information
                       const decodedToken = jwtDecode(response.data.token);
-                      console.log(decodedToken);
 
                       // Login is successful, dispatch the loginSuccess action with decoded information
                       dispatch(
