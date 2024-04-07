@@ -1,7 +1,5 @@
 import PropTypes from 'prop-types';
 import { useRef, useState } from 'react';
-
-// material-ui
 import { useTheme } from '@mui/material/styles';
 import {
   Avatar,
