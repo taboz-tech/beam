@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, TextField, Grid, Typography, Paper } from '@mui/material';
+import { Button, TextField, Grid, Typography, Paper, InputAdornment } from '@mui/material';
 import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
 import * as Yup from 'yup';
@@ -13,7 +13,9 @@ function AddPackage({ onAdd, onClose }) {
     recipientLocation: '',
     additionalNotes: '',
     weight: '',
-    packageDescription: ''
+    packageDescription: '',
+    price: '',
+    currency: 'USD' // Default currency
   });
 
   const [errors, setErrors] = useState({
@@ -23,7 +25,8 @@ function AddPackage({ onAdd, onClose }) {
     recipientLocation: '',
     additionalNotes: '',
     weight: '',
-    packageDescription: ''
+    packageDescription: '',
+    price: ''
   });
 
   const validationSchema = Yup.object().shape({
@@ -33,7 +36,8 @@ function AddPackage({ onAdd, onClose }) {
     recipientLocation: Yup.string().required('Recipient Location is required'),
     additionalNotes: Yup.string(),
     weight: Yup.string().required('Weight is required'),
-    packageDescription: Yup.string().required('Package Description is required')
+    packageDescription: Yup.string().required('Package Description is required'),
+    price: Yup.number().required('Price is required').positive('Price must be positive')
   });
 
   const handleChange = (event) => {
@@ -75,7 +79,9 @@ function AddPackage({ onAdd, onClose }) {
         recipientLocation: packagy.recipientLocation,
         additionalNotes: packagy.additionalNotes,
         weight: Number(packagy.weight),
-        packageDescription: packagy.packageDescription
+        packageDescription: packagy.packageDescription,
+        price: Number(packagy.price),
+        currency: packagy.currency
       };
 
       const response = await axiosInstance.post('packages', data);
@@ -91,7 +97,9 @@ function AddPackage({ onAdd, onClose }) {
           recipientLocation: '',
           additionalNotes: '',
           weight: '',
-          packageDescription: ''
+          packageDescription: '',
+          price: '',
+          currency: 'USD'
         });
       }
     } catch (error) {
@@ -123,6 +131,13 @@ function AddPackage({ onAdd, onClose }) {
     margin: '20px auto'
   };
 
+  const currencies = [
+    {
+      value: 'USD',
+      label: '$ USD'
+    }
+  ];
+
   return (
     <Paper elevation={3} style={paperStyle}>
       <Grid container spacing={2}>
@@ -151,6 +166,35 @@ function AddPackage({ onAdd, onClose }) {
             onChange={handleChange}
             error={Boolean(errors.recipientLocation)}
             helperText={errors.recipientLocation}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Price"
+            variant="outlined"
+            fullWidth
+            name="price"
+            value={packagy.price}
+            onChange={handleChange}
+            error={Boolean(errors.price)}
+            helperText={errors.price}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <select
+                    value={packagy.currency}
+                    onChange={(e) => setPackage((prev) => ({ ...prev, currency: e.target.value }))}
+                    style={{ backgroundColor: 'transparent', border: 'none', outline: 'none' }}
+                  >
+                    {currencies.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </InputAdornment>
+              )
+            }}
           />
         </Grid>
         <Grid item xs={12}>

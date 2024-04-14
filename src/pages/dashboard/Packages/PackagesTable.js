@@ -12,6 +12,7 @@ import { useSelector } from 'react-redux';
 import VisibilitySharp from '@mui/icons-material/VisibilitySharp';
 import { AssignmentIndOutlined } from '@mui/icons-material';
 import PackageAssignment from './PackageAssignment';
+import { useState } from 'react';
 
 export default function PackageTable({ packages, searchTerm, onDelete, onEdit, onUpdate, onPackageAssignement }) {
   const roles = useSelector((state) => state.auth.role);
@@ -89,9 +90,14 @@ export default function PackageTable({ packages, searchTerm, onDelete, onEdit, o
       key: 'ref'
     },
     {
-      title: 'Description',
-      dataIndex: 'packageDescription',
-      key: 'packageDescription'
+      title: 'Price',
+      dataIndex: 'price',
+      key: 'price',
+      render: (price, record) => (
+        <span>
+          {record.currency} ${price}
+        </span>
+      )
     },
     {
       title: 'From',

@@ -33,6 +33,9 @@ function UpdatePackage({ packageDetails, onClose }) {
             Package Details
           </Typography>
           <Typography variant="body1">
+            <strong>Price:</strong> {packageDetails ? `${packageDetails.currency} $${packageDetails.price}` : ''}
+          </Typography>
+          <Typography variant="body1">
             <strong>Ref:</strong> {packageDetails?.ref}
           </Typography>
           <Typography variant="body1">
