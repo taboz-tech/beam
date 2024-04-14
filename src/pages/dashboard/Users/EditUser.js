@@ -63,7 +63,16 @@ const EditUserForm = ({ userDetails, onClose }) => {
     email: Yup.string().email('Invalid email format').required('Email is required'),
     mobile: Yup.string().required('Mobile is required'),
     gender: Yup.string().required('Gender is required'),
-    roles: Yup.string().required('Roles are required')
+    roles: Yup.mixed()
+      .test('is-string-or-array', 'Roles must be a string or an array of strings', (value) => {
+        if (typeof value === 'string') {
+          return value.trim().length > 0;
+        } else if (Array.isArray(value)) {
+          return value.every((role) => typeof role === 'string' && role.trim().length > 0);
+        }
+        return false; // Invalid type
+      })
+      .required('Roles are required')
   });
 
   const handleChange = (event) => {
@@ -97,6 +106,7 @@ const EditUserForm = ({ userDetails, onClose }) => {
 
   const handleSubmit = async () => {
     try {
+      console.log('the roles are ', user.roles);
       await validationSchema.validate(user, { abortEarly: false });
 
       const data = {
@@ -104,7 +114,7 @@ const EditUserForm = ({ userDetails, onClose }) => {
         lastname: user.lastname,
         gender: user?.gender,
         mobile: user.mobile,
-        roles: user.roles,
+        roles: user?.roles,
         email: user.email
       };
 
