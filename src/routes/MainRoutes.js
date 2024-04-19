@@ -10,6 +10,8 @@ const UserPage = Loadable(lazy(() => import('pages/dashboard/Users/UsersPage')))
 const ActivityLogPage = Loadable(lazy(() => import('pages/dashboard/ActivityLog/ActivityLogPage')));
 const AssignmentsPage = Loadable(lazy(() => import('pages/dashboard/Assignment/AssignmentPage')));
 const ChattingPage = Loadable(lazy(() => import('pages/dashboard/Messaging/ChattingPage')));
+const ExpensePage = Loadable(lazy(() => import('pages/dashboard/Expenses/ExpensePage')));
+const ExpenseCategoryPage = Loadable(lazy(() => import('pages/dashboard/Expenses/ExpenceCategories/ExpenseCategoryPage')));
 
 const MainRoutes = {
   path: '/',
@@ -61,6 +63,16 @@ const MainRoutes = {
       path: 'messages',
       element: <ProtectedRoute />,
       children: [{ element: <ChattingPage />, path: '' }]
+    },
+    {
+      path: 'expenses',
+      element: <ProtectedRoute />,
+      children: [{ element: <ExpensePage />, path: '' }]
+    },
+    {
+      path: 'expense/categories',
+      element: <ProtectedRoute roles={['admin']} />,
+      children: [{ element: <ExpenseCategoryPage />, path: '' }]
     }
   ]
 };
