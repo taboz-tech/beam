@@ -5,14 +5,18 @@ import axiosInstance from 'configs/axiosConfig';
 import PieChartComponent from 'components/cards/statistics/PieChart';
 import { Container } from '@mui/material';
 import { Table } from 'antd';
+import moment from 'moment';
+import CustomCard from 'components/cards/statistics/CustomCard';
 
 const AnalyticCard = () => {
   const [dashboardStats, setDashboardStats] = useState({});
+  const [dailyReport, setDailyReport] = useState([]);
   useEffect(() => {
     const fetchData = async () => {
       try {
         const response = await axiosInstance.get('analytics/stats');
         setDashboardStats(response.data);
+        setDailyReport(response.data.dailyReport);
       } catch (error) {
         console.log(error);
       }
@@ -25,6 +29,8 @@ const AnalyticCard = () => {
   const loggedInToday = dashboardStats?.userStats?.loggedInUsersTodayCount;
   const todayLoggedIn = `${loggedInToday} Active`;
   const percentageChange = dashboardStats?.userStats?.percentageChangeFromYesterday;
+  const totalSales = dashboardStats?.totalSales;
+  const totalExpenses = dashboardStats?.totalExpenses;
 
   let userAbsolutePercentageChange;
 
@@ -173,6 +179,35 @@ const AnalyticCard = () => {
     }
   ];
 
+  const dailyReportColumns = [
+    {
+      title: 'Date',
+      dataIndex: 'createdAt',
+      key: 'createdAt',
+      render: (createdAt) => moment(createdAt).format('YYYY-MM-DD')
+    },
+    {
+      title: 'Total Amount',
+      dataIndex: 'totalSales',
+      key: 'totalSales'
+    },
+    {
+      title: 'Total Expenses',
+      dataIndex: 'totalExpenses',
+      key: 'totalExpenses'
+    },
+    {
+      title: 'Packages Received',
+      dataIndex: 'packagesReceived',
+      key: 'packagesReceived'
+    },
+    {
+      title: 'Packages Delivered',
+      dataIndex: 'packagesDelivered',
+      key: 'packagesDelivered'
+    }
+  ];
+
   const usersWithLessAssignmentsColumns = [
     {
       title: 'Name',
@@ -235,6 +270,12 @@ const AnalyticCard = () => {
           isLoss={monthlyIsDecrease}
         />
       </Grid>
+      <Grid item xs={12} sm={6} md={4} lg={3}>
+        <CustomCard amount={totalSales} title={'Total Amount'} text={'You made today'} />
+      </Grid>
+      <Grid item xs={12} sm={6} md={4} lg={3}>
+        <CustomCard amount={totalExpenses} title={'Total Expenses'} text={'You spent today'} />
+      </Grid>
 
       <Container style={{ marginTop: '20px', marginBottom: '20px' }}>
         <Grid container spacing={2}>
@@ -281,6 +322,21 @@ const AnalyticCard = () => {
             />
           </Grid>
         </Grid>
+      </Container>
+      <Container style={{ marginTop: '20px', marginBottom: '20px' }}>
+        {dailyReport.length > 0 && (
+          <Grid item xs={12} style={{ padding: '20px' }}>
+            <Table
+              dataSource={dailyReport}
+              columns={dailyReportColumns}
+              pagination={{
+                showSizeChanger: true,
+                pageSizeOptions: ['10', '20', '50', '100']
+              }}
+              title={() => 'Daily Report'}
+            />
+          </Grid>
+        )}
       </Container>
 
       <Container style={{ marginTop: '20px', marginBottom: '20px' }}>
