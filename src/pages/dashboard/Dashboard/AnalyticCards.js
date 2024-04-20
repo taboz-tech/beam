@@ -189,12 +189,14 @@ const AnalyticCard = () => {
     {
       title: 'Total Amount',
       dataIndex: 'totalSales',
-      key: 'totalSales'
+      key: 'totalSales',
+      render: (totalSales) => `$ ${totalSales.toFixed(2)}`
     },
     {
       title: 'Total Expenses',
       dataIndex: 'totalExpenses',
-      key: 'totalExpenses'
+      key: 'totalExpenses',
+      render: (totalExpenses) => `$ ${totalExpenses.toFixed(2)}`
     },
     {
       title: 'Packages Received',

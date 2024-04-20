@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button, TextField, Grid, Typography, Paper } from '@mui/material';
+import { Button, TextField, Grid, Typography, Paper, InputAdornment } from '@mui/material';
 import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
 import * as Yup from 'yup';
@@ -13,7 +13,9 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
     recipientLocation: packageDetails.recipientLocation,
     additionalNotes: packageDetails.additionalNotes,
     weight: packageDetails.weight.toString(),
-    packageDescription: packageDetails.packageDescription
+    packageDescription: packageDetails.packageDescription,
+    price: packageDetails.price,
+    currency: packageDetails.currency
   });
 
   const [errors, setErrors] = useState({
@@ -23,7 +25,9 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
     recipientLocation: '',
     additionalNotes: '',
     weight: '',
-    packageDescription: ''
+    packageDescription: '',
+    price: '',
+    currency: ''
   });
 
   useEffect(() => {
@@ -35,7 +39,9 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
       recipientLocation: '',
       additionalNotes: '',
       weight: '',
-      packageDescription: ''
+      packageDescription: '',
+      price: '',
+      currency: ''
     });
 
     // Update package state
@@ -46,7 +52,9 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
       recipientLocation: packageDetails.recipientLocation,
       additionalNotes: packageDetails.additionalNotes || '',
       weight: packageDetails.weight.toString(),
-      packageDescription: packageDetails.packageDescription
+      packageDescription: packageDetails.packageDescription,
+      price: packageDetails.price,
+      currency: packageDetails.currency
     });
   }, [packageDetails]);
 
@@ -58,7 +66,9 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
       recipientLocation: '',
       additionalNotes: '',
       weight: '',
-      packageDescription: ''
+      packageDescription: '',
+      price: '',
+      currency: ''
     });
   };
 
@@ -69,7 +79,8 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
     recipientLocation: Yup.string().required('Recipient Location is required'),
     additionalNotes: Yup.string(),
     weight: Yup.string().required('Weight is required'),
-    packageDescription: Yup.string().required('Package Description is required')
+    packageDescription: Yup.string().required('Package Description is required'),
+    price: Yup.number().required('Price is required').positive('Price must be positive')
   });
 
   const handleChange = (event) => {
@@ -112,7 +123,9 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
         recipientLocation: packagy.recipientLocation,
         additionalNotes: packagy.additionalNotes || '',
         weight: Number(packagy.weight),
-        packageDescription: packagy.packageDescription
+        packageDescription: packagy.packageDescription,
+        price: Number(packagy.price),
+        currency: packagy.currency
       };
 
       const response = await axiosInstance.patch(`packages/${packageDetails._id}`, data);
@@ -125,7 +138,9 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
           recipientLocation: '',
           additionalNotes: '',
           weight: '',
-          packageDescription: ''
+          packageDescription: '',
+          price: '',
+          currency: ''
         });
         onClose();
       }
@@ -157,6 +172,13 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
     width: 400,
     margin: '20px auto'
   };
+
+  const currencies = [
+    {
+      value: 'USD',
+      label: '$ USD'
+    }
+  ];
 
   return (
     <Paper elevation={3} style={paperStyle}>
@@ -198,6 +220,35 @@ const EditPackageForm = ({ packageDetails, onClose }) => {
             onChange={handleChange}
             error={Boolean(errors.packageDescription)}
             helperText={errors.packageDescription}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TextField
+            label="Price"
+            variant="outlined"
+            fullWidth
+            name="price"
+            value={packagy.price}
+            onChange={handleChange}
+            error={Boolean(errors.price)}
+            helperText={errors.price}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <select
+                    value={packagy.currency}
+                    onChange={(e) => setPackage((prev) => ({ ...prev, currency: e.target.value }))}
+                    style={{ backgroundColor: 'transparent', border: 'none', outline: 'none' }}
+                  >
+                    {currencies.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </InputAdornment>
+              )
+            }}
           />
         </Grid>
         <Grid item xs={12}>
