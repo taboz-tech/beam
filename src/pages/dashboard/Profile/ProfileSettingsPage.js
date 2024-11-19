@@ -9,7 +9,7 @@ import maleIcon from 'assets/images/users/male_user_icon.png';
 import femaleIcon from 'assets/images/users/female_user_icon.png';
 import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
-import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
+import avatar1 from 'assets/images/users/beamLogo.svg';
 
 const ProfileSettingsPage = () => {
   const [selectedOption, setSelectedOption] = useState('account');
@@ -198,7 +198,7 @@ const ProfileSettingsPage = () => {
               height: 'auto'
             }}
             src={avatar1}
-            alt="hotCourier"
+            alt="Beam"
           />
         </Grid>
       </Grid>

@@ -6,7 +6,7 @@ import { EditOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import DeleteUser from './DeleteUser';
 import EditUserForm from './EditUser';
-import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
+import avatar1 from 'assets/images/users/beamLogo.svg';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 
@@ -185,7 +185,7 @@ export default function UserTable({ users, searchTerm, onDelete, onEdit, onStatu
               margin: '0 auto'
             }}
             src={avatar1}
-            alt="hotCourier"
+            alt="Beam"
           />
         </TableContainer>
       </Watermark>

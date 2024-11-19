@@ -15,7 +15,7 @@ const AuthFooter = () => {
         textAlign={matchDownSM ? 'center' : 'inherit'}
       >
         <Typography variant="subtitle2" color="secondary" component="span">
-          &copy; hotCourier system by&nbsp;
+          &copy; Beam system by&nbsp;
           <Typography component={Link} variant="subtitle2" href="https://wa.me/+263715328408" target="_blank" underline="hover">
             SoftwareSculpts
           </Typography>

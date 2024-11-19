@@ -1,6 +1,6 @@
-# HotCourier Management System
+# Beam Management System
 
-HotCourier Management System frontend is built with React, offering a modern and intuitive user interface for managing courier services. It provides access to various features such as package management, activity logging, profile settings, user management, and assignment tracking. With its responsive design and efficient user experience, HotCourier Management System frontend simplifies the management of courier services for users.
+Beam Management System frontend is built with React, offering a modern and intuitive user interface for managing courier services. It provides access to various features such as package management, activity logging, profile settings, user management, and assignment tracking. With its responsive design and efficient user experience, Beam Management System frontend simplifies the management of courier services for users.
 
 ---
 
@@ -21,13 +21,13 @@ HotCourier Management System frontend is built with React, offering a modern and
 1.  **Clone the repository:**
 
     ```
-    git clone https://github.com/taboz-tech/hotCourier.git
+    git clone https://github.com/taboz-tech/beam.git
     ```
 
 2.  **Install dependencies:**
 
     ```
-    cd hotCourier
+    cd beam
     npm install
     ```
 
@@ -39,7 +39,7 @@ HotCourier Management System frontend is built with React, offering a modern and
         REACT_APP_VERSION = $$
         GENERATE_SOURCEMAP = false
         REACT_APP_PORT=3060
-        REACT_APP_API_BASE_URL=http://109.199.117.66:3061/hotCourier
+        REACT_APP_API_BASE_URL=http://109.199.117.66:3061/beam
         REACT_APP_SOCKET_SERVER_URL=http://109.199.117.66:3061
 
         ```

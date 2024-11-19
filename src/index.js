@@ -21,7 +21,7 @@ function Main() {
     <StrictMode>
       <ReduxProvider store={store}>
         <PersistGate loading={null} persistor={persistor}>
-          <BrowserRouter basename="/hotCourier">
+          <BrowserRouter basename="/beam">
             <App />
           </BrowserRouter>
         </PersistGate>

@@ -3,7 +3,7 @@ import { Button, Row, Col } from 'antd';
 import Swal from 'sweetalert2';
 import PropTypes from 'prop-types';
 import axiosInstance from 'configs/axiosConfig';
-import avatar1 from 'assets/images/users/hotCourierLogo.jpg';
+import avatar1 from 'assets/images/users/beamLogo.svg';
 
 function DeleteUser({ userDetails, onClose }) {
   const { firstname, lastname } = userDetails;
@@ -94,7 +94,7 @@ function DeleteUser({ userDetails, onClose }) {
           margin: '0 auto'
         }}
         src={avatar1}
-        alt="hotCourier"
+        alt="Beam"
       />
     </>
   );
