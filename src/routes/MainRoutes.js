@@ -7,6 +7,8 @@ const DashboardDefault = Loadable(lazy(() => import('pages/dashboard/Dashboard')
 const ProfileSettingsPage = Loadable(lazy(() => import('pages/dashboard/Profile/ProfileSettingsPage')));
 const UserPage = Loadable(lazy(() => import('pages/dashboard/Users/UsersPage')));
 const ActivityLogPage = Loadable(lazy(() => import('pages/dashboard/ActivityLog/ActivityLogPage')));
+const SchoolPage = Loadable(lazy(() => import('pages/dashboard/Schools/SchoolPage')));
+const StudentPage = Loadable(lazy(() => import('pages/dashboard/Students/StudentPage')));
 
 const MainRoutes = {
   path: '/',
@@ -42,6 +44,16 @@ const MainRoutes = {
       path: 'users',
       element: <ProtectedRoute roles={['admin']} />,
       children: [{ element: <UserPage />, path: '' }]
+    },
+    {
+      path: 'schools',
+      element: <ProtectedRoute />,
+      children: [{ element: <SchoolPage />, path: '' }]
+    },
+    {
+      path: 'students',
+      element: <ProtectedRoute />,
+      children: [{ element: <StudentPage />, path: '' }]
     }
   ]
 };

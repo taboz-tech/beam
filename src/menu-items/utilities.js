@@ -16,6 +16,22 @@ const utilities = {
       roles: ['admin']
     },
     {
+      id: 'util-students',
+      title: 'Students',
+      type: 'item',
+      url: '/students',
+      icon: HistoryOutlined,
+      breadcrumbs: false
+    },
+    {
+      id: 'util-school',
+      title: 'Schools',
+      type: 'item',
+      url: '/schools',
+      icon: HistoryOutlined,
+      breadcrumbs: false
+    },
+    {
       id: 'util-log',
       title: 'Activity Log',
       type: 'item',
