@@ -60,7 +60,7 @@ function AddSchool({ onAdd, onClose }) {
 
   const handleSubmit = async () => {
     try {
-      await validationSchema.validate(user, { abortEarly: false });
+      await validationSchema.validate(school, { abortEarly: false });
 
       const data = {
         name: school.name,
@@ -76,7 +76,7 @@ function AddSchool({ onAdd, onClose }) {
         onClose();
         onAdd();
 
-        setUser({
+        setSchool({
           name: '',
           email: '',
           contactNumber: '',
@@ -94,6 +94,7 @@ function AddSchool({ onAdd, onClose }) {
 
         setErrors(newErrors);
       } else {
+        console.log(error);
         if (error.response.status === 409) {
           sessionError(error.response.data.message);
         } else if (error.response.status === 400) {

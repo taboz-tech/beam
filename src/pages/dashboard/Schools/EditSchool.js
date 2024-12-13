@@ -24,7 +24,7 @@ const EditSchoolForm = ({ schoolDetails, onClose }) => {
 
   useEffect(() => {
     // Reset errors when schoolDetails change
-    if (userDetails) {
+    if (schoolDetails) {
       setErrors({
         name: '',
         email: '',
@@ -33,7 +33,7 @@ const EditSchoolForm = ({ schoolDetails, onClose }) => {
         address: ''
       });
 
-      setUser({
+      setSchool({
         name: schoolDetails.name,
         email: schoolDetails.email,
         contactNumber: schoolDetails.contactNumber,

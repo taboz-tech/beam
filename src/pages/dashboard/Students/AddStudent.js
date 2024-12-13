@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, TextField, Grid, Typography, Paper, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
 import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
@@ -37,6 +37,20 @@ function AddStudent({ onAdd, onClose }) {
     address: ''
   });
 
+  const fetchData = async (url, setter) => {
+    try {
+      const response = await axiosInstance.get(url);
+      setter(response.data);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    }
+  };
+
+  const [schools, setSchools] = useState([]);
+  useEffect(() => {
+    fetchData(`/schools`, setSchools);
+  }, []);
+
   const validationSchema = Yup.object().shape({
     firstname: Yup.string()
       .required('First Name is required')
@@ -47,7 +61,7 @@ function AddStudent({ onAdd, onClose }) {
       .min(2, 'Last Name must be at least 2 characters')
       .max(50, 'Last Name must not exceed 50 characters'),
     email: Yup.string().email('Invalid email format').required('Email is required'),
-    gender: Yup.string().required('Gender is required').oneOf(['Male', 'Female', 'Other'], 'Invalid gender selected'),
+    gender: Yup.string().required('Gender is required').oneOf(['male', 'female', 'other'], 'Invalid gender selected'),
     dateOfBirth: Yup.date().required('Date of Birth is required').max(new Date(), 'Date of Birth cannot be in the future'),
     mobile: Yup.string()
       .required('Mobile number is required')
@@ -119,7 +133,7 @@ function AddStudent({ onAdd, onClose }) {
         lastname: student.lastname,
         gender: student.gender,
         dateOfBirth: student.dateOfBirth,
-        moobile: student.moobile,
+        mobile: student.mobile,
         school: student.school,
         guardianName: student.guardianName,
         guardianContact: student.guardianContact,
@@ -260,17 +274,22 @@ function AddStudent({ onAdd, onClose }) {
             />
           </LocalizationProvider>
         </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            label="School"
-            variant="outlined"
-            fullWidth
-            name="school"
-            value={student.school}
-            onChange={handleChange}
-            error={Boolean(errors.school)}
-            helperText={errors.school}
-          />
+        <Grid item xs={12}>
+          <FormControl fullWidth variant="outlined" error={Boolean(errors.grade)}>
+            <InputLabel>School</InputLabel>
+            <Select name="school" value={student.school} onChange={handleChange} label="School">
+              {schools.map((school) => (
+                <MenuItem key={school._id} value={school._id}>
+                  {school.name}
+                </MenuItem>
+              ))}
+            </Select>
+            {Boolean(errors.school) && (
+              <Typography variant="caption" color="error">
+                {errors.school}
+              </Typography>
+            )}
+          </FormControl>
         </Grid>
         <Grid item xs={12} sm={6}>
           <TextField

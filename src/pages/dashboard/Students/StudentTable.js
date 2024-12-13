@@ -74,7 +74,8 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
     {
       title: 'School',
       dataIndex: 'school',
-      key: 'school'
+      key: 'school',
+      render: (record) => (record ? record.name : '')
     },
     {
       title: 'Grade',
