@@ -8,7 +8,7 @@ function DeletePayment({ payment, onDelete, onClose }) {
   const handleDelete = async () => {
     try {
       const response = await axiosInstance.delete(`/payments/${payment._id}`);
-      
+
       if (response.status === 200) {
         Swal.fire({
           icon: 'success',
@@ -45,12 +45,7 @@ function DeletePayment({ payment, onDelete, onClose }) {
         Payment Type: {payment.paymentType}
       </Typography>
       <Box mt={2}>
-        <Button
-          variant="contained"
-          color="error"
-          onClick={handleDelete}
-          style={{ marginRight: '10px' }}
-        >
+        <Button variant="contained" color="error" onClick={handleDelete} style={{ marginRight: '10px' }}>
           Delete
         </Button>
         <Button variant="outlined" onClick={onClose}>

@@ -60,12 +60,7 @@ export default function Payments() {
       <Box>
         <Stack direction="row" alignItems="center" justifyContent="space-between" mb={5}>
           <Typography variant="h4">Payments</Typography>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={showAddDrawer}
-            style={{ display: 'flex', alignItems: 'center' }}
-          >
+          <Button type="primary" icon={<PlusOutlined />} onClick={showAddDrawer} style={{ display: 'flex', alignItems: 'center' }}>
             New Payment
           </Button>
         </Stack>
@@ -73,12 +68,7 @@ export default function Payments() {
         <Card>
           <Grid container spacing={2} sx={{ padding: 2 }}>
             <Grid item xs={12} sm={6} md={4}>
-              <Input
-                placeholder="Search payments..."
-                prefix={<SearchOutlined />}
-                onChange={handleSearch}
-                style={{ width: '100%' }}
-              />
+              <Input placeholder="Search payments..." prefix={<SearchOutlined />} onChange={handleSearch} style={{ width: '100%' }} />
             </Grid>
           </Grid>
 
@@ -87,24 +77,12 @@ export default function Payments() {
               {error}
             </Typography>
           ) : (
-            <PaymentTable
-              payments={payments}
-              searchTerm={searchTerm}
-              onDelete={handleDelete}
-              onEdit={handleEdit}
-              loading={loading}
-            />
+            <PaymentTable payments={payments} searchTerm={searchTerm} onDelete={handleDelete} onEdit={handleEdit} loading={loading} />
           )}
         </Card>
       </Box>
 
-      <Drawer
-        title="Add Payment"
-        placement="right"
-        onClose={onCloseAdd}
-        open={openAdd}
-        width={720}
-      >
+      <Drawer title="Add Payment" placement="right" onClose={onCloseAdd} open={openAdd} width={720}>
         <AddPayment onAdd={handleAdd} onClose={onCloseAdd} />
       </Drawer>
     </>

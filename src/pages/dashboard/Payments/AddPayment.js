@@ -4,9 +4,6 @@ import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
 import * as Yup from 'yup';
 import PropTypes from 'prop-types';
-import { DatePicker } from '@mui/x-date-pickers';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
 
 function AddPayment({ onAdd, onClose }) {
   const [payment, setPayment] = useState({

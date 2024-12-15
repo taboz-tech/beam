@@ -9,6 +9,8 @@ const UserPage = Loadable(lazy(() => import('pages/dashboard/Users/UsersPage')))
 const ActivityLogPage = Loadable(lazy(() => import('pages/dashboard/ActivityLog/ActivityLogPage')));
 const SchoolPage = Loadable(lazy(() => import('pages/dashboard/Schools/SchoolPage')));
 const StudentPage = Loadable(lazy(() => import('pages/dashboard/Students/StudentPage')));
+const Payments = Loadable(lazy(() => import('pages/dashboard/Payments/index')));
+
 
 const MainRoutes = {
   path: '/',
@@ -54,6 +56,11 @@ const MainRoutes = {
       path: 'students',
       element: <ProtectedRoute />,
       children: [{ element: <StudentPage />, path: '' }]
+    },
+    {
+      path: 'payments',
+      element: <ProtectedRoute />,
+      children: [{ element: <Payments />, path: '' }]
     }
   ]
 };

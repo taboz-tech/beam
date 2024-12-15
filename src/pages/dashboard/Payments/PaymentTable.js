@@ -1,7 +1,7 @@
 import { Table } from 'antd';
 import { Box, TableContainer } from '@mui/material';
 import { useState } from 'react';
-import { Button, Switch, Drawer, Space, Tooltip } from 'antd';
+import { Button, Drawer, Tooltip } from 'antd';
 import { EditOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import PropTypes from 'prop-types';
@@ -105,23 +105,10 @@ export default function PaymentTable({ payments, searchTerm, onDelete, onEdit })
       render: (record) => (
         <div style={{ display: 'flex', gap: '10px' }}>
           <Tooltip title="Edit Payment">
-            <Button
-              type="primary"
-              shape="circle"
-              icon={<EditOutlined />}
-              size="small"
-              onClick={() => showEditDrawer(record)}
-            />
+            <Button type="primary" shape="circle" icon={<EditOutlined />} size="small" onClick={() => showEditDrawer(record)} />
           </Tooltip>
           <Tooltip title="Delete Payment">
-            <Button
-              type="primary"
-              danger
-              shape="circle"
-              icon={<BsTrashFill />}
-              size="small"
-              onClick={() => showDrawer(record)}
-            />
+            <Button type="primary" danger shape="circle" icon={<BsTrashFill />} size="small" onClick={() => showDrawer(record)} />
           </Tooltip>
         </div>
       )
@@ -146,28 +133,12 @@ export default function PaymentTable({ payments, searchTerm, onDelete, onEdit })
         <Table columns={paymentColumns} dataSource={filteredPayments} rowKey="_id" />
       </TableContainer>
 
-      <Drawer
-        title="Delete Payment"
-        placement="right"
-        onClose={onClose}
-        open={open}
-        width={500}
-      >
-        {paymentDetails && (
-          <DeletePayment payment={paymentDetails} onDelete={handleDelete} onClose={onClose} />
-        )}
+      <Drawer title="Delete Payment" placement="right" onClose={onClose} open={open} width={500}>
+        {paymentDetails && <DeletePayment payment={paymentDetails} onDelete={handleDelete} onClose={onClose} />}
       </Drawer>
 
-      <Drawer
-        title="Edit Payment"
-        placement="right"
-        onClose={onCloseEdit}
-        open={openEdit}
-        width={720}
-      >
-        {paymentDetailsEdit && (
-          <EditPaymentForm payment={paymentDetailsEdit} onEdit={handleEdit} onClose={onCloseEdit} />
-        )}
+      <Drawer title="Edit Payment" placement="right" onClose={onCloseEdit} open={openEdit} width={720}>
+        {paymentDetailsEdit && <EditPaymentForm payment={paymentDetailsEdit} onEdit={handleEdit} onClose={onCloseEdit} />}
       </Drawer>
     </Box>
   );

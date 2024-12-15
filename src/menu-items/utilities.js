@@ -32,6 +32,14 @@ const utilities = {
       breadcrumbs: false
     },
     {
+      id: 'util-payments',
+      title: 'Payments',
+      type: 'item',
+      url: '/payments',
+      icon: HistoryOutlined,
+      breadcrumbs: false
+    },
+    {
       id: 'util-log',
       title: 'Activity Log',
       type: 'item',
