@@ -46,6 +46,14 @@ const utilities = {
       url: '/logs',
       icon: HistoryOutlined,
       breadcrumbs: false
+    },
+    {
+      id: 'util-verification',
+      title: 'Verification',
+      type: 'item',
+      url: 'verification',
+      icon: HistoryOutlined,
+      breadcrumbs: false
     }
   ]
 };
