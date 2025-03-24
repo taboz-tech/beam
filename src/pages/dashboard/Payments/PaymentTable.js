@@ -1,17 +1,20 @@
 import { Table } from 'antd';
-import { Box, TableContainer } from '@mui/material';
 import { useState } from 'react';
-import { Button, Drawer, Tooltip } from 'antd';
-import { EditOutlined } from '@ant-design/icons';
+import { Button, Drawer, Tooltip, Modal } from 'antd';
+import { EditOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 import DeletePayment from './DeletePayment';
 import EditPaymentForm from './EditPayment';
+import { message } from 'antd';
+import axiosInstance from 'configs/axiosConfig';
 
 export default function PaymentTable({ payments, searchTerm, onDelete, onEdit }) {
   const [paymentDetails, setPaymentDetails] = useState(null);
   const [open, setOpen] = useState(false);
+  const [approvalModalVisible, setApprovalModalVisible] = useState(false);
+  const [selectedPaymentForApproval, setSelectedPaymentForApproval] = useState(null);
 
   const showDrawer = (record) => {
     setOpen(true);
@@ -42,6 +45,19 @@ export default function PaymentTable({ payments, searchTerm, onDelete, onEdit })
   const handleEdit = () => {
     onEdit();
     onCloseEdit();
+  };
+
+  const handlePaymentStatusChange = async (record, value) => {
+    try {
+      await axiosInstance.put(`/payments/receipt/${record.receiptNumber}`, {
+        status: value
+      });
+      message.success('Payment status updated successfully');
+      setApprovalModalVisible(false); // Close the modal
+      onEdit(); // Refresh data
+    } catch (error) {
+      message.error(error.response?.data?.error || 'Failed to update payment status');
+    }
   };
 
   const paymentColumns = [
@@ -104,6 +120,18 @@ export default function PaymentTable({ payments, searchTerm, onDelete, onEdit })
       key: 'action',
       render: (record) => (
         <div style={{ display: 'flex', gap: '10px' }}>
+          <Tooltip title="Approve Payment">
+            <Button
+              type="primary"
+              shape="circle"
+              icon={<CheckCircleOutlined />}
+              size="small"
+              onClick={() => {
+                setSelectedPaymentForApproval(record);
+                setApprovalModalVisible(true);
+              }}
+            />
+          </Tooltip>
           <Tooltip title="Edit Payment">
             <Button type="primary" shape="circle" icon={<EditOutlined />} size="small" onClick={() => showEditDrawer(record)} />
           </Tooltip>
@@ -118,20 +146,48 @@ export default function PaymentTable({ payments, searchTerm, onDelete, onEdit })
   const filteredPayments = payments.filter((payment) => {
     const searchString = searchTerm.toLowerCase();
     return (
-      payment.receiptNumber.toLowerCase().includes(searchString) ||
-      payment.student?.firstname.toLowerCase().includes(searchString) ||
-      payment.student?.lastname.toLowerCase().includes(searchString) ||
-      payment.school?.name.toLowerCase().includes(searchString) ||
-      payment.paymentType.toLowerCase().includes(searchString) ||
-      payment.paymentMethod.toLowerCase().includes(searchString)
+      payment.receiptNumber?.toLowerCase().includes(searchString) ||
+      payment.student?.firstname?.toLowerCase().includes(searchString) ||
+      payment.student?.lastname?.toLowerCase().includes(searchString) ||
+      payment.school?.name?.toLowerCase().includes(searchString) ||
+      payment.paymentType?.toLowerCase().includes(searchString) ||
+      payment.paymentMethod?.toLowerCase().includes(searchString)
     );
   });
 
   return (
-    <Box>
-      <TableContainer>
-        <Table columns={paymentColumns} dataSource={filteredPayments} rowKey="_id" />
-      </TableContainer>
+    <div style={{ padding: 24 }}>
+      <Table columns={paymentColumns} dataSource={filteredPayments} rowKey="_id" />
+      {/* Approval Modal */}
+      <Modal
+        title="Approve Payment"
+        visible={approvalModalVisible}
+        onCancel={() => setApprovalModalVisible(false)}
+        footer={[
+          <Button key="cancel" onClick={() => setApprovalModalVisible(false)}>
+            Cancel
+          </Button>,
+          <Button key="completed" type="primary" onClick={() => handlePaymentStatusChange(selectedPaymentForApproval, 'completed')}>
+            Approve
+          </Button>,
+          <Button
+            key="failed"
+            style={{ backgroundColor: '#ff4d4f', color: 'white' }}
+            onClick={() => handlePaymentStatusChange(selectedPaymentForApproval, 'failed')}
+          >
+            Reject
+          </Button>
+        ]}
+      >
+        {selectedPaymentForApproval && (
+          <div>
+            <p>Are you sure you want to approve/reject this payment?</p>
+            <p>Receipt Number: {selectedPaymentForApproval.receiptNumber}</p>
+            <p>Amount: ${selectedPaymentForApproval.amount.toFixed(2)}</p>
+            <p>Student: {`${selectedPaymentForApproval.student?.firstname} ${selectedPaymentForApproval.student?.lastname}`}</p>
+          </div>
+        )}
+      </Modal>
 
       <Drawer title="Delete Payment" placement="right" onClose={onClose} open={open} width={500}>
         {paymentDetails && <DeletePayment payment={paymentDetails} onDelete={handleDelete} onClose={onClose} />}
@@ -140,7 +196,7 @@ export default function PaymentTable({ payments, searchTerm, onDelete, onEdit })
       <Drawer title="Edit Payment" placement="right" onClose={onCloseEdit} open={openEdit} width={720}>
         {paymentDetailsEdit && <EditPaymentForm payment={paymentDetailsEdit} onEdit={handleEdit} onClose={onCloseEdit} />}
       </Drawer>
-    </Box>
+    </div>
   );
 }
 
