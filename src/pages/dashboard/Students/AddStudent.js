@@ -165,20 +165,24 @@ function AddStudent({ onAdd, onClose }) {
     } catch (error) {
       if (error.name === 'ValidationError') {
         const newErrors = {};
-
         error.inner.forEach((e) => {
           newErrors[e.path] = e.message;
         });
-
         setErrors(newErrors);
       } else {
-        if (error.response.status === 409) {
-          sessionError(error.response.data.message);
-        } else if (error.response.status === 400) {
-          console.error(error.response.data);
+        if (error.response?.status === 409) {
+          // Handle 409 Conflict error
+          const errorMessage = error.response.data?.error?.includes('same name') 
+            ? 'Student with same name exists in this school' 
+            : 'Email already exists';
+          sessionError(errorMessage || 'Conflict detected');
+        } else if (error.response?.status === 400) {
+          // Handle 400 Bad Request
+          console.error('Bad Request:', error.response.data);
           sessionError('Oops, something went wrong!');
         } else {
-          // Handle other response codes as needed
+          // Handle generic errors
+          console.error('Unexpected error:', error);
           sessionError('Oops, something went wrong!');
         }
       }
