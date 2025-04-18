@@ -75,11 +75,13 @@ const StudentPage = () => {
     const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
 
     axiosInstance
-      .put(`/students/${studentId}/status`, { status: newStatus })
+      .patch(`/students/${studentId}/verify`, { status: newStatus })
       .then(() => {
         // Update the students' status in the state
         setStudents((prevStudents) =>
-          prevStudents.map((student) => (student._id === studentId ? { ...student, status: newStatus } : user))
+          prevStudents.map((student) => 
+            student._id === studentId ? { ...student, status: newStatus } : student
+          )
         );
       })
       .catch((error) => {

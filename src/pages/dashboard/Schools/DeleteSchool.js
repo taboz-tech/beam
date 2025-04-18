@@ -3,7 +3,7 @@ import { Button, Row, Col } from 'antd';
 import Swal from 'sweetalert2';
 import PropTypes from 'prop-types';
 import axiosInstance from 'configs/axiosConfig';
-import avatar1 from 'assets/images/users/beamLogo.svg';
+import avatar1 from 'assets/images/users/coatofarms.png';
 
 function DeleteSchool({ schoolDetails, onClose }) {
   const { name } = schoolDetails;

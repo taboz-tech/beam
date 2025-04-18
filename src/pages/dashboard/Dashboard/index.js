@@ -1,6 +1,6 @@
 import { Grid, Typography } from '@mui/material';
 import AnalyticCard from './AnalyticCards';
-import avatar1 from 'assets/images/users/beamLogo.svg';
+import avatar1 from 'assets/images/users/coatofarms.png';
 import { Watermark } from 'antd';
 
 const DashboardDefault = () => {

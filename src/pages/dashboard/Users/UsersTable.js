@@ -6,7 +6,7 @@ import { EditOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import DeleteUser from './DeleteUser';
 import EditUserForm from './EditUser';
-import avatar1 from 'assets/images/users/beamLogo.svg';
+import avatar1 from 'assets/images/users/coatofarms.png';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 

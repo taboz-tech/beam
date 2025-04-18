@@ -9,7 +9,7 @@ import maleIcon from 'assets/images/users/male_user_icon.png';
 import femaleIcon from 'assets/images/users/female_user_icon.png';
 import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
-import avatar1 from 'assets/images/users/beamLogo.svg';
+import avatar1 from 'assets/images/users/coatofarms.png';
 
 const ProfileSettingsPage = () => {
   const [selectedOption, setSelectedOption] = useState('account');

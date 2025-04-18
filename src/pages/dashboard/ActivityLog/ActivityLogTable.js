@@ -2,7 +2,7 @@ import { Table } from 'antd';
 import { Box, TableContainer } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { Watermark } from 'antd';
-import avatar1 from 'assets/images/users/beamLogo.svg';
+import avatar1 from 'assets/images/users/coatofarms.png';
 import axiosInstance from 'configs/axiosConfig';
 import PropTypes from 'prop-types';
 import moment from 'moment';

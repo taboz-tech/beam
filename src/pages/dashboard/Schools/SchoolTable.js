@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button, Drawer, Space, Tooltip, Watermark } from 'antd';
 import { EditOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
-import avatar1 from 'assets/images/users/beamLogo.svg';
+import avatar1 from 'assets/images/users/coatofarms.png';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 import DeleteSchool from './DeleteSchool';

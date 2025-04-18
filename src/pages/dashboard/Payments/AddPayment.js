@@ -15,7 +15,6 @@ function AddPayment({ onAdd, onClose }) {
     term: '',
     academicYear: '',
     receiptNumber: '',
-    status: 'completed',
     notes: ''
   });
 
@@ -28,7 +27,6 @@ function AddPayment({ onAdd, onClose }) {
     term: '',
     academicYear: '',
     receiptNumber: '',
-    status: '',
     notes: ''
   });
 
@@ -243,23 +241,6 @@ function AddPayment({ onAdd, onClose }) {
               error={!!errors.receiptNumber}
               helperText={errors.receiptNumber}
             />
-          </Grid>
-
-          <Grid item xs={12} sm={6}>
-            <FormControl fullWidth error={!!errors.status}>
-              <InputLabel>Status</InputLabel>
-              <Select name="status" value={payment.status} onChange={handleChange}>
-                <MenuItem value="pending">Pending</MenuItem>
-                <MenuItem value="completed">Completed</MenuItem>
-                <MenuItem value="failed">Failed</MenuItem>
-                <MenuItem value="refunded">Refunded</MenuItem>
-              </Select>
-              {errors.status && (
-                <Typography variant="caption" color="error">
-                  {errors.status}
-                </Typography>
-              )}
-            </FormControl>
           </Grid>
 
           <Grid item xs={12}>
