@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Button, TextField, Grid, Typography, Paper } from '@mui/material';
+import { Button, TextField, Grid, Typography, Paper, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
 import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
 import * as Yup from 'yup';
 import PropTypes from 'prop-types';
 
 const EditSchoolForm = ({ schoolDetails, onClose }) => {
+  const [districts, setDistricts] = useState([]);
   const [school, setSchool] = useState({
     name: schoolDetails.name,
     email: schoolDetails.email,
     contactNumber: schoolDetails.contactNumber,
     principal: schoolDetails.principal,
-    address: schoolDetails.address
+    address: schoolDetails.address,
+    district: schoolDetails.district?._id || ''
   });
 
   const [errors, setErrors] = useState({
@@ -22,6 +24,19 @@ const EditSchoolForm = ({ schoolDetails, onClose }) => {
     address: ''
   });
 
+  // Fetch districts
+  useEffect(() => {
+    const fetchDistricts = async () => {
+      try {
+        const response = await axiosInstance.get('/districts');
+        setDistricts(response.data.districts);
+      } catch (error) {
+        console.error('Error fetching districts:', error);
+      }
+    };
+    fetchDistricts();
+  }, []);
+
   useEffect(() => {
     // Reset errors when schoolDetails change
     if (schoolDetails) {
@@ -30,7 +45,8 @@ const EditSchoolForm = ({ schoolDetails, onClose }) => {
         email: '',
         contactNumber: '',
         principal: '',
-        address: ''
+        address: '',
+        district: ''
       });
 
       setSchool({
@@ -49,7 +65,8 @@ const EditSchoolForm = ({ schoolDetails, onClose }) => {
       email: '',
       contactNumber: '',
       principal: '',
-      address: ''
+      address: '',
+      district: ''
     });
   };
 
@@ -58,7 +75,8 @@ const EditSchoolForm = ({ schoolDetails, onClose }) => {
     email: Yup.string().email('Invalid email format').required('Email is required'),
     contactNumber: Yup.string().required('Contact Number is required'),
     principal: Yup.string().required('Principal are required'),
-    address: Yup.string().required('Address is require')
+    address: Yup.string().required('Address is require'),
+    district: Yup.string().required('District is required')
   });
 
   const handleChange = (event) => {
@@ -99,7 +117,8 @@ const EditSchoolForm = ({ schoolDetails, onClose }) => {
         principal: school.principal,
         contactNumber: school.contactNumber,
         email: school.email,
-        address: school.address
+        address: school.address,
+        district: school.district
       };
 
       const response = await axiosInstance.put(`schools/${schoolDetails._id}`, data);
@@ -203,6 +222,23 @@ const EditSchoolForm = ({ schoolDetails, onClose }) => {
             error={Boolean(errors.address)}
             helperText={errors.address}
           />
+        </Grid>
+        <Grid item xs={12}>
+          <FormControl fullWidth variant="outlined" error={Boolean(errors.district)}>
+            <InputLabel>District</InputLabel>
+            <Select name="district" value={school.district} onChange={handleChange} label="District">
+              {districts.map((district) => (
+                <MenuItem key={district._id} value={district._id}>
+                  {district.name}
+                </MenuItem>
+              ))}
+            </Select>
+            {errors.district && (
+              <Typography variant="caption" color="error">
+                {errors.district}
+              </Typography>
+            )}
+          </FormControl>
         </Grid>
         <Grid item xs={12}>
           <Button variant="contained" color="primary" fullWidth onClick={handleSubmit}>

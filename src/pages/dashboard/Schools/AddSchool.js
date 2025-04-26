@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Button, TextField, Grid, Typography, Paper } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { Button, TextField, Grid, Typography, Paper, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
 import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
 import * as Yup from 'yup';
@@ -11,7 +11,8 @@ function AddSchool({ onAdd, onClose }) {
     email: '',
     contactNumber: '',
     principal: '',
-    address: ''
+    address: '',
+    district: ''
   });
 
   const [errors, setErrors] = useState({
@@ -19,15 +20,31 @@ function AddSchool({ onAdd, onClose }) {
     email: '',
     contactNumber: '',
     principal: '',
-    address: ''
+    address: '',
+    district: ''
   });
+
+  const [districts, setDistricts] = useState([]);
+
+  useEffect(() => {
+    const fetchDistricts = async () => {
+      try {
+        const response = await axiosInstance.get('/districts');
+        setDistricts(response.data.districts);
+      } catch (error) {
+        console.error('Error fetching districts:', error);
+      }
+    };
+    fetchDistricts();
+  }, []);
 
   const validationSchema = Yup.object().shape({
     name: Yup.string().required('Name is required'),
     email: Yup.string().email('Invalid email format').required('Email is required'),
     contactNumber: Yup.string().required('Contact Number is required'),
     principal: Yup.string().required('Principal are required'),
-    address: Yup.string().required('Address is require')
+    address: Yup.string().required('Address is require'),
+    district: Yup.string().required('District is required')
   });
 
   const handleChange = (event) => {
@@ -67,7 +84,8 @@ function AddSchool({ onAdd, onClose }) {
         principal: school.principal,
         contactNumber: school.contactNumber,
         email: school.email,
-        address: school.address
+        address: school.address,
+        district: school.district
       };
 
       const response = await axiosInstance.post('schools', data);
@@ -180,6 +198,23 @@ function AddSchool({ onAdd, onClose }) {
             error={Boolean(errors.address)}
             helperText={errors.address}
           />
+        </Grid>
+        <Grid item xs={12}>
+          <FormControl fullWidth variant="outlined" error={Boolean(errors.district)}>
+            <InputLabel>District</InputLabel>
+            <Select name="district" value={school.district} onChange={handleChange} label="District">
+              {districts.map((district) => (
+                <MenuItem key={district._id} value={district._id}>
+                  {district.name}
+                </MenuItem>
+              ))}
+            </Select>
+            {errors.district && (
+              <Typography variant="caption" color="error">
+                {errors.district}
+              </Typography>
+            )}
+          </FormControl>
         </Grid>
         <Grid item xs={12}>
           <Button variant="contained" color="primary" fullWidth onClick={handleSubmit}>

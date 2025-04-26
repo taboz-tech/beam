@@ -67,6 +67,11 @@ export default function SchoolTable({ schools, searchTerm, onDelete, onEdit }) {
       key: 'contactNumber'
     },
     {
+      title: 'District',
+      dataIndex: ['district', 'name'],
+      key: 'district'
+    },
+    {
       title: 'Address',
       dataIndex: 'address',
       key: 'address'

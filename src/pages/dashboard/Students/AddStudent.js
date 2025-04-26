@@ -8,7 +8,7 @@ import { DatePicker } from '@mui/x-date-pickers';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
 import { UploadOutlined } from '@mui/icons-material';
-import moment from 'moment'
+import moment from 'moment';
 
 function AddStudent({ onAdd, onClose }) {
   const [student, setStudent] = useState({
@@ -165,7 +165,7 @@ function AddStudent({ onAdd, onClose }) {
         dateOfBirth: 'Invalid Date'
       }));
     }
-  };  
+  };
 
   const sessionSuccess = () => {
     Swal.fire({
