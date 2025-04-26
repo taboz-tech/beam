@@ -8,7 +8,7 @@ const DashboardDefault = () => {
     <Watermark>
       <Grid container rowSpacing={4.5} columnSpacing={2.75}>
         <Grid item xs={12} sx={{ mb: -2.25 }}>
-          <Typography variant="h5">Hot Courier</Typography>
+          <Typography variant="h5">Financial Management</Typography>
         </Grid>
         <AnalyticCard />
 
@@ -23,7 +23,7 @@ const DashboardDefault = () => {
           margin: '0 auto'
         }}
         src={avatar1}
-        alt="Hot Courier"
+        alt="Financial Management"
       />
     </Watermark>
   );
