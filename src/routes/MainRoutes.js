@@ -13,6 +13,8 @@ const Payments = Loadable(lazy(() => import('pages/dashboard/Payments/index')));
 const StudentVerification = Loadable(lazy(() => import('pages/dashboard/Verification/StudentVerification')));
 const DistrictPage = Loadable(lazy(() => import('pages/dashboard/District/DistrictPage')));
 const BudgetPage = Loadable(lazy(() => import('pages/dashboard/Budget/BudgetPage')));
+const AuditDashboard = Loadable(lazy(() => import('pages/dashboard/Audit/AuditDashboard')));
+const AuditPage = Loadable(lazy(() => import('pages/dashboard/Audit/AuditPage')));
 
 const MainRoutes = {
   path: '/',
@@ -78,6 +80,16 @@ const MainRoutes = {
       path: 'allocations',
       element: <ProtectedRoute />,
       children: [{ element: <BudgetPage />, path: '' }]
+    },
+    {
+      path: '/audit/dashboard',
+      element: <ProtectedRoute />,
+      children: [{ element: <AuditDashboard />, path: '' }]
+    },
+    {
+      path: '/audit',
+      element: <ProtectedRoute />,
+      children: [{ element: <AuditPage />, path: '' }]
     }
   ]
 };
