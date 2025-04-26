@@ -6,6 +6,11 @@ import * as Yup from 'yup';
 import PropTypes from 'prop-types';
 
 function AddPayment({ onAdd, onClose }) {
+  const generateReceiptNumber = () => {
+    const timestampPart = Date.now().toString().slice(-5); // Take last 5 digits of timestamp
+    const randomDigits = Math.floor(10000 + Math.random() * 90000); // 5 random digits
+    return `R-${timestampPart}${randomDigits}`;
+  };
   const [payment, setPayment] = useState({
     student: '',
     school: '',
@@ -14,8 +19,9 @@ function AddPayment({ onAdd, onClose }) {
     paymentMethod: '',
     term: '',
     academicYear: '',
-    receiptNumber: '',
-    notes: ''
+    receiptNumber: generateReceiptNumber(),
+    notes: '',
+    status: 'pending' // Added default status
   });
 
   const [errors, setErrors] = useState({
@@ -27,7 +33,8 @@ function AddPayment({ onAdd, onClose }) {
     term: '',
     academicYear: '',
     receiptNumber: '',
-    notes: ''
+    notes: '',
+    status: ''
   });
 
   const fetchData = async (url, setter) => {
@@ -50,21 +57,15 @@ function AddPayment({ onAdd, onClose }) {
   const validationSchema = Yup.object().shape({
     student: Yup.string().required('Student is required'),
     school: Yup.string().required('School is required'),
-    amount: Yup.number()
-      .required('Amount is required')
-      .min(0, 'Amount must be greater than or equal to 0'),
-    paymentType: Yup.string()
-      .required('Payment type is required')
-      .oneOf(['tuition', 'examination', 'transport', 'uniform', 'other'], 'Invalid payment type'),
+    amount: Yup.number().required('Amount is required').min(0, 'Amount must be greater than or equal to 0'),
+    paymentType: Yup.string().required('Payment type is required').oneOf(['Tuition', 'Exam Fees', 'Sports Fees'], 'Invalid payment type'),
     paymentMethod: Yup.string()
       .required('Payment method is required')
       .oneOf(['cash', 'bank_transfer', 'mobile_money', 'cheque'], 'Invalid payment method'),
     term: Yup.string().required('Term is required'),
     academicYear: Yup.string().required('Academic year is required'),
     receiptNumber: Yup.string().required('Receipt number is required'),
-    status: Yup.string()
-      .required('Status is required')
-      .oneOf(['pending', 'completed', 'failed', 'refunded'], 'Invalid status'),
+    status: Yup.string().required('Status is required').oneOf(['pending', 'completed', 'failed', 'refunded'], 'Invalid status'),
     notes: Yup.string()
   });
 
@@ -176,11 +177,9 @@ function AddPayment({ onAdd, onClose }) {
             <FormControl fullWidth error={!!errors.paymentType}>
               <InputLabel>Payment Type</InputLabel>
               <Select name="paymentType" value={payment.paymentType} onChange={handleChange}>
-                <MenuItem value="tuition">Tuition</MenuItem>
-                <MenuItem value="examination">Examination</MenuItem>
-                <MenuItem value="transport">Transport</MenuItem>
-                <MenuItem value="uniform">Uniform</MenuItem>
-                <MenuItem value="other">Other</MenuItem>
+                <MenuItem value="Tuition">Tuition</MenuItem>
+                <MenuItem value="Exam Fees">Exam Fees</MenuItem>
+                <MenuItem value="Sports Fees">Sports Fees</MenuItem>
               </Select>
               {errors.paymentType && (
                 <Typography variant="caption" color="error">
@@ -237,10 +236,26 @@ function AddPayment({ onAdd, onClose }) {
               label="Receipt Number"
               name="receiptNumber"
               value={payment.receiptNumber}
-              onChange={handleChange}
-              error={!!errors.receiptNumber}
-              helperText={errors.receiptNumber}
+              disabled
+              helperText="Auto-generated unique receipt number"
             />
+          </Grid>
+
+          <Grid item xs={12} sm={6}>
+            <FormControl fullWidth error={!!errors.status}>
+              <InputLabel>Status</InputLabel>
+              <Select name="status" value={payment.status} onChange={handleChange}>
+                <MenuItem value="pending">Pending</MenuItem>
+                <MenuItem value="completed">Completed</MenuItem>
+                <MenuItem value="failed">Failed</MenuItem>
+                <MenuItem value="refunded">Refunded</MenuItem>
+              </Select>
+              {errors.status && (
+                <Typography variant="caption" color="error">
+                  {errors.status}
+                </Typography>
+              )}
+            </FormControl>
           </Grid>
 
           <Grid item xs={12}>

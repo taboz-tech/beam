@@ -1,280 +1,204 @@
 import React, { useEffect, useState } from 'react';
-import { Button, TextField, Grid, Typography, Paper, Select, MenuItem, FormControl, InputLabel } from '@mui/material';
-import Swal from 'sweetalert2';
+import { Button, Form, Input, Select, Typography, Row, Col, InputNumber, Space } from 'antd';
 import axiosInstance from 'configs/axiosConfig';
-import * as Yup from 'yup';
 import PropTypes from 'prop-types';
+import Swal from 'sweetalert2';
+
+const { TextArea } = Input;
+const { Title } = Typography;
 
 function EditPayment({ payment: initialPayment, onEdit, onClose }) {
-  const [payment, setPayment] = useState(initialPayment);
-  const [errors, setErrors] = useState({
-    student: '',
-    school: '',
-    amount: '',
-    paymentType: '',
-    paymentMethod: '',
-    term: '',
-    academicYear: '',
-    receiptNumber: '',
-    status: '',
-    notes: ''
-  });
-
-  const fetchData = async (url, setter) => {
-    try {
-      const response = await axiosInstance.get(url);
-      setter(response.data);
-    } catch (error) {
-      console.error('Error fetching data:', error);
-    }
-  };
-
+  const [form] = Form.useForm();
   const [schools, setSchools] = useState([]);
   const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetchData('/schools', setSchools);
-    fetchData('/students', setStudents);
-  }, []);
+    const fetchData = async () => {
+      try {
+        const [schoolsRes, studentsRes] = await Promise.all([axiosInstance.get('/schools'), axiosInstance.get('/students')]);
+        setSchools(schoolsRes.data);
+        setStudents(studentsRes.data);
 
-  const validationSchema = Yup.object().shape({
-    student: Yup.string().required('Student is required'),
-    school: Yup.string().required('School is required'),
-    amount: Yup.number()
-      .required('Amount is required')
-      .min(0, 'Amount must be greater than or equal to 0'),
-    paymentType: Yup.string()
-      .required('Payment type is required')
-      .oneOf(['tuition', 'examination', 'transport', 'uniform', 'other'], 'Invalid payment type'),
-    paymentMethod: Yup.string()
-      .required('Payment method is required')
-      .oneOf(['cash', 'bank_transfer', 'mobile_money', 'cheque'], 'Invalid payment method'),
-    term: Yup.string().required('Term is required'),
-    academicYear: Yup.string().required('Academic year is required'),
-    receiptNumber: Yup.string().required('Receipt number is required'),
-    status: Yup.string()
-      .required('Status is required')
-      .oneOf(['pending', 'completed', 'failed', 'refunded'], 'Invalid status'),
-    notes: Yup.string()
-  });
+        // Initialize form with correct data
+        form.setFieldsValue({
+          student: initialPayment.student._id,
+          school: initialPayment.school._id,
+          amount: initialPayment.amount,
+          paymentType: initialPayment.paymentType,
+          paymentMethod: initialPayment.paymentMethod,
+          term: initialPayment.term,
+          academicYear: initialPayment.academicYear,
+          receiptNumber: initialPayment.receiptNumber,
+          status: initialPayment.status,
+          notes: initialPayment.notes || ''
+        });
+      } catch (error) {
+        message.error('Failed to fetch data');
+        console.error('Error fetching data:', error);
+      }
+    };
 
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    setPayment((prevPayment) => ({
-      ...prevPayment,
-      [name]: value
-    }));
-    setErrors((prevErrors) => ({
-      ...prevErrors,
-      [name]: ''
-    }));
-  };
+    fetchData();
+  }, [initialPayment, form]);
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  const handleSubmit = async (values) => {
+    setLoading(true);
     try {
-      await validationSchema.validate(payment, { abortEarly: false });
-
-      const response = await axiosInstance.put(`/payments/${payment._id}`, payment);
+      // Send update request to the backend
+      const response = await axiosInstance.put(`/payments/receipt/${initialPayment.receiptNumber}`, values);
 
       if (response.status === 200) {
         Swal.fire({
-          icon: 'success',
-          title: 'Success',
-          text: 'Payment updated successfully!'
+          title: 'Successful!',
+          text: 'Payment updated successfully!',
+          icon: 'success'
         });
         onEdit();
         onClose();
       }
     } catch (error) {
-      if (error instanceof Yup.ValidationError) {
-        const newErrors = {};
-        error.inner.forEach((err) => {
-          newErrors[err.path] = err.message;
-        });
-        setErrors(newErrors);
-      } else {
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: error.response?.data?.error || 'Failed to update payment'
-        });
-      }
+      console.error('Update error:', error);
+      Swal.fire({
+        title: 'Error!',
+        text: error.response?.data?.error || 'Failed to update payment',
+        icon: 'error'
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <Paper style={{ padding: '20px' }}>
-      <form onSubmit={handleSubmit}>
-        <Grid container spacing={3}>
-          <Grid item xs={12}>
-            <Typography variant="h6" gutterBottom>
-              Edit Payment
-            </Typography>
-          </Grid>
+    <div style={{ padding: '20px' }}>
+      <Title level={4}>Edit Payment</Title>
 
-          <Grid item xs={12} sm={6}>
-            <FormControl fullWidth error={!!errors.student}>
-              <InputLabel>Student</InputLabel>
-              <Select name="student" value={payment.student._id} onChange={handleChange}>
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={handleSubmit}
+        initialValues={{
+          student: '',
+          school: '',
+          amount: 0,
+          paymentType: '',
+          paymentMethod: '',
+          term: '',
+          academicYear: '',
+          receiptNumber: '',
+          status: 'pending',
+          notes: ''
+        }}
+      >
+        <Row gutter={16}>
+          <Col span={12}>
+            <Form.Item name="student" label="Student" rules={[{ required: true, message: 'Please select a student' }]}>
+              <Select placeholder="Select student">
                 {students.map((student) => (
-                  <MenuItem key={student._id} value={student._id}>
+                  <Select.Option key={student._id} value={student._id}>
                     {`${student.firstname} ${student.lastname}`}
-                  </MenuItem>
+                  </Select.Option>
                 ))}
               </Select>
-              {errors.student && (
-                <Typography variant="caption" color="error">
-                  {errors.student}
-                </Typography>
-              )}
-            </FormControl>
-          </Grid>
+            </Form.Item>
+          </Col>
 
-          <Grid item xs={12} sm={6}>
-            <FormControl fullWidth error={!!errors.school}>
-              <InputLabel>School</InputLabel>
-              <Select name="school" value={payment.school._id} onChange={handleChange}>
+          <Col span={12}>
+            <Form.Item name="school" label="School" rules={[{ required: true, message: 'Please select a school' }]}>
+              <Select placeholder="Select school">
                 {schools.map((school) => (
-                  <MenuItem key={school._id} value={school._id}>
+                  <Select.Option key={school._id} value={school._id}>
                     {school.name}
-                  </MenuItem>
+                  </Select.Option>
                 ))}
               </Select>
-              {errors.school && (
-                <Typography variant="caption" color="error">
-                  {errors.school}
-                </Typography>
-              )}
-            </FormControl>
-          </Grid>
+            </Form.Item>
+          </Col>
 
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Amount"
+          <Col span={12}>
+            <Form.Item
               name="amount"
-              type="number"
-              value={payment.amount}
-              onChange={handleChange}
-              error={!!errors.amount}
-              helperText={errors.amount}
-            />
-          </Grid>
+              label="Amount"
+              rules={[
+                { required: true, message: 'Please enter the amount' },
+                { type: 'number', min: 0, message: 'Amount must be greater than or equal to 0' }
+              ]}
+            >
+              <InputNumber
+                style={{ width: '100%' }}
+                formatter={(value) => `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
+              />
+            </Form.Item>
+          </Col>
 
-          <Grid item xs={12} sm={6}>
-            <FormControl fullWidth error={!!errors.paymentType}>
-              <InputLabel>Payment Type</InputLabel>
-              <Select name="paymentType" value={payment.paymentType} onChange={handleChange}>
-                <MenuItem value="tuition">Tuition</MenuItem>
-                <MenuItem value="examination">Examination</MenuItem>
-                <MenuItem value="transport">Transport</MenuItem>
-                <MenuItem value="uniform">Uniform</MenuItem>
-                <MenuItem value="other">Other</MenuItem>
+          <Col span={12}>
+            <Form.Item name="paymentType" label="Payment Type" rules={[{ required: true, message: 'Please select payment type' }]}>
+              <Select placeholder="Select payment type">
+                <Select.Option value="Tuition">Tuition</Select.Option>
+                <Select.Option value="Exam Fees">Exam Fees</Select.Option>
+                <Select.Option value="Sports Fees">Sports Fees</Select.Option>
               </Select>
-              {errors.paymentType && (
-                <Typography variant="caption" color="error">
-                  {errors.paymentType}
-                </Typography>
-              )}
-            </FormControl>
-          </Grid>
+            </Form.Item>
+          </Col>
 
-          <Grid item xs={12} sm={6}>
-            <FormControl fullWidth error={!!errors.paymentMethod}>
-              <InputLabel>Payment Method</InputLabel>
-              <Select name="paymentMethod" value={payment.paymentMethod} onChange={handleChange}>
-                <MenuItem value="cash">Cash</MenuItem>
-                <MenuItem value="bank_transfer">Bank Transfer</MenuItem>
-                <MenuItem value="mobile_money">Mobile Money</MenuItem>
-                <MenuItem value="cheque">Cheque</MenuItem>
+          <Col span={12}>
+            <Form.Item name="paymentMethod" label="Payment Method" rules={[{ required: true, message: 'Please select payment method' }]}>
+              <Select placeholder="Select payment method">
+                <Select.Option value="cash">Cash</Select.Option>
+                <Select.Option value="bank_transfer">Bank Transfer</Select.Option>
+                <Select.Option value="mobile_money">Mobile Money</Select.Option>
+                <Select.Option value="cheque">Cheque</Select.Option>
               </Select>
-              {errors.paymentMethod && (
-                <Typography variant="caption" color="error">
-                  {errors.paymentMethod}
-                </Typography>
-              )}
-            </FormControl>
-          </Grid>
+            </Form.Item>
+          </Col>
 
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Term"
-              name="term"
-              value={payment.term}
-              onChange={handleChange}
-              error={!!errors.term}
-              helperText={errors.term}
-            />
-          </Grid>
+          <Col span={12}>
+            <Form.Item name="term" label="Term" rules={[{ required: true, message: 'Please enter the term' }]}>
+              <Input placeholder="Term" />
+            </Form.Item>
+          </Col>
 
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Academic Year"
-              name="academicYear"
-              value={payment.academicYear}
-              onChange={handleChange}
-              error={!!errors.academicYear}
-              helperText={errors.academicYear}
-            />
-          </Grid>
+          <Col span={12}>
+            <Form.Item name="academicYear" label="Academic Year" rules={[{ required: true, message: 'Please enter the academic year' }]}>
+              <Input placeholder="Academic Year" />
+            </Form.Item>
+          </Col>
 
-          <Grid item xs={12} sm={6}>
-            <TextField
-              fullWidth
-              label="Receipt Number"
-              name="receiptNumber"
-              value={payment.receiptNumber}
-              onChange={handleChange}
-              error={!!errors.receiptNumber}
-              helperText={errors.receiptNumber}
-            />
-          </Grid>
+          <Col span={12}>
+            <Form.Item name="receiptNumber" label="Receipt Number" rules={[{ required: true, message: 'Please enter the receipt number' }]}>
+              <Input placeholder="Receipt Number" disabled />
+            </Form.Item>
+          </Col>
 
-          <Grid item xs={12} sm={6}>
-            <FormControl fullWidth error={!!errors.status}>
-              <InputLabel>Status</InputLabel>
-              <Select name="status" value={payment.status} onChange={handleChange}>
-                <MenuItem value="pending">Pending</MenuItem>
-                <MenuItem value="completed">Completed</MenuItem>
-                <MenuItem value="failed">Failed</MenuItem>
-                <MenuItem value="refunded">Refunded</MenuItem>
+          <Col span={12}>
+            <Form.Item name="status" label="Status" rules={[{ required: true, message: 'Please select the status' }]}>
+              <Select placeholder="Select status">
+                <Select.Option value="pending">Pending</Select.Option>
+                <Select.Option value="completed">Completed</Select.Option>
+                <Select.Option value="failed">Failed</Select.Option>
+                <Select.Option value="refunded">Refunded</Select.Option>
               </Select>
-              {errors.status && (
-                <Typography variant="caption" color="error">
-                  {errors.status}
-                </Typography>
-              )}
-            </FormControl>
-          </Grid>
+            </Form.Item>
+          </Col>
 
-          <Grid item xs={12}>
-            <TextField
-              fullWidth
-              label="Notes"
-              name="notes"
-              multiline
-              rows={4}
-              value={payment.notes}
-              onChange={handleChange}
-              error={!!errors.notes}
-              helperText={errors.notes}
-            />
-          </Grid>
+          <Col span={24}>
+            <Form.Item name="notes" label="Notes">
+              <TextArea rows={4} placeholder="Notes" />
+            </Form.Item>
+          </Col>
+        </Row>
 
-          <Grid item xs={12}>
-            <Button type="submit" variant="contained" color="primary" style={{ marginRight: '10px' }}>
+        <Form.Item>
+          <Space>
+            <Button type="primary" htmlType="submit" loading={loading}>
               Update Payment
             </Button>
-            <Button variant="outlined" onClick={onClose}>
-              Cancel
-            </Button>
-          </Grid>
-        </Grid>
-      </form>
-    </Paper>
+            <Button onClick={onClose}>Cancel</Button>
+          </Space>
+        </Form.Item>
+      </Form>
+    </div>
   );
 }
 

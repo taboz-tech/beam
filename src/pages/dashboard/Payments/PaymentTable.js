@@ -1,7 +1,7 @@
 import { Table } from 'antd';
 import { useState } from 'react';
 import { Button, Drawer, Tooltip, Modal } from 'antd';
-import { EditOutlined, CheckCircleOutlined } from '@ant-design/icons';
+import { EditOutlined, CheckCircleOutlined, FilePdfOutlined } from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import PropTypes from 'prop-types';
 import moment from 'moment';
@@ -9,12 +9,26 @@ import DeletePayment from './DeletePayment';
 import EditPaymentForm from './EditPayment';
 import { message } from 'antd';
 import axiosInstance from 'configs/axiosConfig';
+import PaymentReceiptView from './PaymentReceiptView';
 
 export default function PaymentTable({ payments, searchTerm, onDelete, onEdit }) {
   const [paymentDetails, setPaymentDetails] = useState(null);
   const [open, setOpen] = useState(false);
   const [approvalModalVisible, setApprovalModalVisible] = useState(false);
   const [selectedPaymentForApproval, setSelectedPaymentForApproval] = useState(null);
+
+  // New state for receipt drawer
+  const [receiptDrawerOpen, setReceiptDrawerOpen] = useState(false);
+  const [selectedPaymentForReceipt, setSelectedPaymentForReceipt] = useState(null);
+
+  const showReceiptDrawer = (record) => {
+    setReceiptDrawerOpen(true);
+    setSelectedPaymentForReceipt(record);
+  };
+
+  const onReceiptDrawerClose = () => {
+    setReceiptDrawerOpen(false);
+  };
 
   const showDrawer = (record) => {
     setOpen(true);
@@ -64,7 +78,16 @@ export default function PaymentTable({ payments, searchTerm, onDelete, onEdit })
     {
       title: 'Receipt Number',
       dataIndex: 'receiptNumber',
-      key: 'receiptNumber'
+      key: 'receiptNumber',
+      render: (text, record) => (
+        <button
+          onClick={() => showReceiptDrawer(record)}
+          style={{ cursor: 'pointer', background: 'none', border: 'none', color: 'blue', padding: 0 }}
+          aria-label={`View details for receipt number ${text}`} // For screen readers
+        >
+          {text}
+        </button>
+      )
     },
     {
       title: 'Student',
@@ -120,6 +143,9 @@ export default function PaymentTable({ payments, searchTerm, onDelete, onEdit })
       key: 'action',
       render: (record) => (
         <div style={{ display: 'flex', gap: '10px' }}>
+          <Tooltip title="View Receipt">
+            <Button type="default" shape="circle" icon={<FilePdfOutlined />} size="small" onClick={() => showReceiptDrawer(record)} />
+          </Tooltip>
           <Tooltip title="Approve Payment">
             <Button
               type="primary"
@@ -158,10 +184,23 @@ export default function PaymentTable({ payments, searchTerm, onDelete, onEdit })
   return (
     <div style={{ padding: 24 }}>
       <Table columns={paymentColumns} dataSource={filteredPayments} rowKey="_id" />
+
+      {/* Receipt Drawer */}
+      <Drawer
+        title="Payment Receipt"
+        placement="right"
+        onClose={onReceiptDrawerClose}
+        open={receiptDrawerOpen}
+        width={720}
+        destroyOnClose={true}
+      >
+        {selectedPaymentForReceipt && <PaymentReceiptView payment={selectedPaymentForReceipt} />}
+      </Drawer>
+
       {/* Approval Modal */}
       <Modal
         title="Approve Payment"
-        visible={approvalModalVisible}
+        open={approvalModalVisible}
         onCancel={() => setApprovalModalVisible(false)}
         footer={[
           <Button key="cancel" onClick={() => setApprovalModalVisible(false)}>
