@@ -54,6 +54,22 @@ const utilities = {
       url: 'verification',
       icon: HistoryOutlined,
       breadcrumbs: false
+    },
+    {
+      id: 'util-district',
+      title: 'Districts',
+      type: 'item',
+      url: 'district',
+      icon: HistoryOutlined,
+      breadcrumbs: false
+    },
+    {
+      id: 'util-allocations',
+      title: 'Allocations',
+      type: 'item',
+      url: 'allocations',
+      icon: HistoryOutlined,
+      breadcrumbs: false
     }
   ]
 };

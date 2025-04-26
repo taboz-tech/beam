@@ -10,7 +10,9 @@ const ActivityLogPage = Loadable(lazy(() => import('pages/dashboard/ActivityLog/
 const SchoolPage = Loadable(lazy(() => import('pages/dashboard/Schools/SchoolPage')));
 const StudentPage = Loadable(lazy(() => import('pages/dashboard/Students/StudentPage')));
 const Payments = Loadable(lazy(() => import('pages/dashboard/Payments/index')));
-const StudentVerification = Loadable(lazy(() => import('pages/dashboard/Verification/StudentVerification')))
+const StudentVerification = Loadable(lazy(() => import('pages/dashboard/Verification/StudentVerification')));
+const DistrictPage = Loadable(lazy(() => import('pages/dashboard/District/DistrictPage')));
+const BudgetPage = Loadable(lazy(() => import('pages/dashboard/Budget/BudgetPage')));
 
 const MainRoutes = {
   path: '/',
@@ -66,6 +68,16 @@ const MainRoutes = {
       path: 'verification',
       element: <ProtectedRoute />,
       children: [{ element: <StudentVerification />, path: '' }]
+    },
+    {
+      path: 'district',
+      element: <ProtectedRoute />,
+      children: [{ element: <DistrictPage />, path: '' }]
+    },
+    {
+      path: 'allocations',
+      element: <ProtectedRoute />,
+      children: [{ element: <BudgetPage />, path: '' }]
     }
   ]
 };
