@@ -1,29 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Card, Grid, Stack, Typography } from '@mui/material';
-import { Button, Input, Drawer } from 'antd';
-import { SearchOutlined, PlusOutlined } from '@ant-design/icons';
+import { Grid, InputAdornment, OutlinedInput } from '@mui/material';
+import { Button, Drawer, Space } from 'antd';
+import { SearchOutlined } from '@ant-design/icons';
 import axiosInstance from 'configs/axiosConfig';
 import PaymentTable from './PaymentTable';
 import AddPayment from './AddPayment';
+import MainCard from 'components/MainCard';
 
 export default function Payments() {
   const [payments, setPayments] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [openAdd, setOpenAdd] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   const fetchPayments = async () => {
     try {
-      setLoading(true);
       const response = await axiosInstance.get('/payments');
       setPayments(response.data);
-      setError(null);
     } catch (err) {
-      setError('Failed to fetch payments');
       console.error('Error fetching payments:', err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -45,6 +39,7 @@ export default function Payments() {
 
   const handleAdd = () => {
     fetchPayments();
+    setOpenAdd(false);
   };
 
   const handleEdit = () => {
@@ -55,36 +50,61 @@ export default function Payments() {
     fetchPayments();
   };
 
+  // Filter payments based on the search term
+  const filteredPayments = payments.filter((payment) => payment.school.name?.toLowerCase().includes(searchTerm.toLowerCase()));
+
   return (
     <>
-      <Box>
-        <Stack direction="row" alignItems="center" justifyContent="space-between" mb={5}>
-          <Typography variant="h4">Payments</Typography>
-          <Button type="primary" icon={<PlusOutlined />} onClick={showAddDrawer} style={{ display: 'flex', alignItems: 'center' }}>
-            New Payment
-          </Button>
-        </Stack>
-
-        <Card>
-          <Grid container spacing={2} sx={{ padding: 2 }}>
-            <Grid item xs={12} sm={6} md={4}>
-              <Input placeholder="Search payments..." prefix={<SearchOutlined />} onChange={handleSearch} style={{ width: '100%' }} />
-            </Grid>
-          </Grid>
-
-          {error ? (
-            <Typography color="error" sx={{ p: 2 }}>
-              {error}
-            </Typography>
-          ) : (
-            <PaymentTable payments={payments} searchTerm={searchTerm} onDelete={handleDelete} onEdit={handleEdit} loading={loading} />
-          )}
-        </Card>
-      </Box>
-
-      <Drawer title="Add Payment" placement="right" onClose={onCloseAdd} open={openAdd} width={720}>
+      <Drawer
+        title="Add Payment"
+        width={500}
+        onClose={onCloseAdd}
+        open={openAdd}
+        extra={
+          <Space>
+            <Button onClick={onCloseAdd}>Cancel</Button>
+            <Button type="primary" onClick={handleAdd}>
+              OK
+            </Button>
+          </Space>
+        }
+      >
         <AddPayment onAdd={handleAdd} onClose={onCloseAdd} />
       </Drawer>
+
+      <Grid container rowSpacing={4.5} columnSpacing={2.75}>
+        <Grid item md={8} sx={{ display: { sm: 'none', md: 'block', lg: 'none' } }} />
+        <Grid item xs={12} md={12} lg={12}>
+          <Grid container alignItems="center" justifyContent="space-between">
+            <Grid item>
+              <Button variant="contained" color="primary" onClick={showAddDrawer}>
+                New Payment
+              </Button>
+            </Grid>
+            <Grid item>
+              <OutlinedInput
+                size="small"
+                id="header-search"
+                startAdornment={
+                  <InputAdornment position="start" sx={{ mr: -0.5 }}>
+                    <SearchOutlined />
+                  </InputAdornment>
+                }
+                aria-describedby="header-search-text"
+                inputProps={{
+                  'aria-label': 'search'
+                }}
+                placeholder="Search Payment"
+                value={searchTerm}
+                onChange={handleSearch}
+              />
+            </Grid>
+          </Grid>
+          <MainCard sx={{ mt: 2 }} content={false}>
+            <PaymentTable payments={filteredPayments} onDelete={handleDelete} onEdit={handleEdit} searchTerm={searchTerm} />
+          </MainCard>
+        </Grid>
+      </Grid>
     </>
   );
 }

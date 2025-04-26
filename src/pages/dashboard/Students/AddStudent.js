@@ -7,6 +7,8 @@ import PropTypes from 'prop-types';
 import { DatePicker } from '@mui/x-date-pickers';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterMoment } from '@mui/x-date-pickers/AdapterMoment';
+import { UploadOutlined } from '@mui/icons-material';
+import moment from 'moment'
 
 function AddStudent({ onAdd, onClose }) {
   const [student, setStudent] = useState({
@@ -14,7 +16,7 @@ function AddStudent({ onAdd, onClose }) {
     lastname: '',
     email: '',
     gender: '',
-    dateOfBirth: '',
+    dateOfBirth: moment(),
     mobile: '',
     school: '',
     grade: '',
@@ -34,7 +36,17 @@ function AddStudent({ onAdd, onClose }) {
     grade: '',
     guardianName: '',
     guardianContact: '',
-    address: ''
+    address: '',
+    birthCertificate: '',
+    deathCertificate: ''
+  });
+
+  // Add state for certificate files
+  const [birthCertificate, setBirthCertificate] = useState(null);
+  const [deathCertificate, setDeathCertificate] = useState(null);
+  const [certificateNames, setCertificateNames] = useState({
+    birthCertificate: '',
+    deathCertificate: ''
   });
 
   const fetchData = async (url, setter) => {
@@ -75,7 +87,9 @@ function AddStudent({ onAdd, onClose }) {
     address: Yup.string()
       .required('Address is required')
       .min(5, 'Address must be at least 5 characters')
-      .max(100, 'Address must not exceed 100 characters')
+      .max(100, 'Address must not exceed 100 characters'),
+    birthCertificate: Yup.mixed(),
+    deathCertificate: Yup.mixed()
   });
 
   const handleChange = (event) => {
@@ -90,11 +104,56 @@ function AddStudent({ onAdd, onClose }) {
     }));
   };
 
+  // Handle file changes for certificates
+  const handleFileChange = (event) => {
+    const { name, files } = event.target;
+    const file = files[0];
+
+    if (!file) return;
+
+    // Validate file type (PDF only)
+    if (file.type !== 'application/pdf') {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        [name]: 'Only PDF files are allowed'
+      }));
+      return;
+    }
+
+    // Validate file size (5MB limit)
+    if (file.size > 5 * 1024 * 1024) {
+      setErrors((prevErrors) => ({
+        ...prevErrors,
+        [name]: 'File size should be less than 5MB'
+      }));
+      return;
+    }
+
+    // Set the file in state
+    if (name === 'birthCertificate') {
+      setBirthCertificate(file);
+    } else if (name === 'deathCertificate') {
+      setDeathCertificate(file);
+    }
+
+    // Update file name display
+    setCertificateNames((prev) => ({
+      ...prev,
+      [name]: file.name
+    }));
+
+    // Clear any errors
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [name]: ''
+    }));
+  };
+
   const handleDateChange = (date) => {
-    if (date && date.isValid()) {
+    if (date && moment(date).isValid()) {
       setStudent((prevRequest) => ({
         ...prevRequest,
-        dateOfBirth: date  // Keep it as a Moment object if AdapterMoment is in use
+        dateOfBirth: date
       }));
       setErrors((prevErrors) => ({
         ...prevErrors,
@@ -106,7 +165,7 @@ function AddStudent({ onAdd, onClose }) {
         dateOfBirth: 'Invalid Date'
       }));
     }
-  };
+  };  
 
   const sessionSuccess = () => {
     Swal.fire({
@@ -128,38 +187,58 @@ function AddStudent({ onAdd, onClose }) {
     try {
       await validationSchema.validate(student, { abortEarly: false });
 
-      const data = {
-        firstname: student.firstname,
-        lastname: student.lastname,
-        gender: student.gender,
-        dateOfBirth: student.dateOfBirth,
-        mobile: student.mobile,
-        school: student.school,
-        guardianName: student.guardianName,
-        guardianContact: student.guardianContact,
-        grade: student.grade,
-        email: student.email,
-        address: student.address
-      };
+      // Create FormData object for multipart/form-data submission
+      const formData = new FormData();
 
-      const response = await axiosInstance.post('students', data);
+      // Add student data to FormData
+      Object.keys(student).forEach((key) => {
+        if (key === 'dateOfBirth' && student[key]) {
+          // Format date properly for backend
+          formData.append(key, student[key].format('YYYY-MM-DD'));
+        } else if (student[key]) {
+          formData.append(key, student[key]);
+        }
+      });
+
+      // Add certificate files if they exist
+      if (birthCertificate) {
+        formData.append('birthCertificate', birthCertificate);
+      }
+      if (deathCertificate) {
+        formData.append('deathCertificate', deathCertificate);
+      }
+
+      // Send the request with FormData
+      const response = await axiosInstance.post('students', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+
       if (response.status === 201) {
         sessionSuccess();
         onClose();
         onAdd();
 
+        // Reset form
         setStudent({
           firstname: '',
           lastname: '',
           email: '',
           gender: '',
-          dateOfBirth: '',
+          dateOfBirth: moment(),
           mobile: '',
           school: '',
           grade: '',
           guardianName: '',
           guardianContact: '',
           address: ''
+        });
+        setBirthCertificate(null);
+        setDeathCertificate(null);
+        setCertificateNames({
+          birthCertificate: '',
+          deathCertificate: ''
         });
       }
     } catch (error) {
@@ -172,8 +251,8 @@ function AddStudent({ onAdd, onClose }) {
       } else {
         if (error.response?.status === 409) {
           // Handle 409 Conflict error
-          const errorMessage = error.response.data?.error?.includes('same name') 
-            ? 'Student with same name exists in this school' 
+          const errorMessage = error.response.data?.error?.includes('same name')
+            ? 'Student with same name exists in this school'
             : 'Email already exists';
           sessionError(errorMessage || 'Conflict detected');
         } else if (error.response?.status === 400) {
@@ -193,6 +272,10 @@ function AddStudent({ onAdd, onClose }) {
     padding: 20,
     width: 400,
     margin: '20px auto'
+  };
+
+  const fileInputStyle = {
+    display: 'none'
   };
 
   return (
@@ -252,34 +335,32 @@ function AddStudent({ onAdd, onClose }) {
         <Grid item xs={12} sm={6}>
           <FormControl fullWidth variant="outlined">
             <InputLabel>Gender</InputLabel>
-            <Select
-              name="gender"
-              value={student.gender}
-              onChange={handleChange}
-              label="Gender"
-              error={Boolean(errors.gender)}
-              helperText={errors.gender}
-            >
+            <Select name="gender" value={student.gender} onChange={handleChange} label="Gender" error={Boolean(errors.gender)}>
               <MenuItem value="male">Male</MenuItem>
               <MenuItem value="female">Female</MenuItem>
               <MenuItem value="other">Other</MenuItem>
             </Select>
+            {Boolean(errors.gender) && (
+              <Typography variant="caption" color="error">
+                {errors.gender}
+              </Typography>
+            )}
           </FormControl>
         </Grid>
-        <Grid item xs={12}>
+        <Grid item xs={12} sm={6}>
           <LocalizationProvider dateAdapter={AdapterMoment}>
             <DatePicker
               label="Date Of Birth"
-              value={student.dob}
+              value={student.dateOfBirth ? moment(student.dateOfBirth) : null}
               onChange={handleDateChange}
-              renderInput={(params) => <TextField {...params} />}
-              error={Boolean(errors.dob)}
-              helperText={errors.dob}
+              renderInput={(params) => (
+                <TextField {...params} fullWidth error={Boolean(errors.dateOfBirth)} helperText={errors.dateOfBirth} />
+              )}
             />
           </LocalizationProvider>
         </Grid>
         <Grid item xs={12}>
-          <FormControl fullWidth variant="outlined" error={Boolean(errors.grade)}>
+          <FormControl fullWidth variant="outlined" error={Boolean(errors.school)}>
             <InputLabel>School</InputLabel>
             <Select name="school" value={student.school} onChange={handleChange} label="School">
               {schools.map((school) => (
@@ -344,6 +425,67 @@ function AddStudent({ onAdd, onClose }) {
             helperText={errors.address}
           />
         </Grid>
+
+        {/* Birth Certificate Upload */}
+        <Grid item xs={12} sm={6}>
+          <input
+            accept="application/pdf"
+            style={fileInputStyle}
+            id="birth-certificate-upload"
+            type="file"
+            name="birthCertificate"
+            onChange={handleFileChange}
+          />
+          <label htmlFor="birth-certificate-upload">
+            <Button variant="outlined" component="span" fullWidth startIcon={<UploadOutlined />} style={{ textTransform: 'none' }}>
+              Upload Birth Certificate
+            </Button>
+          </label>
+          {certificateNames.birthCertificate && (
+            <Typography variant="caption" display="block" style={{ marginTop: '4px', wordBreak: 'break-all' }}>
+              {certificateNames.birthCertificate}
+            </Typography>
+          )}
+          {errors.birthCertificate && (
+            <Typography variant="caption" color="error">
+              {errors.birthCertificate}
+            </Typography>
+          )}
+          <Typography variant="caption" display="block" style={{ marginTop: '4px', color: 'rgba(0, 0, 0, 0.6)' }}>
+            PDF only, max 5MB
+          </Typography>
+        </Grid>
+
+        {/* Death Certificate Upload */}
+        <Grid item xs={12} sm={6}>
+          <input
+            accept="application/pdf"
+            style={fileInputStyle}
+            id="death-certificate-upload"
+            type="file"
+            name="deathCertificate"
+            onChange={handleFileChange}
+          />
+          <label htmlFor="death-certificate-upload">
+            <Button variant="outlined" component="span" fullWidth startIcon={<UploadOutlined />} style={{ textTransform: 'none' }}>
+              Upload Death Certificate
+            </Button>
+          </label>
+          {certificateNames.deathCertificate && (
+            <Typography variant="caption" display="block" style={{ marginTop: '4px', wordBreak: 'break-all' }}>
+              {certificateNames.deathCertificate}
+            </Typography>
+          )}
+          {errors.deathCertificate && (
+            <Typography variant="caption" color="error">
+              {errors.deathCertificate}
+            </Typography>
+          )}
+          <Typography variant="caption" display="block" style={{ marginTop: '4px', color: 'rgba(0, 0, 0, 0.6)' }}>
+            PDF only, max 5MB
+          </Typography>
+        </Grid>
+
         <Grid item xs={12}>
           <Button variant="contained" color="primary" fullWidth onClick={handleSubmit}>
             Confirm
@@ -353,6 +495,7 @@ function AddStudent({ onAdd, onClose }) {
     </Paper>
   );
 }
+
 AddStudent.propTypes = {
   onAdd: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired
