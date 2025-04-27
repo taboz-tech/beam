@@ -1,5 +1,11 @@
 import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
-import { HistoryOutlined } from '@mui/icons-material';
+import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
+import LocationCityOutlinedIcon from '@mui/icons-material/LocationCityOutlined';
+import PaymentOutlinedIcon from '@mui/icons-material/PaymentOutlined';
+import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
+import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
+import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
+import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
 
 const utilities = {
   id: 'utilities',
@@ -20,7 +26,7 @@ const utilities = {
       title: 'Students',
       type: 'item',
       url: '/students',
-      icon: HistoryOutlined,
+      icon: SchoolOutlinedIcon,
       breadcrumbs: false
     },
     {
@@ -28,7 +34,7 @@ const utilities = {
       title: 'Schools',
       type: 'item',
       url: '/schools',
-      icon: HistoryOutlined,
+      icon: LocationCityOutlinedIcon,
       breadcrumbs: false
     },
     {
@@ -36,7 +42,7 @@ const utilities = {
       title: 'Payments',
       type: 'item',
       url: '/payments',
-      icon: HistoryOutlined,
+      icon: PaymentOutlinedIcon,
       breadcrumbs: false
     },
     {
@@ -44,31 +50,31 @@ const utilities = {
       title: 'Activity Log',
       type: 'item',
       url: '/logs',
-      icon: HistoryOutlined,
+      icon: HistoryOutlinedIcon,
       breadcrumbs: false
     },
     {
       id: 'util-verification',
       title: 'Verification',
       type: 'item',
-      url: 'verification',
-      icon: HistoryOutlined,
+      url: '/verification',
+      icon: VerifiedUserOutlinedIcon,
       breadcrumbs: false
     },
     {
       id: 'util-district',
       title: 'Districts',
       type: 'item',
-      url: 'district',
-      icon: HistoryOutlined,
+      url: '/district',
+      icon: MapOutlinedIcon,
       breadcrumbs: false
     },
     {
       id: 'util-allocations',
       title: 'Allocations',
       type: 'item',
-      url: 'allocations',
-      icon: HistoryOutlined,
+      url: '/allocations',
+      icon: AssignmentTurnedInOutlinedIcon,
       breadcrumbs: false
     }
   ]

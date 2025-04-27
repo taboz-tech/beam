@@ -1,5 +1,5 @@
-import ExtensionIcon from '@mui/icons-material/Extension';
-import { AppstoreAddOutlined } from '@ant-design/icons';
+import FactCheckIcon from '@mui/icons-material/FactCheck';
+import { DashboardOutlined } from '@ant-design/icons';
 
 const Audit = {
   id: 'utilities',
@@ -11,7 +11,7 @@ const Audit = {
       title: 'Audit Dashboard',
       type: 'item',
       url: '/audit/dashboard',
-      icon: AppstoreAddOutlined,
+      icon: DashboardOutlined, // better for dashboard
       breadcrumbs: false,
       roles: ['admin']
     },
@@ -20,7 +20,7 @@ const Audit = {
       title: 'Audit',
       type: 'item',
       url: '/audit',
-      icon: ExtensionIcon,
+      icon: FactCheckIcon, // better for audit
       breadcrumbs: false,
       roles: ['admin']
     }
