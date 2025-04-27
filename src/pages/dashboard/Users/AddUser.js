@@ -239,6 +239,7 @@ function AddUser({ onAdd, onClose }) {
             >
               <MenuItem value="user">User</MenuItem>
               <MenuItem value="admin">Admin</MenuItem>
+              <MenuItem value="auditor">Auditor</MenuItem>
             </Select>
           </FormControl>
         </Grid>
