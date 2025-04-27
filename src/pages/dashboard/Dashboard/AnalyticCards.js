@@ -1,325 +1,651 @@
-import { Grid } from '@mui/material';
-import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
-import { useEffect, useState } from 'react';
-import axiosInstance from 'configs/axiosConfig';
-import PieChartComponent from 'components/cards/statistics/PieChart';
-import { Container } from '@mui/material';
+import { useState, useEffect } from 'react';
+import { Grid, Container, Typography, Paper, Box, Tab, Tabs, CircularProgress } from '@mui/material';
+import {
+  PieChart,
+  Pie,
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  Cell,
+  ResponsiveContainer
+} from 'recharts';
 import { Table } from 'antd';
-import CustomCard from 'components/cards/statistics/CustomCard';
+import axiosInstance from 'configs/axiosConfig';
+import AnalyticEcommerce from 'components/cards/statistics/AnalyticEcommerce';
 
-const AnalyticCard = () => {
-  const [dashboardStats, setDashboardStats] = useState({});
+// Custom components for interactive data display
+const TabPanel = (props) => {
+  const { children, value, index, ...other } = props;
+  return (
+    <div role="tabpanel" hidden={value !== index} id={`tabpanel-${index}`} aria-labelledby={`tab-${index}`} {...other}>
+      {value === index && <Box p={3}>{children}</Box>}
+    </div>
+  );
+};
+
+// Loading skeleton for the analytics cards
+const LoadingSkeleton = () => (
+  <Container>
+    <Box sx={{ py: 8 }}>
+      <Grid container spacing={3} justifyContent="center">
+        <Grid item xs={12} textAlign="center" sx={{ mb: 4 }}>
+          <CircularProgress size={60} thickness={4} sx={{ color: 'primary.main' }} />
+          <Typography variant="h5" sx={{ mt: 2, fontWeight: 500 }}>
+            Preparing your analytics dashboard
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            Fetching the latest data for your insights...
+          </Typography>
+        </Grid>
+
+        {/* Skeleton cards */}
+        <Grid container spacing={3} sx={{ mt: 2 }}>
+          {[1, 2, 3, 4].map((item) => (
+            <Grid item xs={12} sm={6} md={3} key={item}>
+              <Paper
+                sx={{
+                  p: 2.5,
+                  height: '120px',
+                  animation: 'pulse 1.5s infinite ease-in-out',
+                  '@keyframes pulse': {
+                    '0%': { opacity: 0.6 },
+                    '50%': { opacity: 0.8 },
+                    '100%': { opacity: 0.6 }
+                  }
+                }}
+              />
+            </Grid>
+          ))}
+        </Grid>
+
+        {/* Skeleton charts */}
+        <Grid container spacing={3} sx={{ mt: 2 }}>
+          {[1, 2].map((item) => (
+            <Grid item xs={12} md={6} key={`chart-${item}`}>
+              <Paper
+                sx={{
+                  p: 2,
+                  height: '350px',
+                  animation: 'pulse 1.5s infinite ease-in-out',
+                  animationDelay: `${item * 0.2}s`,
+                  '@keyframes pulse': {
+                    '0%': { opacity: 0.6 },
+                    '50%': { opacity: 0.8 },
+                    '100%': { opacity: 0.6 }
+                  }
+                }}
+              />
+            </Grid>
+          ))}
+        </Grid>
+      </Grid>
+    </Box>
+  </Container>
+);
+
+const DashboardAnalytics = () => {
+  const [analytics, setAnalytics] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [currentTab, setCurrentTab] = useState(0);
+  const colors = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#AF19FF', '#FF5733', '#C70039', '#900C3F', '#581845', '#32a852'];
+
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axiosInstance.get('analytics/stats');
-        setDashboardStats(response.data);
+        setLoading(true);
+        const response = await axiosInstance.get('analytics');
+        setAnalytics(response.data);
+        setLoading(false);
       } catch (error) {
-        console.log(error);
+        console.error('Error fetching analytics data:', error);
+        setLoading(false);
       }
     };
 
     fetchData();
   }, []);
 
-  const totalUsers = dashboardStats?.userStats?.loggedInUsersCount;
-  const loggedInToday = dashboardStats?.userStats?.loggedInUsersTodayCount;
-  const todayLoggedIn = `${loggedInToday} Active`;
-  const percentageChange = dashboardStats?.userStats?.percentageChangeFromYesterday;
-  const totalSales = dashboardStats?.totalSales;
-  const totalExpenses = dashboardStats?.totalExpenses;
+  const handleTabChange = (event, newValue) => {
+    setCurrentTab(newValue);
+  };
 
-  let userAbsolutePercentageChange;
-
-  if (percentageChange !== undefined) {
-    userAbsolutePercentageChange = Math.abs(percentageChange).toFixed(2);
-  } else {
-    // Handle the case where percentageChange is undefined
-    userAbsolutePercentageChange = 0; // or any other appropriate value
-  }
-  let isDecrease;
-
-  if (percentageChange > 0) {
-    isDecrease = false;
-  } else if (percentageChange < 0) {
-    isDecrease = true;
-  } else {
-    // If percentageChange is 0, it can be considered as neither Decrease nor decrease
-    isDecrease = false; // or you can set it to false or true depending on your specific requirement
+  if (loading) {
+    return <LoadingSkeleton />;
   }
 
-  let userStatement;
-  if (isDecrease) {
-    userStatement = 'Active Users Decreased By ';
-  } else {
-    userStatement = 'Active User Increased By ';
-  }
+  const { userStats, dashboardStats } = analytics;
 
-  const todayPackages = dashboardStats?.packageStats?.todayCount;
-  const todayPackagesPercentage = dashboardStats?.packageStats?.todayPercentageChange;
+  // Format data for charts
+  const userRoleDistributionData =
+    userStats?.userRoleDistribution?.map((role) => ({
+      name: role._id,
+      value: role.count
+    })) || [];
 
-  let todayPackageAbsolutePercentageChange;
+  const userActivityData = userStats?.userActivityData || [];
 
-  if (todayPackagesPercentage !== undefined) {
-    todayPackageAbsolutePercentageChange = Math.abs(todayPackagesPercentage).toFixed(2);
-  } else {
-    todayPackageAbsolutePercentageChange = 0; // or any other appropriate value
-  }
-  const todayPackageChange = `Percentage ${todayPackageAbsolutePercentageChange}`;
+  const monthlyPaymentsData =
+    dashboardStats?.paymentAnalytics?.monthlyPayments?.map((item) => ({
+      month: getMonthName(item._id),
+      amount: item.total
+    })) || [];
 
-  let todayIsDecrease;
+  const paymentsByTypeData =
+    dashboardStats?.paymentAnalytics?.paymentsByType?.map((item) => ({
+      name: item._id,
+      value: item.total
+    })) || [];
 
-  if (todayPackagesPercentage > 0) {
-    todayIsDecrease = false;
-  } else if (todayPackagesPercentage < 0) {
-    todayIsDecrease = true;
-  } else {
-    // If todayPackagesPercentage is 0, it can be considered as neither Decrease nor decrease
-    todayIsDecrease = false; // or you can set it to false or true depending on your specific requirement
-  }
+  const paymentMethodData =
+    dashboardStats?.paymentAnalytics?.paymentMethodDistribution?.map((item) => ({
+      name: item._id,
+      value: item.total
+    })) || [];
 
-  let todayPackageStatement;
-  if (todayIsDecrease) {
-    todayPackageStatement = 'New Packages Decreased By ';
-  } else {
-    todayPackageStatement = 'New Packages Increased By ';
-  }
+  const budgetUtilizationData = dashboardStats?.budgetAnalytics?.budgetUtilizationByCategory || [];
 
-  const weeklyPackages = dashboardStats?.packageStats?.thisWeekCount;
-  const weeklyPackagesPercentage = dashboardStats?.packageStats?.weekPercentageChange;
+  // Safe number formatter to handle null/undefined values
+  const formatCurrency = (value) => {
+    if (value === null || value === undefined) {
+      return '$0';
+    }
+    return `$${value.toLocaleString()}`;
+  };
 
-  let weeklyPackageAbsolutePercentageChange;
+  const formatNumber = (value) => {
+    if (value === null || value === undefined) {
+      return '0';
+    }
+    return value.toLocaleString();
+  };
 
-  if (weeklyPackagesPercentage !== undefined) {
-    weeklyPackageAbsolutePercentageChange = Math.abs(weeklyPackagesPercentage).toFixed(2);
-  } else {
-    weeklyPackageAbsolutePercentageChange = 0; // or any other appropriate value
-  }
-
-  const weeklyPackageChange = `Percentage ${weeklyPackageAbsolutePercentageChange}`;
-
-  let weeklyIsDecrease;
-
-  if (weeklyPackagesPercentage > 0) {
-    weeklyIsDecrease = false;
-  } else if (weeklyPackagesPercentage < 0) {
-    weeklyIsDecrease = true;
-  } else {
-    // If weeklyPackagesPercentage is 0, it can be considered as neither Decrease nor decrease
-    weeklyIsDecrease = false; // or you can set it to false or true depending on your specific requirement
-  }
-
-  let weeklyPackageStatement;
-  if (weeklyIsDecrease) {
-    weeklyPackageStatement = 'New Packages Decreased By ';
-  } else {
-    weeklyPackageStatement = 'New Packages Increased By ';
-  }
-
-  const monthlyPackages = dashboardStats?.packageStats?.thisMonthCount;
-  const monthlyPackagesPercentage = dashboardStats?.packageStats?.monthPercentageChange;
-
-  let monthlyPackageAbsolutePercentageChange;
-
-  if (monthlyPackagesPercentage !== undefined) {
-    monthlyPackageAbsolutePercentageChange = Math.abs(monthlyPackagesPercentage).toFixed(2);
-  } else {
-    monthlyPackageAbsolutePercentageChange = 0; // or any other appropriate value
-  }
-
-  const monthlyPackageChange = `Percentage ${monthlyPackageAbsolutePercentageChange}`;
-
-  let monthlyIsDecrease;
-
-  if (monthlyPackagesPercentage > 0) {
-    monthlyIsDecrease = false;
-  } else if (monthlyPackagesPercentage < 0) {
-    monthlyIsDecrease = true;
-  } else {
-    // If monthlyPackagesPercentage is 0, it can be considered as neither Decrease nor decrease
-    monthlyIsDecrease = false; // or you can set it to false or true depending on your specific requirement
-  }
-
-  let monthlyPackageStatement;
-  if (monthlyIsDecrease) {
-    monthlyPackageStatement = 'New Packages Decreased By ';
-  } else {
-    monthlyPackageStatement = 'New Packages Increased By ';
-  }
-
-  const deliveryStatusData = Object.entries(dashboardStats?.deliveryStatus || {}).map(([name, value]) => ({ name, value }));
-  const mostCommonSenderLocations = dashboardStats?.commonLocations?.mostCommonSenderLocations;
-  const mostCommonRecipientLocations = dashboardStats?.commonLocations?.mostCommonRecipientLocations;
-  const topAssignedUsers = dashboardStats?.topAssignedUsers;
-  const leastAssignedUsers = dashboardStats?.leastAssignedUsers;
-  const usersWithLessAssignments = dashboardStats?.usersWithLessAssignments;
-
-  const colors = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#AF19FF', '#FF5733', '#C70039', '#900C3F', '#581845', '#32a852'];
-
-  const topAssignedColumns = [
+  const schoolFundingColumns = [
     {
-      title: 'Name',
-      dataIndex: '_id',
-      key: 'name',
-      render: (_id) => {
-        if (_id && _id.firstname && _id.lastname) {
-          return `${_id.firstname} ${_id.lastname}`;
-        } else {
-          return 'Unknown';
-        }
-      }
+      title: 'School Name',
+      dataIndex: 'schoolName',
+      key: 'schoolName',
+      sorter: (a, b) => a.schoolName?.localeCompare(b.schoolName || '')
     },
     {
-      title: 'Assignments',
-      dataIndex: 'totalAssignments',
-      key: 'totalAssignments'
+      title: 'District',
+      dataIndex: 'districtName',
+      key: 'districtName',
+      sorter: (a, b) => a.districtName?.localeCompare(b.districtName || '')
+    },
+    {
+      title: 'Region/Province',
+      dataIndex: 'region',
+      key: 'region',
+      render: (_, record) => `${record.region || 'N/A'}, ${record.province || 'N/A'}`
+    },
+    {
+      title: 'Total Funding',
+      dataIndex: 'totalFunding',
+      key: 'totalFunding',
+      sorter: (a, b) => (a.totalFunding || 0) - (b.totalFunding || 0),
+      render: (value) => formatCurrency(value)
+    },
+    {
+      title: 'Students Paid',
+      dataIndex: 'paidStudentsCount',
+      key: 'paidStudentsCount',
+      sorter: (a, b) => (a.paidStudentsCount || 0) - (b.paidStudentsCount || 0),
+      render: (value) => formatNumber(value)
+    },
+    {
+      title: 'Avg. Payment',
+      dataIndex: 'averagePayment',
+      key: 'averagePayment',
+      sorter: (a, b) => (a.averagePayment || 0) - (b.averagePayment || 0),
+      render: (value) => formatCurrency(value)
     }
   ];
 
-  const usersWithLessAssignmentsColumns = [
+  const provinceFundingColumns = [
     {
-      title: 'Name',
-      dataIndex: 'id',
-      key: 'name',
-      render: (id, record) => {
-        return `${record.firstname} ${record.lastname}`;
-      }
+      title: 'Province',
+      dataIndex: 'province',
+      key: 'province'
     },
     {
-      title: 'Assignments',
-      dataIndex: 'assignmentsCount',
-      key: 'assignmentsCount'
+      title: 'Total Funding',
+      dataIndex: 'totalFunding',
+      key: 'totalFunding',
+      render: (value) => formatCurrency(value)
+    },
+    {
+      title: 'Schools Count',
+      dataIndex: 'schoolCount',
+      key: 'schoolCount',
+      render: (value) => formatNumber(value)
+    }
+  ];
+
+  const topSchoolsColumns = [
+    {
+      title: 'School Name',
+      dataIndex: 'schoolName',
+      key: 'schoolName'
+    },
+    {
+      title: 'Total Amount',
+      dataIndex: 'totalAmount',
+      key: 'totalAmount',
+      render: (value) => formatCurrency(value)
+    },
+    {
+      title: 'Student Count',
+      dataIndex: 'studentCount',
+      key: 'studentCount',
+      render: (value) => formatNumber(value)
+    },
+    {
+      title: 'Amount Per Student',
+      dataIndex: 'amountPerStudent',
+      key: 'amountPerStudent',
+      render: (value) => formatCurrency(value)
+    }
+  ];
+
+  const recentPaymentsColumns = [
+    {
+      title: 'Student',
+      dataIndex: 'student',
+      key: 'student',
+      render: (student) => (student ? `${student.firstname} ${student.lastname}` : 'N/A')
+    },
+    {
+      title: 'School',
+      dataIndex: 'school',
+      key: 'school',
+      render: (school) => (school ? school.name : 'N/A')
+    },
+    {
+      title: 'Amount',
+      dataIndex: 'amount',
+      key: 'amount',
+      render: (amount) => formatCurrency(amount)
+    },
+    {
+      title: 'Date',
+      dataIndex: 'paymentDate',
+      key: 'paymentDate',
+      render: (date) => (date ? new Date(date).toLocaleDateString() : 'N/A')
     }
   ];
 
   return (
-    <>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
-        <AnalyticEcommerce
-          title="Total Users"
-          count={totalUsers}
-          percentage={todayLoggedIn}
-          extra={userAbsolutePercentageChange}
-          extraText={userStatement}
-          todayText="Today"
-          isLoss={isDecrease}
-        />
-      </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
-        <AnalyticEcommerce
-          title="Today Packages"
-          count={todayPackages}
-          percentage={todayPackageChange}
-          extra={todayPackageAbsolutePercentageChange}
-          extraText={todayPackageStatement}
-          todayText="% Today"
-          isLoss={todayIsDecrease}
-        />
-      </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
-        <AnalyticEcommerce
-          title="Weekly Packages"
-          count={weeklyPackages}
-          percentage={weeklyPackageChange}
-          extra={weeklyPackageAbsolutePercentageChange}
-          extraText={weeklyPackageStatement}
-          todayText="% This Week!"
-          isLoss={weeklyIsDecrease}
-        />
-      </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
-        <AnalyticEcommerce
-          title="Monthly Packages"
-          count={monthlyPackages}
-          percentage={monthlyPackageChange}
-          extra={monthlyPackageAbsolutePercentageChange}
-          extraText={monthlyPackageStatement}
-          todayText="% This Month!"
-          isLoss={monthlyIsDecrease}
-        />
-      </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
-        <CustomCard amount={totalSales} title={'Total Amount'} text={'You made today'} />
-      </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={3}>
-        <CustomCard amount={totalExpenses} title={'Total Expenses'} text={'You spent today'} />
+    <Container maxWidth="xl">
+      <Typography variant="h4" sx={{ mb: 3, mt: 2 }}>
+        Dashboard Analytics
+      </Typography>
+
+      {/* Top Stats Overview Cards */}
+      <Grid container spacing={3} sx={{ mb: 3 }}>
+        <Grid item xs={12} sm={6} md={3}>
+          <AnalyticEcommerce
+            title="Total Users"
+            count={userStats?.overview?.loggedInUsersCount || 0}
+            percentage={`${userStats?.overview?.loggedInUsersTodayCount || 0} Active`}
+            extra={Math.abs(userStats?.overview?.percentageChangeFromYesterday || 0).toFixed(2)}
+            extraText={
+              userStats?.overview?.percentageChangeFromYesterday >= 0 ? 'Active Users Increased By ' : 'Active Users Decreased By '
+            }
+            todayText="Today"
+            isLoss={userStats?.overview?.percentageChangeFromYesterday < 0}
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <AnalyticEcommerce
+            title="Total Students"
+            count={dashboardStats?.systemOverview?.totalStudents || 0}
+            percentage={`${dashboardStats?.systemOverview?.paidStudentsCount || 0} Paid`}
+            extra={dashboardStats?.systemOverview?.paymentCoverage?.toFixed(2) || '0'}
+            extraText="Payment Coverage "
+            todayText="%"
+            color="success"
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <AnalyticEcommerce
+            title="Total Payment Amount"
+            count={dashboardStats?.systemOverview?.totalPaymentAmount || 0}
+            percentage={`$${formatNumber(dashboardStats?.systemOverview?.currentMonthAmount) || 0}`}
+            extra={Math.abs(dashboardStats?.systemOverview?.monthOverMonthChange || 0).toFixed(2)}
+            extraText={dashboardStats?.systemOverview?.monthOverMonthChange >= 0 ? 'Increased By ' : 'Decreased By '}
+            todayText="This Month"
+            isLoss={dashboardStats?.systemOverview?.monthOverMonthChange < 0}
+            color="warning"
+          />
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <AnalyticEcommerce
+            title="Budget Utilization"
+            count={dashboardStats?.systemOverview?.budgetUtilizationRate?.toFixed(2) || 0}
+            percentage={`$${formatNumber(dashboardStats?.systemOverview?.totalAllocatedBudget) || 0}`}
+            extra={dashboardStats?.systemOverview?.pendingApprovals || 0}
+            extraText="Pending Approvals"
+            todayText="% Utilized"
+            color="primary"
+          />
+        </Grid>
       </Grid>
 
-      <Container style={{ marginTop: '20px', marginBottom: '20px' }}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} md={6} lg={6}>
-            {deliveryStatusData && (
-              <PieChartComponent data={deliveryStatusData} dataKey="value" nameKey="name" title="Delivery Status" colors={colors} />
-            )}
-          </Grid>
-          <Grid item xs={12} sm={6} md={6} lg={6}>
-            {mostCommonSenderLocations && (
-              <PieChartComponent
-                data={mostCommonSenderLocations}
-                dataKey="count"
-                nameKey="_id"
-                title="Most Common Sender Locations"
-                colors={colors}
-              />
-            )}
-          </Grid>
-        </Grid>
-      </Container>
-      <Container style={{ marginTop: '20px', marginBottom: '20px' }}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} md={6} lg={6}>
-            {mostCommonRecipientLocations && (
-              <PieChartComponent
-                data={mostCommonRecipientLocations}
-                dataKey="count"
-                nameKey="_id"
-                title="Most Common Recipient Locations"
-                colors={colors}
-              />
-            )}
-          </Grid>
-          <Grid item xs={12} sm={6} md={6} lg={6} style={{ padding: '20px' }}>
-            <Table
-              dataSource={topAssignedUsers}
-              columns={topAssignedColumns}
-              pagination={{
-                showSizeChanger: true,
-                pageSizeOptions: ['10', '20', '50', '100']
-              }}
-              title={() => 'Top Assigned Users'}
-            />
-          </Grid>
-        </Grid>
-      </Container>
+      {/* System Overview */}
+      <Paper sx={{ mb: 4 }}>
+        <Box sx={{ width: '100%' }}>
+          <Tabs
+            value={currentTab}
+            onChange={handleTabChange}
+            variant="scrollable"
+            scrollButtons="auto"
+            sx={{ borderBottom: 1, borderColor: 'divider' }}
+          >
+            <Tab label="User Analytics" />
+            <Tab label="Payment Analytics" />
+            <Tab label="Budget & Funding" />
+            <Tab label="Schools & Geography" />
+          </Tabs>
 
-      <Container style={{ marginTop: '20px', marginBottom: '20px' }}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6} md={6} lg={6} style={{ padding: '20px' }}>
-            <Table
-              dataSource={leastAssignedUsers}
-              columns={topAssignedColumns}
-              pagination={{
-                showSizeChanger: true,
-                pageSizeOptions: ['10', '20', '50', '100']
-              }}
-              title={() => 'Least Assigned Users'}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6} md={6} lg={6} style={{ padding: '20px' }}>
-            <Table
-              dataSource={usersWithLessAssignments}
-              columns={usersWithLessAssignmentsColumns}
-              pagination={{
-                showSizeChanger: true,
-                pageSizeOptions: ['10', '20', '50', '100']
-              }}
-              title={() => 'Less Than 5 Assignments Last Week '}
-            />
-          </Grid>
-        </Grid>
-      </Container>
-    </>
+          {/* User Analytics Tab */}
+          <TabPanel value={currentTab} index={0}>
+            <Grid container spacing={3}>
+              <Grid item xs={12} md={6}>
+                <Paper sx={{ p: 2, height: '100%' }}>
+                  <Typography variant="h6" gutterBottom>
+                    User Role Distribution
+                  </Typography>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={userRoleDistributionData}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="value"
+                      >
+                        {userRoleDistributionData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(value) => [`${value} users`, 'Count']} />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </Paper>
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <Paper sx={{ p: 2, height: '100%' }}>
+                  <Typography variant="h6" gutterBottom>
+                    User Activity (Last 7 Days)
+                  </Typography>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <LineChart data={userActivityData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="date" />
+                      <YAxis />
+                      <Tooltip formatter={(value) => [`${value} users`, 'Active Users']} />
+                      <Legend />
+                      <Line type="monotone" dataKey="count" stroke="#0088FE" name="Active Users" />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </Paper>
+              </Grid>
+              <Grid item xs={12}>
+                <Paper sx={{ p: 2 }}>
+                  <Typography variant="h6" gutterBottom>
+                    User Statistics
+                  </Typography>
+                  <Grid container spacing={2}>
+                    <Grid item xs={12} sm={4}>
+                      <Box sx={{ textAlign: 'center', p: 2 }}>
+                        <Typography variant="h3">{userStats?.overview?.activeUsers || 0}</Typography>
+                        <Typography variant="body1">Active Users</Typography>
+                      </Box>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                      <Box sx={{ textAlign: 'center', p: 2 }}>
+                        <Typography variant="h3">{userStats?.overview?.inactiveUsers || 0}</Typography>
+                        <Typography variant="body1">Inactive Users</Typography>
+                      </Box>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                      <Box sx={{ textAlign: 'center', p: 2 }}>
+                        <Typography variant="h3">{userStats?.overview?.recentRegistrations || 0}</Typography>
+                        <Typography variant="body1">New Users (30 days)</Typography>
+                      </Box>
+                    </Grid>
+                  </Grid>
+                </Paper>
+              </Grid>
+            </Grid>
+          </TabPanel>
+
+          {/* Payment Analytics Tab */}
+          <TabPanel value={currentTab} index={1}>
+            <Grid container spacing={3}>
+              <Grid item xs={12} md={6}>
+                <Paper sx={{ p: 2, height: '100%' }}>
+                  <Typography variant="h6" gutterBottom>
+                    Monthly Payments (This Year)
+                  </Typography>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={monthlyPaymentsData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis />
+                      <Tooltip formatter={(value) => [`$${value.toLocaleString()}`, 'Amount']} />
+                      <Legend />
+                      <Bar dataKey="amount" name="Total Amount" fill="#8884d8" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </Paper>
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <Paper sx={{ p: 2, height: '100%' }}>
+                  <Typography variant="h6" gutterBottom>
+                    Payment Types Distribution
+                  </Typography>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={paymentsByTypeData}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="value"
+                      >
+                        {paymentsByTypeData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(value) => [`$${value.toLocaleString()}`, 'Amount']} />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </Paper>
+              </Grid>
+              <Grid item xs={12}>
+                <Paper sx={{ p: 2 }}>
+                  <Typography variant="h6" gutterBottom>
+                    Recent Payments
+                  </Typography>
+                  <Table
+                    dataSource={dashboardStats?.recentActivity?.recentPayments || []}
+                    columns={recentPaymentsColumns}
+                    pagination={{ pageSize: 5 }}
+                    rowKey="_id"
+                  />
+                </Paper>
+              </Grid>
+            </Grid>
+          </TabPanel>
+
+          {/* Budget & Funding Tab */}
+          <TabPanel value={currentTab} index={2}>
+            <Grid container spacing={3}>
+              <Grid item xs={12} md={6}>
+                <Paper sx={{ p: 2, height: '100%' }}>
+                  <Typography variant="h6" gutterBottom>
+                    Budget Allocation Status
+                  </Typography>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={dashboardStats?.budgetAnalytics?.budgetAllocationStatus || []}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ _id, percent }) => `${_id}: ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        nameKey="_id"
+                        dataKey="total"
+                      >
+                        {(dashboardStats?.budgetAnalytics?.budgetAllocationStatus || []).map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(value) => [`$${value.toLocaleString()}`, 'Amount']} />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </Paper>
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <Paper sx={{ p: 2, height: '100%' }}>
+                  <Typography variant="h6" gutterBottom>
+                    Payment Methods
+                  </Typography>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={paymentMethodData}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="value"
+                      >
+                        {paymentMethodData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(value) => [`$${value.toLocaleString()}`, 'Amount']} />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </Paper>
+              </Grid>
+              <Grid item xs={12}>
+                <Paper sx={{ p: 2 }}>
+                  <Typography variant="h6" gutterBottom>
+                    Budget Utilization by Category
+                  </Typography>
+                  <Table
+                    dataSource={budgetUtilizationData}
+                    columns={[
+                      { title: 'Category', dataIndex: 'category', key: 'category' },
+                      {
+                        title: 'Allocated',
+                        dataIndex: 'allocated',
+                        key: 'allocated',
+                        render: (value) => formatCurrency(value)
+                      },
+                      {
+                        title: 'Utilized',
+                        dataIndex: 'utilized',
+                        key: 'utilized',
+                        render: (value) => formatCurrency(value)
+                      },
+                      {
+                        title: 'Utilization Rate',
+                        dataIndex: 'utilizationRate',
+                        key: 'utilizationRate',
+                        render: (value) => `${value !== undefined ? value.toFixed(2) : '0.00'}%`
+                      }
+                    ]}
+                    pagination={false}
+                    rowKey="category"
+                  />
+                </Paper>
+              </Grid>
+            </Grid>
+          </TabPanel>
+
+          {/* Schools & Geography Tab */}
+          <TabPanel value={currentTab} index={3}>
+            <Grid container spacing={3}>
+              <Grid item xs={12} md={12}>
+                <Paper sx={{ p: 2 }}>
+                  <Typography variant="h6" gutterBottom>
+                    School Funding Statistics
+                  </Typography>
+                  <Table
+                    dataSource={dashboardStats?.schoolFundingTable || []}
+                    columns={schoolFundingColumns}
+                    pagination={{ pageSize: 5 }}
+                    rowKey={(record) => record._id || Math.random().toString(36).substring(2, 11)}
+                    scroll={{ x: 900 }}
+                    locale={{ emptyText: 'No data available' }}
+                  />
+                </Paper>
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <Paper sx={{ p: 2 }}>
+                  <Typography variant="h6" gutterBottom>
+                    Province Funding Distribution
+                  </Typography>
+                  <Table
+                    dataSource={dashboardStats?.geographicDistribution?.provinceFundingDistribution || []}
+                    columns={provinceFundingColumns}
+                    pagination={{ pageSize: 5 }}
+                    rowKey={(record) => record.province || Math.random().toString(36).substring(2, 11)}
+                    locale={{ emptyText: 'No data available' }}
+                  />
+                </Paper>
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <Paper sx={{ p: 2 }}>
+                  <Typography variant="h6" gutterBottom>
+                    Top Performing Schools
+                  </Typography>
+                  <Table
+                    dataSource={dashboardStats?.schoolPerformance?.topPerformingSchools || []}
+                    columns={topSchoolsColumns}
+                    pagination={false}
+                    rowKey={(record) => record.schoolName || Math.random().toString(36).substring(2, 11)}
+                    locale={{ emptyText: 'No data available' }}
+                  />
+                </Paper>
+              </Grid>
+            </Grid>
+          </TabPanel>
+        </Box>
+      </Paper>
+    </Container>
   );
 };
 
-export default AnalyticCard;
+// Helper function to convert month number to name
+function getMonthName(monthNum) {
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  return months[monthNum - 1] || `Month ${monthNum}`;
+}
+
+export default DashboardAnalytics;
