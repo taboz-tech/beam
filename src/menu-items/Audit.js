@@ -13,7 +13,7 @@ const Audit = {
       url: '/audit/dashboard',
       icon: DashboardOutlined, // better for dashboard
       breadcrumbs: false,
-      roles: ['admin']
+      roles: ['admin', 'auditor']
     },
     {
       id: 'util-audit',
@@ -22,7 +22,7 @@ const Audit = {
       url: '/audit',
       icon: FactCheckIcon, // better for audit
       breadcrumbs: false,
-      roles: ['admin']
+      roles: ['admin', 'auditor']
     }
   ]
 };

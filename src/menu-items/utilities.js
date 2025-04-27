@@ -27,7 +27,8 @@ const utilities = {
       type: 'item',
       url: '/students',
       icon: SchoolOutlinedIcon,
-      breadcrumbs: false
+      breadcrumbs: false,
+      roles: ['admin', 'user']
     },
     {
       id: 'util-school',
@@ -35,7 +36,8 @@ const utilities = {
       type: 'item',
       url: '/schools',
       icon: LocationCityOutlinedIcon,
-      breadcrumbs: false
+      breadcrumbs: false,
+      roles: ['admin', 'user']
     },
     {
       id: 'util-payments',
@@ -51,7 +53,8 @@ const utilities = {
       type: 'item',
       url: '/logs',
       icon: HistoryOutlinedIcon,
-      breadcrumbs: false
+      breadcrumbs: false,
+      roles: ['admin', 'auditor']
     },
     {
       id: 'util-verification',
@@ -59,7 +62,8 @@ const utilities = {
       type: 'item',
       url: '/verification',
       icon: VerifiedUserOutlinedIcon,
-      breadcrumbs: false
+      breadcrumbs: false,
+      roles: ['admin', 'auditor']
     },
     {
       id: 'util-district',
@@ -67,7 +71,8 @@ const utilities = {
       type: 'item',
       url: '/district',
       icon: MapOutlinedIcon,
-      breadcrumbs: false
+      breadcrumbs: false,
+      roles: ['admin', 'user']
     },
     {
       id: 'util-allocations',
@@ -75,7 +80,8 @@ const utilities = {
       type: 'item',
       url: '/allocations',
       icon: AssignmentTurnedInOutlinedIcon,
-      breadcrumbs: false
+      breadcrumbs: false,
+      roles: ['admin']
     }
   ]
 };

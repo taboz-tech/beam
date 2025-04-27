@@ -38,7 +38,7 @@ const MainRoutes = {
     },
     {
       path: 'logs',
-      element: <ProtectedRoute />,
+      element: <ProtectedRoute roles={['admin', 'auditor']} />,
       children: [{ element: <ActivityLogPage />, path: '' }]
     },
     {
@@ -53,12 +53,12 @@ const MainRoutes = {
     },
     {
       path: 'schools',
-      element: <ProtectedRoute />,
+      element: <ProtectedRoute roles={['admin', 'user']} />,
       children: [{ element: <SchoolPage />, path: '' }]
     },
     {
       path: 'students',
-      element: <ProtectedRoute />,
+      element: <ProtectedRoute roles={['admin', 'user']} />,
       children: [{ element: <StudentPage />, path: '' }]
     },
     {
@@ -68,27 +68,27 @@ const MainRoutes = {
     },
     {
       path: 'verification',
-      element: <ProtectedRoute />,
+      element: <ProtectedRoute roles={['admin', 'auditor']} />,
       children: [{ element: <StudentVerification />, path: '' }]
     },
     {
       path: 'district',
-      element: <ProtectedRoute />,
+      element: <ProtectedRoute roles={['admin', 'user']}/>,
       children: [{ element: <DistrictPage />, path: '' }]
     },
     {
       path: 'allocations',
-      element: <ProtectedRoute />,
+      element: <ProtectedRoute roles={['admin']} />,
       children: [{ element: <BudgetPage />, path: '' }]
     },
     {
       path: '/audit/dashboard',
-      element: <ProtectedRoute />,
+      element: <ProtectedRoute roles={['admin', 'auditor']} />,
       children: [{ element: <AuditDashboard />, path: '' }]
     },
     {
       path: '/audit',
-      element: <ProtectedRoute />,
+      element: <ProtectedRoute roles={['admin', 'auditor']} />,
       children: [{ element: <AuditPage />, path: '' }]
     }
   ]
