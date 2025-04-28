@@ -81,7 +81,7 @@ const utilities = {
       url: '/allocations',
       icon: AssignmentTurnedInOutlinedIcon,
       breadcrumbs: false,
-      roles: ['admin']
+      roles: ['admin', 'auditor']
     }
   ]
 };

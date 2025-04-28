@@ -73,12 +73,12 @@ const MainRoutes = {
     },
     {
       path: 'district',
-      element: <ProtectedRoute roles={['admin', 'user']}/>,
+      element: <ProtectedRoute roles={['admin', 'user']} />,
       children: [{ element: <DistrictPage />, path: '' }]
     },
     {
       path: 'allocations',
-      element: <ProtectedRoute roles={['admin']} />,
+      element: <ProtectedRoute roles={['admin', 'auditor']} />,
       children: [{ element: <BudgetPage />, path: '' }]
     },
     {
