@@ -33,7 +33,7 @@ const StudentVerificationModal = ({ visible, student, onClose, onSuccess }) => {
 
     try {
       setCertificateLoading(true);
-      setPdfTitle(certificateType === 'birthCertificate' ? 'Birth Certificate' : 'Death Certificate');
+      setPdfTitle(certificateType === 'birthCertificate' ? 'Birth Certificate' : 'Supporting Certificate');
 
       // Fetch the PDF as an ArrayBuffer
       const response = await axiosInstance.get(`/students/${student._id}/certificates/${certificateType}`, {
@@ -124,10 +124,10 @@ const StudentVerificationModal = ({ visible, student, onClose, onSuccess }) => {
 
               {/* Death Certificate Section */}
               <div style={{ flex: 1, border: '1px solid #f0f0f0', borderRadius: '4px', padding: '15px' }}>
-                <h3>Death Certificate</h3>
+                <h3>Supporting Document</h3>
                 {hasDeathCertificate ? (
                   <div style={{ marginTop: '15px', textAlign: 'center' }}>
-                    <p style={{ color: 'green' }}>Death Certificate Available</p>
+                    <p style={{ color: 'green' }}>Supporting Certificate Available</p>
                     <Button
                       type="primary"
                       icon={<FilePdfOutlined />}
@@ -138,7 +138,7 @@ const StudentVerificationModal = ({ visible, student, onClose, onSuccess }) => {
                     </Button>
                   </div>
                 ) : (
-                  <Empty description="No death certificate uploaded" />
+                  <Empty description="No supportng certificate uploaded" />
                 )}
               </div>
             </div>

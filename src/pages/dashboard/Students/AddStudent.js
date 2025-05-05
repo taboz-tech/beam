@@ -468,7 +468,7 @@ function AddStudent({ onAdd, onClose }) {
           />
           <label htmlFor="death-certificate-upload">
             <Button variant="outlined" component="span" fullWidth startIcon={<UploadOutlined />} style={{ textTransform: 'none' }}>
-              Upload Death Certificate
+              Upload Support Document
             </Button>
           </label>
           {certificateNames.deathCertificate && (

@@ -11,7 +11,6 @@ import EditStudentForm from './EditStudent';
 import axiosInstance from 'configs/axiosConfig';
 import Swal from 'sweetalert2';
 
-
 export default function StudentTable({ students, searchTerm, onDelete, onEdit, onStatusUpdate, onCertificateUpdate }) {
   const [studentDetails, setStudentDetails] = useState(null);
   const [open, setOpen] = useState(false);
@@ -73,7 +72,7 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
     try {
       setLoadingPdf(true);
       setPdfViewerOpen(true);
-      setPdfTitle(type === 'birthCertificate' ? 'Birth Certificate' : 'Death Certificate');
+      setPdfTitle(type === 'birthCertificate' ? 'Birth Certificate' : 'Support Document');
 
       // Fetch the PDF as an ArrayBuffer
       const response = await axiosInstance.get(`/students/${studentId}/certificates/${type}`, {
@@ -129,7 +128,7 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
 
       Swal.fire({
         title: 'Success!',
-        text: `${certType === 'birthCertificate' ? 'Birth' : 'Death'} certificate uploaded successfully`,
+        text: `${certType === 'birthCertificate' ? 'Birth' : 'Supporting'} certificate uploaded successfully`,
         icon: 'success'
       });
 
@@ -162,7 +161,7 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
       // Use SweetAlert instead of message
       Swal.fire({
         title: 'Success!',
-        text: `${type === 'birthCertificate' ? 'Birth' : 'Death'} certificate deleted successfully`,
+        text: `${type === 'birthCertificate' ? 'Birth' : 'Supporting'} certificate deleted successfully`,
         icon: 'success'
       });
 
@@ -441,12 +440,12 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
 
                     {/* Death Certificate Section */}
                     <div style={{ marginBottom: '30px', padding: '20px', border: '1px solid #f0f0f0', borderRadius: '4px' }}>
-                      <h4>Death Certificate</h4>
+                      <h4>Supporting Certificate</h4>
 
                       {student.deathCertificate?.data ? (
                         <div style={{ marginTop: '15px' }}>
                           <div style={{ marginBottom: '10px' }}>
-                            <Tag color="green">Death Certificate on file</Tag>
+                            <Tag color="green">Supporting Certificate on file</Tag>
                           </div>
                           <Space>
                             <Button
@@ -470,7 +469,7 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
                             accept="application/pdf"
                           >
                             <Button icon={<UploadOutlined />} loading={uploading && certificateType === 'deathCertificate'}>
-                              Upload Death Certificate
+                              Upload Supporting Document
                             </Button>
                           </Upload>
                           <div style={{ marginTop: '5px', fontSize: '12px', color: '#666' }}>Upload PDF file only (Max: 5MB)</div>
