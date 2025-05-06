@@ -6,8 +6,15 @@ import axiosInstance from 'configs/axiosConfig';
 import PaymentTable from './PaymentTable';
 import AddPayment from './AddPayment';
 import MainCard from 'components/MainCard';
+import { useSelector } from 'react-redux';
 
 export default function Payments() {
+  // Get user roles from Redux store
+  const userRoles = useSelector((state) => state.auth.role);
+  
+  // Check user permissions
+  const isAuditor = userRoles.includes('auditor');
+
   const [payments, setPayments] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [openAdd, setOpenAdd] = useState(false);
@@ -76,11 +83,14 @@ export default function Payments() {
         <Grid item md={8} sx={{ display: { sm: 'none', md: 'block', lg: 'none' } }} />
         <Grid item xs={12} md={12} lg={12}>
           <Grid container alignItems="center" justifyContent="space-between">
-            <Grid item>
-              <Button variant="contained" color="primary" onClick={showAddDrawer}>
-                New Payment
-              </Button>
-            </Grid>
+            {/* Only show the New Payment button if the user is not an auditor */}
+            {!isAuditor && (
+              <Grid item>
+                <Button variant="contained" color="primary" onClick={showAddDrawer}>
+                  New Payment
+                </Button>
+              </Grid>
+            )}
             <Grid item>
               <OutlinedInput
                 size="small"
