@@ -4,24 +4,32 @@ import Swal from 'sweetalert2';
 import axiosInstance from 'configs/axiosConfig';
 import * as Yup from 'yup';
 import PropTypes from 'prop-types';
+import { useSelector } from 'react-redux';
 
 function AddPayment({ onAdd, onClose }) {
+  // Get user roles from Redux store
+  const userRoles = useSelector((state) => state.auth.role);
+
+  // Check user permissions
+  const isAdmin = userRoles.includes('admin');
   const generateReceiptNumber = () => {
     const timestampPart = Date.now().toString().slice(-5); // Take last 5 digits of timestamp
     const randomDigits = Math.floor(10000 + Math.random() * 90000); // 5 random digits
     return `R-${timestampPart}${randomDigits}`;
   };
+
+  // Set default values based on role
   const [payment, setPayment] = useState({
     student: '',
     school: '',
     amount: '',
     paymentType: '',
-    paymentMethod: '',
+    paymentMethod: isAdmin ? '' : 'pending_approval', // For regular users, default to pending_approval
     term: '',
     academicYear: '',
     receiptNumber: generateReceiptNumber(),
     notes: '',
-    status: 'pending' // Added default status
+    status: isAdmin ? '' : 'pending' // Regular users can only submit as pending
   });
 
   const [errors, setErrors] = useState({
@@ -54,18 +62,23 @@ function AddPayment({ onAdd, onClose }) {
     fetchData('/students', setStudents);
   }, []);
 
+  // Create validation schema based on role
   const validationSchema = Yup.object().shape({
     student: Yup.string().required('Student is required'),
     school: Yup.string().required('School is required'),
     amount: Yup.number().required('Amount is required').min(0, 'Amount must be greater than or equal to 0'),
     paymentType: Yup.string().required('Payment type is required').oneOf(['Tuition', 'Exam Fees', 'Sports Fees'], 'Invalid payment type'),
-    paymentMethod: Yup.string()
-      .required('Payment method is required')
-      .oneOf(['cash', 'bank_transfer', 'mobile_money', 'cheque'], 'Invalid payment method'),
+    paymentMethod: isAdmin
+      ? Yup.string()
+          .required('Payment method is required')
+          .oneOf(['cash', 'bank_transfer', 'mobile_money', 'cheque'], 'Invalid payment method')
+      : Yup.string(),
     term: Yup.string().required('Term is required'),
     academicYear: Yup.string().required('Academic year is required'),
     receiptNumber: Yup.string().required('Receipt number is required'),
-    status: Yup.string().required('Status is required').oneOf(['pending', 'completed', 'failed', 'refunded'], 'Invalid status'),
+    status: isAdmin
+      ? Yup.string().required('Status is required').oneOf(['pending', 'completed', 'failed', 'refunded'], 'Invalid status')
+      : Yup.string(),
     notes: Yup.string()
   });
 
@@ -84,15 +97,22 @@ function AddPayment({ onAdd, onClose }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
     try {
-      await validationSchema.validate(payment, { abortEarly: false });
+      // For non-admin users, enforce specific values regardless of form state
+      const submissionData = { ...payment };
+      if (!isAdmin) {
+        submissionData.status = 'pending';
+        submissionData.paymentMethod = 'pending_approval';
+      }
 
-      const response = await axiosInstance.post('/payments', payment);
+      await validationSchema.validate(submissionData, { abortEarly: false });
+
+      const response = await axiosInstance.post('/payments', submissionData);
 
       if (response.status === 201) {
         Swal.fire({
           icon: 'success',
           title: 'Success',
-          text: 'Payment added successfully!'
+          text: isAdmin ? 'Payment added successfully!' : 'Payment request submitted for approval!'
         });
         onAdd();
         onClose();
@@ -120,8 +140,13 @@ function AddPayment({ onAdd, onClose }) {
         <Grid container spacing={3}>
           <Grid item xs={12}>
             <Typography variant="h6" gutterBottom>
-              Add New Payment
+              {isAdmin ? 'Add New Payment' : 'Submit Payment Request'}
             </Typography>
+            {!isAdmin && (
+              <Typography variant="body2" color="textSecondary">
+                Your payment request will be submitted for admin approval.
+              </Typography>
+            )}
           </Grid>
 
           <Grid item xs={12} sm={6}>
@@ -189,22 +214,25 @@ function AddPayment({ onAdd, onClose }) {
             </FormControl>
           </Grid>
 
-          <Grid item xs={12} sm={6}>
-            <FormControl fullWidth error={!!errors.paymentMethod}>
-              <InputLabel>Payment Method</InputLabel>
-              <Select name="paymentMethod" value={payment.paymentMethod} onChange={handleChange}>
-                <MenuItem value="cash">Cash</MenuItem>
-                <MenuItem value="bank_transfer">Bank Transfer</MenuItem>
-                <MenuItem value="mobile_money">Mobile Money</MenuItem>
-                <MenuItem value="cheque">Cheque</MenuItem>
-              </Select>
-              {errors.paymentMethod && (
-                <Typography variant="caption" color="error">
-                  {errors.paymentMethod}
-                </Typography>
-              )}
-            </FormControl>
-          </Grid>
+          {/* Payment Method - Only visible to admin */}
+          {isAdmin && (
+            <Grid item xs={12} sm={6}>
+              <FormControl fullWidth error={!!errors.paymentMethod}>
+                <InputLabel>Payment Method</InputLabel>
+                <Select name="paymentMethod" value={payment.paymentMethod} onChange={handleChange}>
+                  <MenuItem value="cash">Cash</MenuItem>
+                  <MenuItem value="bank_transfer">Bank Transfer</MenuItem>
+                  <MenuItem value="mobile_money">Mobile Money</MenuItem>
+                  <MenuItem value="cheque">Cheque</MenuItem>
+                </Select>
+                {errors.paymentMethod && (
+                  <Typography variant="caption" color="error">
+                    {errors.paymentMethod}
+                  </Typography>
+                )}
+              </FormControl>
+            </Grid>
+          )}
 
           <Grid item xs={12} sm={6}>
             <TextField
@@ -241,22 +269,38 @@ function AddPayment({ onAdd, onClose }) {
             />
           </Grid>
 
-          <Grid item xs={12} sm={6}>
-            <FormControl fullWidth error={!!errors.status}>
-              <InputLabel>Status</InputLabel>
-              <Select name="status" value={payment.status} onChange={handleChange}>
-                <MenuItem value="pending">Pending</MenuItem>
-                <MenuItem value="completed">Completed</MenuItem>
-                <MenuItem value="failed">Failed</MenuItem>
-                <MenuItem value="refunded">Refunded</MenuItem>
-              </Select>
-              {errors.status && (
-                <Typography variant="caption" color="error">
-                  {errors.status}
-                </Typography>
-              )}
-            </FormControl>
-          </Grid>
+          {/* Status - Only visible to admin */}
+          {isAdmin && (
+            <Grid item xs={12} sm={6}>
+              <FormControl fullWidth error={!!errors.status}>
+                <InputLabel>Status</InputLabel>
+                <Select name="status" value={payment.status} onChange={handleChange}>
+                  <MenuItem value="pending">Pending</MenuItem>
+                  <MenuItem value="completed">Completed</MenuItem>
+                  <MenuItem value="failed">Failed</MenuItem>
+                  <MenuItem value="refunded">Refunded</MenuItem>
+                </Select>
+                {errors.status && (
+                  <Typography variant="caption" color="error">
+                    {errors.status}
+                  </Typography>
+                )}
+              </FormControl>
+            </Grid>
+          )}
+
+          {/* For non-admin users, show what status will be used */}
+          {!isAdmin && (
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                label="Status"
+                value="Pending (auto-assigned)"
+                disabled
+                helperText="All new payment requests start as pending"
+              />
+            </Grid>
+          )}
 
           <Grid item xs={12}>
             <TextField
@@ -274,7 +318,7 @@ function AddPayment({ onAdd, onClose }) {
 
           <Grid item xs={12}>
             <Button type="submit" variant="contained" color="primary" style={{ marginRight: '10px' }}>
-              Add Payment
+              {isAdmin ? 'Add Payment' : 'Submit Request'}
             </Button>
             <Button variant="outlined" onClick={onClose}>
               Cancel

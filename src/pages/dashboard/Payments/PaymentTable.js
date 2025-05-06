@@ -10,12 +10,24 @@ import EditPaymentForm from './EditPayment';
 import { message } from 'antd';
 import axiosInstance from 'configs/axiosConfig';
 import PaymentReceiptView from './PaymentReceiptView';
+import { useSelector } from 'react-redux';
 
 export default function PaymentTable({ payments, searchTerm, onDelete, onEdit }) {
   const [paymentDetails, setPaymentDetails] = useState(null);
   const [open, setOpen] = useState(false);
   const [approvalModalVisible, setApprovalModalVisible] = useState(false);
   const [selectedPaymentForApproval, setSelectedPaymentForApproval] = useState(null);
+
+  // Get user roles from Redux store
+  const userRoles = useSelector((state) => state.auth.role);
+
+  // Check user permissions
+  const isAdmin = userRoles.includes('admin');
+  const isAuditor = userRoles.includes('auditor');
+  const canEdit = isAdmin;
+  const canDelete = isAdmin;
+  const canApprove = isAdmin || isAuditor;
+  const canViewReceipt = true; // Everyone can view receipts
 
   // New state for receipt drawer
   const [receiptDrawerOpen, setReceiptDrawerOpen] = useState(false);
@@ -138,35 +150,54 @@ export default function PaymentTable({ payments, searchTerm, onDelete, onEdit })
       key: 'paymentDate',
       render: (date) => moment(date).format('YYYY-MM-DD HH:mm:ss')
     },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (record) => (
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <Tooltip title="View Receipt">
-            <Button type="default" shape="circle" icon={<FilePdfOutlined />} size="small" onClick={() => showReceiptDrawer(record)} />
-          </Tooltip>
-          <Tooltip title="Approve Payment">
-            <Button
-              type="primary"
-              shape="circle"
-              icon={<CheckCircleOutlined />}
-              size="small"
-              onClick={() => {
-                setSelectedPaymentForApproval(record);
-                setApprovalModalVisible(true);
-              }}
-            />
-          </Tooltip>
-          <Tooltip title="Edit Payment">
-            <Button type="primary" shape="circle" icon={<EditOutlined />} size="small" onClick={() => showEditDrawer(record)} />
-          </Tooltip>
-          <Tooltip title="Delete Payment">
-            <Button type="primary" danger shape="circle" icon={<BsTrashFill />} size="small" onClick={() => showDrawer(record)} />
-          </Tooltip>
-        </div>
-      )
-    }
+    // Conditionally add the Action column based on user roles
+    ...(isAdmin || isAuditor
+      ? [
+          {
+            title: 'Action',
+            key: 'action',
+            render: (record) => (
+              <div style={{ display: 'flex', gap: '10px' }}>
+                {canViewReceipt && (
+                  <Tooltip title="View Receipt">
+                    <Button
+                      type="default"
+                      shape="circle"
+                      icon={<FilePdfOutlined />}
+                      size="small"
+                      onClick={() => showReceiptDrawer(record)}
+                    />
+                  </Tooltip>
+                )}
+                {canApprove && (
+                  <Tooltip title="Approve Payment">
+                    <Button
+                      type="primary"
+                      shape="circle"
+                      icon={<CheckCircleOutlined />}
+                      size="small"
+                      onClick={() => {
+                        setSelectedPaymentForApproval(record);
+                        setApprovalModalVisible(true);
+                      }}
+                    />
+                  </Tooltip>
+                )}
+                {canEdit && (
+                  <Tooltip title="Edit Payment">
+                    <Button type="primary" shape="circle" icon={<EditOutlined />} size="small" onClick={() => showEditDrawer(record)} />
+                  </Tooltip>
+                )}
+                {canDelete && (
+                  <Tooltip title="Delete Payment">
+                    <Button type="primary" danger shape="circle" icon={<BsTrashFill />} size="small" onClick={() => showDrawer(record)} />
+                  </Tooltip>
+                )}
+              </div>
+            )
+          }
+        ]
+      : [])
   ];
 
   const filteredPayments = payments.filter((payment) => {
@@ -228,13 +259,19 @@ export default function PaymentTable({ payments, searchTerm, onDelete, onEdit })
         )}
       </Modal>
 
-      <Drawer title="Delete Payment" placement="right" onClose={onClose} open={open} width={500}>
-        {paymentDetails && <DeletePayment payment={paymentDetails} onDelete={handleDelete} onClose={onClose} />}
-      </Drawer>
+      {/* Delete Drawer - Only shown if user has permission */}
+      {canDelete && (
+        <Drawer title="Delete Payment" placement="right" onClose={onClose} open={open} width={500}>
+          {paymentDetails && <DeletePayment payment={paymentDetails} onDelete={handleDelete} onClose={onClose} />}
+        </Drawer>
+      )}
 
-      <Drawer title="Edit Payment" placement="right" onClose={onCloseEdit} open={openEdit} width={720}>
-        {paymentDetailsEdit && <EditPaymentForm payment={paymentDetailsEdit} onEdit={handleEdit} onClose={onCloseEdit} />}
-      </Drawer>
+      {/* Edit Drawer - Only shown if user has permission */}
+      {canEdit && (
+        <Drawer title="Edit Payment" placement="right" onClose={onCloseEdit} open={openEdit} width={720}>
+          {paymentDetailsEdit && <EditPaymentForm payment={paymentDetailsEdit} onEdit={handleEdit} onClose={onCloseEdit} />}
+        </Drawer>
+      )}
     </div>
   );
 }
