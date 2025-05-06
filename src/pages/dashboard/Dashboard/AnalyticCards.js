@@ -29,6 +29,14 @@ const TabPanel = (props) => {
   );
 };
 
+// Safe number formatter to handle null/undefined values
+const formatCurrency = (value) => {
+  if (value === null || value === undefined) {
+    return '$0';
+  }
+  return `$${value.toLocaleString()}`;
+};
+
 // Loading skeleton for the analytics cards
 const LoadingSkeleton = () => (
   <Container>
@@ -88,6 +96,93 @@ const LoadingSkeleton = () => (
     </Box>
   </Container>
 );
+
+// Then update the BudgetBalanceChart component to receive formatCurrency as a prop
+const BudgetBalanceChart = ({ budgetBalanceSummary }) => {
+  if (!budgetBalanceSummary) return null;
+
+  const { totalAllocated, totalUtilized, totalBalance } = budgetBalanceSummary;
+
+  // Create data for the pie chart
+  const budgetData = [
+    { name: 'Utilized', value: totalUtilized },
+    { name: 'Balance', value: totalBalance }
+  ];
+
+  // Custom colors for pie chart
+  const COLORS = ['#00C49F', '#0088FE'];
+
+  return (
+    <Paper sx={{ p: 2, height: '100%' }}>
+      <Typography variant="h6" gutterBottom>
+        Budget Balance
+      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+        <Typography variant="body2" color="text.secondary">
+          Total Allocated: {formatCurrency(totalAllocated)}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Utilization Rate: {(budgetBalanceSummary.utilizationRate || 0).toFixed(2)}%
+        </Typography>
+      </Box>
+      <ResponsiveContainer width="100%" height={250}>
+        <PieChart>
+          <Pie
+            data={budgetData}
+            cx="50%"
+            cy="50%"
+            labelLine={false}
+            label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+            outerRadius={80}
+            fill="#8884d8"
+            dataKey="value"
+          >
+            {budgetData.map((entry, index) => (
+              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+            ))}
+          </Pie>
+          <Tooltip formatter={(value) => [`${formatCurrency(value)}`, 'Amount']} />
+          <Legend />
+        </PieChart>
+      </ResponsiveContainer>
+    </Paper>
+  );
+};
+
+// Similarly, update the CategoryBreakdownTable component
+const CategoryBreakdownTable = ({ budgetUtilizationData }) => {
+  if (!budgetUtilizationData || !budgetUtilizationData.length) return null;
+
+  const columns = [
+    { title: 'Category', dataIndex: 'category', key: 'category' },
+    {
+      title: 'Allocated',
+      dataIndex: 'allocated',
+      key: 'allocated',
+      render: (value) => formatCurrency(value)
+    },
+    {
+      title: 'Utilized',
+      dataIndex: 'utilized',
+      key: 'utilized',
+      render: (value) => formatCurrency(value)
+    },
+    {
+      title: 'Balance',
+      dataIndex: 'balance',
+      key: 'balance',
+      render: (value) => formatCurrency(value)
+    },
+    {
+      title: 'Utilization Rate',
+      dataIndex: 'utilizationRate',
+      key: 'utilizationRate',
+      render: (value) => `${value !== undefined ? value.toFixed(2) : '0.00'}%`
+    }
+  ];
+
+  return <Table dataSource={budgetUtilizationData} columns={columns} pagination={false} rowKey="category" />;
+};
 
 const DashboardAnalytics = () => {
   const [analytics, setAnalytics] = useState({});
@@ -149,6 +244,15 @@ const DashboardAnalytics = () => {
     })) || [];
 
   const budgetUtilizationData = dashboardStats?.budgetAnalytics?.budgetUtilizationByCategory || [];
+  const budgetBalanceSummary = dashboardStats?.budgetAnalytics?.budgetBalanceSummary;
+
+  // Create data for category breakdown bar chart
+  const categoryBarData = budgetUtilizationData.map((item) => ({
+    name: item.category,
+    allocated: item.allocated,
+    utilized: item.utilized,
+    balance: item.balance
+  }));
 
   // Safe number formatter to handle null/undefined values
   const formatCurrency = (value) => {
@@ -235,14 +339,14 @@ const DashboardAnalytics = () => {
     },
     {
       title: 'Total Amount',
-      dataIndex: 'totalAmount',
-      key: 'totalAmount',
+      dataIndex: 'totalFunding',
+      key: 'totalFunding',
       render: (value) => formatCurrency(value)
     },
     {
       title: 'Student Count',
-      dataIndex: 'studentCount',
-      key: 'studentCount',
+      dataIndex: 'totalStudents',
+      key: 'totalStudents',
       render: (value) => formatNumber(value)
     },
     {
@@ -329,8 +433,8 @@ const DashboardAnalytics = () => {
             title="Budget Utilization"
             count={dashboardStats?.systemOverview?.budgetUtilizationRate?.toFixed(2) || 0}
             percentage={`$${formatNumber(dashboardStats?.systemOverview?.totalAllocatedBudget) || 0}`}
-            extra={dashboardStats?.systemOverview?.pendingApprovals || 0}
-            extraText="Pending Approvals"
+            extra={formatCurrency(dashboardStats?.systemOverview?.totalBalance || 0)}
+            extraText="Budget Balance"
             todayText="% Utilized"
             color="primary"
           />
@@ -497,32 +601,7 @@ const DashboardAnalytics = () => {
           <TabPanel value={currentTab} index={2}>
             <Grid container spacing={3}>
               <Grid item xs={12} md={6}>
-                <Paper sx={{ p: 2, height: '100%' }}>
-                  <Typography variant="h6" gutterBottom>
-                    Budget Allocation Status
-                  </Typography>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <PieChart>
-                      <Pie
-                        data={dashboardStats?.budgetAnalytics?.budgetAllocationStatus || []}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={false}
-                        label={({ _id, percent }) => `${_id}: ${(percent * 100).toFixed(0)}%`}
-                        outerRadius={80}
-                        fill="#8884d8"
-                        nameKey="_id"
-                        dataKey="total"
-                      >
-                        {(dashboardStats?.budgetAnalytics?.budgetAllocationStatus || []).map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip formatter={(value) => [`$${value.toLocaleString()}`, 'Amount']} />
-                      <Legend />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </Paper>
+                <BudgetBalanceChart budgetBalanceSummary={budgetBalanceSummary} />
               </Grid>
               <Grid item xs={12} md={6}>
                 <Paper sx={{ p: 2, height: '100%' }}>
@@ -545,9 +624,28 @@ const DashboardAnalytics = () => {
                           <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(value) => [`$${value.toLocaleString()}`, 'Amount']} />
+                      <Tooltip formatter={(value) => [`${formatCurrency(value)}`, 'Amount']} />
                       <Legend />
                     </PieChart>
+                  </ResponsiveContainer>
+                </Paper>
+              </Grid>
+              <Grid item xs={12} md={12}>
+                <Paper sx={{ p: 2 }}>
+                  <Typography variant="h6" gutterBottom>
+                    Category Budget Breakdown
+                  </Typography>
+                  <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={categoryBarData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis />
+                      <Tooltip formatter={(value) => [`${formatCurrency(value)}`, '']} />
+                      <Legend />
+                      <Bar dataKey="allocated" name="Allocated" fill="#8884d8" />
+                      <Bar dataKey="utilized" name="Utilized" fill="#82ca9d" />
+                      <Bar dataKey="balance" name="Balance" fill="#ffc658" />
+                    </BarChart>
                   </ResponsiveContainer>
                 </Paper>
               </Grid>
@@ -556,32 +654,7 @@ const DashboardAnalytics = () => {
                   <Typography variant="h6" gutterBottom>
                     Budget Utilization by Category
                   </Typography>
-                  <Table
-                    dataSource={budgetUtilizationData}
-                    columns={[
-                      { title: 'Category', dataIndex: 'category', key: 'category' },
-                      {
-                        title: 'Allocated',
-                        dataIndex: 'allocated',
-                        key: 'allocated',
-                        render: (value) => formatCurrency(value)
-                      },
-                      {
-                        title: 'Utilized',
-                        dataIndex: 'utilized',
-                        key: 'utilized',
-                        render: (value) => formatCurrency(value)
-                      },
-                      {
-                        title: 'Utilization Rate',
-                        dataIndex: 'utilizationRate',
-                        key: 'utilizationRate',
-                        render: (value) => `${value !== undefined ? value.toFixed(2) : '0.00'}%`
-                      }
-                    ]}
-                    pagination={false}
-                    rowKey="category"
-                  />
+                  <CategoryBreakdownTable budgetUtilizationData={budgetUtilizationData} />
                 </Paper>
               </Grid>
             </Grid>
