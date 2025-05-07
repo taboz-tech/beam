@@ -7,11 +7,18 @@ import { InputAdornment, OutlinedInput } from '@mui/material';
 import axiosInstance from 'configs/axiosConfig';
 import AddStudent from './AddStudent';
 import StudentTable from './StudentTable';
+import { useSelector } from 'react-redux';
 
 const StudentPage = () => {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [students, setStudents] = useState([]);
+
+  // Get user roles from Redux store
+  const userRoles = useSelector((state) => state.auth.role);
+
+  // Check user permissions
+  const isAdmin = userRoles.includes('admin');
   useEffect(() => {
     axiosInstance
       .get('/students')
@@ -79,9 +86,7 @@ const StudentPage = () => {
       .then(() => {
         // Update the students' status in the state
         setStudents((prevStudents) =>
-          prevStudents.map((student) => 
-            student._id === studentId ? { ...student, status: newStatus } : student
-          )
+          prevStudents.map((student) => (student._id === studentId ? { ...student, status: newStatus } : student))
         );
       })
       .catch((error) => {
@@ -111,11 +116,13 @@ const StudentPage = () => {
 
         <Grid item xs={12} md={12} lg={12}>
           <Grid container alignItems="center" justifyContent="space-between">
-            <Grid item>
-              <Button variant="contained" color="primary" onClick={showDrawer}>
-                New Student
-              </Button>
-            </Grid>
+            {!isAdmin && (
+              <Grid item>
+                <Button variant="contained" color="primary" onClick={showDrawer}>
+                  New Student
+                </Button>
+              </Grid>
+            )}
             <Grid item>
               <OutlinedInput
                 size="small"

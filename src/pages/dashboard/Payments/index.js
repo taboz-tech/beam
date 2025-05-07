@@ -11,7 +11,7 @@ import { useSelector } from 'react-redux';
 export default function Payments() {
   // Get user roles from Redux store
   const userRoles = useSelector((state) => state.auth.role);
-  
+
   // Check user permissions
   const isAuditor = userRoles.includes('auditor');
 
