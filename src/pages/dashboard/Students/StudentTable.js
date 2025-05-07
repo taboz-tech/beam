@@ -1,7 +1,32 @@
-import { Table, Button, Switch, Drawer, Space, Tooltip, Watermark, Tag, Upload, message, Spin } from 'antd';
+import {
+  Table,
+  Button,
+  Switch,
+  Drawer,
+  Space,
+  Tooltip,
+  Watermark,
+  Tag,
+  Upload,
+  message,
+  Spin,
+  Select,
+  DatePicker,
+  Row,
+  Col,
+  Form
+} from 'antd';
 import { Box, TableContainer } from '@mui/material';
-import { useState } from 'react';
-import { EditOutlined, FileTextOutlined, FilePdfOutlined, DeleteOutlined, UploadOutlined } from '@ant-design/icons';
+import { useState, useEffect } from 'react';
+import {
+  EditOutlined,
+  FileTextOutlined,
+  FilePdfOutlined,
+  DeleteOutlined,
+  UploadOutlined,
+  FilterOutlined,
+  ReloadOutlined
+} from '@ant-design/icons';
 import { BsTrashFill } from 'react-icons/bs';
 import avatar1 from 'assets/images/users/coatofarms.png';
 import PropTypes from 'prop-types';
@@ -18,6 +43,29 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
   const [selectedStudentId, setSelectedStudentId] = useState(null);
   const [certificateType, setCertificateType] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [form] = Form.useForm();
+
+  // Filter states
+  const [filteredStudents, setFilteredStudents] = useState([]);
+  const [schoolFilter, setSchoolFilter] = useState(null);
+  const [genderFilter, setGenderFilter] = useState(null);
+  const [gradeFilter, setGradeFilter] = useState(null);
+  const [statusFilter, setStatusFilter] = useState(null);
+  const [verifiedFilter, setVerifiedFilter] = useState(null);
+  const [dateRangeFilter, setDateRangeFilter] = useState(null);
+  const [showFilters, setShowFilters] = useState(false);
+
+  // Extract unique schools from students data
+  const schools = [...new Set(students.filter((s) => s.school).map((s) => s.school._id))].map((id) => {
+    const school = students.find((s) => s.school && s.school._id === id).school;
+    return { value: school._id, label: school.name };
+  });
+
+  // Extract unique grades
+  const grades = [...new Set(students.map((s) => s.grade))].map((grade) => ({
+    value: grade,
+    label: grade
+  }));
 
   // New state for PDF viewer drawer
   const [pdfViewerOpen, setPdfViewerOpen] = useState(false);
@@ -94,7 +142,7 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
     }
   };
 
-  // Handle certificate upload - FIXED FUNCTION
+  // Handle certificate upload
   const uploadCertificate = async (options, certType) => {
     const { file, onSuccess, onError } = options;
 
@@ -220,17 +268,89 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
     }
   };
 
+  // Apply all filters function
+  const applyFilters = () => {
+    let result = [...students];
+
+    // Apply search term filter
+    if (searchTerm) {
+      result = result.filter(
+        (student) =>
+          student.firstname.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          student.lastname.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          student.email.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Apply school filter
+    if (schoolFilter) {
+      result = result.filter((student) => student.school && student.school._id === schoolFilter);
+    }
+
+    // Apply gender filter
+    if (genderFilter) {
+      result = result.filter((student) => student.gender === genderFilter);
+    }
+
+    // Apply grade filter
+    if (gradeFilter) {
+      result = result.filter((student) => student.grade === gradeFilter);
+    }
+
+    // Apply status filter
+    if (statusFilter) {
+      result = result.filter((student) => student.status === statusFilter);
+    }
+
+    // Apply verified filter
+    if (verifiedFilter !== null) {
+      result = result.filter((student) => student.isVerified === verifiedFilter);
+    }
+
+    // Apply date range filter
+    if (dateRangeFilter && dateRangeFilter[0] && dateRangeFilter[1]) {
+      const startDate = dateRangeFilter[0].startOf('day');
+      const endDate = dateRangeFilter[1].endOf('day');
+
+      result = result.filter((student) => {
+        const createdDate = moment(student.createdAt);
+        return createdDate.isBetween(startDate, endDate, null, '[]');
+      });
+    }
+
+    setFilteredStudents(result);
+  };
+
+  // Reset all filters
+  const resetFilters = () => {
+    setSchoolFilter(null);
+    setGenderFilter(null);
+    setGradeFilter(null);
+    setStatusFilter(null);
+    setVerifiedFilter(null);
+    setDateRangeFilter(null);
+    form.resetFields();
+    setFilteredStudents(students);
+  };
+
+  // Effect to apply filters whenever filter states change
+  useEffect(() => {
+    applyFilters();
+  }, [students, searchTerm, schoolFilter, genderFilter, gradeFilter, statusFilter, verifiedFilter, dateRangeFilter]);
+
   // Add a certificate column to the student table
   const studentColumns = [
     {
       title: 'Name',
       dataIndex: 'firstname',
-      key: 'firstname'
+      key: 'firstname',
+      sorter: (a, b) => a.firstname.localeCompare(b.firstname)
     },
     {
       title: 'Surname',
       dataIndex: 'lastname',
-      key: 'lastname'
+      key: 'lastname',
+      sorter: (a, b) => a.lastname.localeCompare(b.lastname)
     },
     {
       title: 'Email',
@@ -245,24 +365,49 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
     {
       title: 'Gender',
       dataIndex: 'gender',
-      key: 'gender'
+      key: 'gender',
+      filters: [
+        { text: 'Male', value: 'male' },
+        { text: 'Female', value: 'female' }
+      ],
+      onFilter: (value, record) => record.gender === value
     },
     {
       title: 'School',
       dataIndex: 'school',
       key: 'school',
-      render: (record) => (record ? record.name : '')
+      render: (record) => (record ? record.name : ''),
+      sorter: (a, b) => {
+        const schoolA = a.school ? a.school.name : '';
+        const schoolB = b.school ? b.school.name : '';
+        return schoolA.localeCompare(schoolB);
+      },
+      filters: schools.map((school) => ({ text: school.label, value: school.value })),
+      onFilter: (value, record) => record.school && record.school._id === value
     },
     {
       title: 'Grade',
       dataIndex: 'grade',
-      key: 'grade'
+      key: 'grade',
+      filters: grades.map((grade) => ({ text: grade.label, value: grade.value })),
+      onFilter: (value, record) => record.grade === value,
+      sorter: (a, b) => {
+        // Handle numeric sorting for grade
+        const gradeA = parseInt(a.grade) || 0;
+        const gradeB = parseInt(b.grade) || 0;
+        return gradeA - gradeB;
+      }
     },
     {
       title: 'Status',
       dataIndex: 'status',
       key: 'status',
-      render: (status, record) => <Switch checked={status === 'active'} onChange={() => onStatusUpdate(record._id, status)} />
+      render: (status, record) => <Switch checked={status === 'active'} onChange={() => onStatusUpdate(record._id, status)} />,
+      filters: [
+        { text: 'Active', value: 'active' },
+        { text: 'Inactive', value: 'inactive' }
+      ],
+      onFilter: (value, record) => record.status === value
     },
     {
       title: 'Verified',
@@ -275,7 +420,12 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
           <Button size="small" type="primary" onClick={() => verifyStudent(record._id)}>
             Verify
           </Button>
-        )
+        ),
+      filters: [
+        { text: 'Verified', value: true },
+        { text: 'Not Verified', value: false }
+      ],
+      onFilter: (value, record) => record.isVerified === value
     },
     {
       title: 'Certificates',
@@ -290,7 +440,8 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
       title: 'Date Created',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (createdAt) => moment(createdAt).format('YYYY-MM-DD HH:mm:ss')
+      render: (createdAt) => moment(createdAt).format('YYYY-MM-DD HH:mm:ss'),
+      sorter: (a, b) => moment(a.createdAt).unix() - moment(b.createdAt).unix()
     },
     {
       title: 'Action',
@@ -309,13 +460,6 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
       )
     }
   ];
-
-  // Filter students based on searchTerm
-  const filteredStudents = students.filter(
-    (student) =>
-      student.firstname.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      student.lastname.toLowerCase().includes(searchTerm.toLowerCase())
-  );
 
   return (
     <Box>
@@ -423,7 +567,6 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
                         </div>
                       ) : (
                         <div style={{ marginTop: '15px' }}>
-                          {/* FIXED UPLOAD FOR BIRTH CERTIFICATE */}
                           <Upload
                             customRequest={(options) => uploadCertificate(options, 'birthCertificate')}
                             showUploadList={false}
@@ -438,7 +581,7 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
                       )}
                     </div>
 
-                    {/* Death Certificate Section */}
+                    {/* Supporting Certificate Section */}
                     <div style={{ marginBottom: '30px', padding: '20px', border: '1px solid #f0f0f0', borderRadius: '4px' }}>
                       <h4>Supporting Certificate</h4>
 
@@ -462,7 +605,6 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
                         </div>
                       ) : (
                         <div style={{ marginTop: '15px' }}>
-                          {/* FIXED UPLOAD FOR DEATH CERTIFICATE */}
                           <Upload
                             customRequest={(options) => uploadCertificate(options, 'deathCertificate')}
                             showUploadList={false}
@@ -490,6 +632,115 @@ export default function StudentTable({ students, searchTerm, onDelete, onEdit, o
             </div>
           )}
         </Drawer>
+
+        {/* Advanced Filter Section */}
+        <div style={{ marginBottom: '20px' }}>
+          <Button
+            type={showFilters ? 'primary' : 'default'}
+            icon={<FilterOutlined />}
+            onClick={() => setShowFilters(!showFilters)}
+            style={{ marginRight: '10px' }}
+          >
+            {showFilters ? 'Hide Filters' : 'Show Filters'}
+          </Button>
+
+          {showFilters && (
+            <Form
+              form={form}
+              layout="vertical"
+              style={{
+                backgroundColor: '#f9f9f9',
+                padding: '20px',
+                borderRadius: '5px',
+                marginTop: '10px'
+              }}
+            >
+              <Row gutter={16}>
+                <Col span={8}>
+                  <Form.Item label="School">
+                    <Select
+                      placeholder="Select School"
+                      allowClear
+                      options={schools}
+                      onChange={(value) => setSchoolFilter(value)}
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item label="Grade">
+                    <Select
+                      placeholder="Select Grade"
+                      allowClear
+                      options={grades}
+                      onChange={(value) => setGradeFilter(value)}
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item label="Gender">
+                    <Select
+                      placeholder="Select Gender"
+                      allowClear
+                      options={[
+                        { value: 'male', label: 'Male' },
+                        { value: 'female', label: 'Female' }
+                      ]}
+                      onChange={(value) => setGenderFilter(value)}
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Row gutter={16}>
+                <Col span={8}>
+                  <Form.Item label="Status">
+                    <Select
+                      placeholder="Select Status"
+                      allowClear
+                      options={[
+                        { value: 'active', label: 'Active' },
+                        { value: 'inactive', label: 'Inactive' }
+                      ]}
+                      onChange={(value) => setStatusFilter(value)}
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item label="Verification Status">
+                    <Select
+                      placeholder="Select Verification Status"
+                      allowClear
+                      options={[
+                        { value: true, label: 'Verified' },
+                        { value: false, label: 'Not Verified' }
+                      ]}
+                      onChange={(value) => setVerifiedFilter(value)}
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={8}>
+                  <Form.Item label="Registration Date Range">
+                    <DatePicker.RangePicker style={{ width: '100%' }} onChange={(dates) => setDateRangeFilter(dates)} />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Row>
+                <Col span={24} style={{ textAlign: 'right' }}>
+                  <Button type="primary" onClick={applyFilters} style={{ marginRight: '10px' }}>
+                    Apply Filters
+                  </Button>
+                  <Button onClick={resetFilters} icon={<ReloadOutlined />}>
+                    Reset
+                  </Button>
+                </Col>
+              </Row>
+            </Form>
+          )}
+        </div>
 
         <TableContainer
           sx={{
